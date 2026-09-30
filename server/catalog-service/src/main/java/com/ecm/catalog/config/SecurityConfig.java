@@ -9,11 +9,9 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * No real authentication scheme exists yet for this backend (see AGENTS.md "chưa làm"), and
- * there is no cross-service auth propagation from the gateway either — so a service-to-service
- * Feign call (order-service reading a variant's price/stock here) carries no credentials.
- * This carves out those specific endpoints from Spring Boot's default HTTP Basic lockdown;
- * everything else keeps the default-secured behavior until real auth is implemented.
+ * F2-CATALOG security configuration.
+ * Catalog read endpoints are public (browsing, search, detail).
+ * Write operations require authentication (admin product/category management).
  */
 @Configuration
 public class SecurityConfig {
@@ -22,8 +20,14 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/trace-test/**").permitAll()
+                        // Public catalog browsing
+                        .requestMatchers(HttpMethod.GET, "/products/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/categories/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/brands/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/product-variants/**").permitAll()
+                        // Actuator health check
+                        .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                        // Everything else requires authentication
                         .anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults());
         return http.build();
