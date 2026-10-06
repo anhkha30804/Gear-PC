@@ -11,6 +11,7 @@ public record OrderDetailResponse(
         UUID id,
         String invoiceNumber,
         OrderStatus status,
+        String cancellationReason,
         String recipientName,
         String recipientPhone,
         String deliveryAddress,
