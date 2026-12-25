@@ -1,4 +1,4 @@
-# Only the repository root: client/ and server/ keep their own docs and agent files
+# Only the repository root and ai/: client/ and server/ keep their own docs and agent files
 
 # Documentation kept on this machine only
 /docs/
@@ -7,6 +7,9 @@
 /AGENTS.md
 /AGENTS.override.md
 /CLAUDE.md
+/ai/AGENTS.md
+/ai/CLAUDE.md
+/ai/.agents/
 /CLAUDE.local.md
 /GEMINI.md
 /.agent/
