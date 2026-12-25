@@ -93112,7 +93112,7 @@
         "base_clock_ghz": 3.9,
         "boost_clock_ghz": 5.5,
         "cache_mb": 30,
-        "has_integrated_graphics": true,
+        "has_integrated_graphics": false,
         "memory_types": [
           "DDR5"
         ],
@@ -93237,7 +93237,7 @@
         "base_clock_ghz": 3.9,
         "boost_clock_ghz": 5.5,
         "cache_mb": 30,
-        "has_integrated_graphics": true,
+        "has_integrated_graphics": false,
         "memory_types": [
           "DDR5"
         ],
@@ -93287,7 +93287,7 @@
         "base_clock_ghz": 4.2,
         "boost_clock_ghz": 5.2,
         "cache_mb": 24,
-        "has_integrated_graphics": true,
+        "has_integrated_graphics": false,
         "memory_types": [
           "DDR5"
         ],
@@ -93312,7 +93312,7 @@
         "base_clock_ghz": 4.2,
         "boost_clock_ghz": 5.2,
         "cache_mb": 24,
-        "has_integrated_graphics": true,
+        "has_integrated_graphics": false,
         "memory_types": [
           "DDR5"
         ],
@@ -93389,7 +93389,8 @@
         "cache_mb": 18,
         "has_integrated_graphics": false,
         "memory_types": [
-          "DDR4"
+          "DDR4",
+          "DDR5"
         ],
         "cpu_vendor": "Intel",
         "base_clock_ghz": 2.5
@@ -93720,6 +93721,7 @@
         "cache_mb": 24,
         "has_integrated_graphics": false,
         "memory_types": [
+          "DDR4",
           "DDR5"
         ],
         "cpu_vendor": "Intel",
@@ -93818,7 +93820,7 @@
         "series": "Core i9",
         "boost_clock_ghz": 5.8,
         "cache_mb": 36,
-        "has_integrated_graphics": true,
+        "has_integrated_graphics": false,
         "memory_types": [
           "DDR4",
           "DDR5"
@@ -93844,7 +93846,7 @@
         "series": "Core i9",
         "boost_clock_ghz": 5.8,
         "cache_mb": 36,
-        "has_integrated_graphics": true,
+        "has_integrated_graphics": false,
         "memory_types": [
           "DDR4",
           "DDR5"
@@ -93971,7 +93973,7 @@
         "base_clock_ghz": 3.6,
         "boost_clock_ghz": 4.2,
         "cache_mb": 3,
-        "has_integrated_graphics": true,
+        "has_integrated_graphics": false,
         "memory_types": [
           "DDR4"
         ],
@@ -93998,7 +94000,8 @@
         "cache_mb": 25,
         "has_integrated_graphics": true,
         "memory_types": [
-          "DDR4"
+          "DDR4",
+          "DDR5"
         ],
         "cpu_vendor": "Intel"
       },
@@ -94048,7 +94051,8 @@
         "cache_mb": 25,
         "has_integrated_graphics": true,
         "memory_types": [
-          "DDR4"
+          "DDR4",
+          "DDR5"
         ],
         "cpu_vendor": "Intel"
       },
@@ -94122,7 +94126,8 @@
         "cache_mb": 12,
         "has_integrated_graphics": false,
         "memory_types": [
-          "DDR4"
+          "DDR4",
+          "DDR5"
         ],
         "cpu_vendor": "Intel",
         "base_clock_ghz": 3.3
@@ -94195,7 +94200,7 @@
         "base_clock_ghz": 3.7,
         "boost_clock_ghz": 4.6,
         "cache_mb": 3,
-        "has_integrated_graphics": true,
+        "has_integrated_graphics": false,
         "memory_types": [
           "DDR4"
         ],
@@ -94247,6 +94252,7 @@
         "cache_mb": 33,
         "has_integrated_graphics": false,
         "memory_types": [
+          "DDR4",
           "DDR5"
         ],
         "cpu_vendor": "Intel",
@@ -94271,7 +94277,7 @@
         "base_clock_ghz": 3.4,
         "boost_clock_ghz": 4.6,
         "cache_mb": 32,
-        "has_integrated_graphics": true,
+        "has_integrated_graphics": false,
         "memory_types": [
           "DDR4"
         ],
@@ -94371,8 +94377,9 @@
         "base_clock_ghz": 3.4,
         "boost_clock_ghz": 5.4,
         "cache_mb": 30,
-        "has_integrated_graphics": true,
+        "has_integrated_graphics": false,
         "memory_types": [
+          "DDR4",
           "DDR5"
         ],
         "cpu_vendor": "Intel"
@@ -95480,8 +95487,9 @@
         "base_clock_ghz": 3.4,
         "boost_clock_ghz": 5.4,
         "cache_mb": 30,
-        "has_integrated_graphics": true,
+        "has_integrated_graphics": false,
         "memory_types": [
+          "DDR4",
           "DDR5"
         ],
         "cpu_vendor": "Intel"
@@ -95504,7 +95512,7 @@
         "series": "Core i3",
         "boost_clock_ghz": 4.5,
         "cache_mb": 12,
-        "has_integrated_graphics": true,
+        "has_integrated_graphics": false,
         "memory_types": [
           "DDR4",
           "DDR5"
@@ -95585,7 +95593,8 @@
         "cache_mb": 30,
         "has_integrated_graphics": true,
         "memory_types": [
-          "DDR4"
+          "DDR4",
+          "DDR5"
         ],
         "cpu_vendor": "Intel"
       },
@@ -95636,6 +95645,7 @@
         "cache_mb": 32,
         "has_integrated_graphics": true,
         "memory_types": [
+          "DDR4",
           "DDR5"
         ],
         "cpu_vendor": "Intel"
@@ -95811,6 +95821,7 @@
         "cache_mb": 33,
         "has_integrated_graphics": false,
         "memory_types": [
+          "DDR4",
           "DDR5"
         ],
         "cpu_vendor": "Intel",
@@ -95836,6 +95847,7 @@
         "cache_mb": 24,
         "has_integrated_graphics": false,
         "memory_types": [
+          "DDR4",
           "DDR5"
         ],
         "cpu_vendor": "Intel",
@@ -96188,7 +96200,7 @@
         "series": "Ryzen 9",
         "base_clock_ghz": 3.4,
         "boost_clock_ghz": 4.9,
-        "has_integrated_graphics": true,
+        "has_integrated_graphics": false,
         "memory_types": [
           "DDR4"
         ],
@@ -96237,7 +96249,7 @@
         "series": "Ryzen 9",
         "base_clock_ghz": 3.7,
         "boost_clock_ghz": 4.8,
-        "has_integrated_graphics": true,
+        "has_integrated_graphics": false,
         "memory_types": [
           "DDR4"
         ],
@@ -102172,7 +102184,7 @@
         "ram_type": "DDR4",
         "capacity_gb": 16,
         "speed_mhz": 2133,
-        "form": "desktop",
+        "form": "server",
         "kit_modules": 1,
         "cas_latency": 19
       },
@@ -131823,7 +131835,7 @@
     {
       "id": "01a119fe-8e24-7b8e-b818-490f0d14d867",
       "product_id": "01a119fe-8e24-7d14-9aad-b078b3859c4a",
-      "price": 5290000,
+      "price": 49990000,
       "quantity": 0,
       "sku": "SSD-SAMS-1851",
       "model": null,
@@ -132138,7 +132150,7 @@
     {
       "id": "01a119fe-8e25-70ec-ad27-ceb22627034b",
       "product_id": "01a119fe-8e25-702a-9d1f-c2766d873c72",
-      "price": 2590000,
+      "price": 12500000,
       "quantity": 0,
       "sku": "SSD-SAMS-1872",
       "model": null,

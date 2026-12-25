@@ -115,7 +115,7 @@ final class PlatformRules {
                 return Finding.incompatible("RAM là %s, mainboard chỉ nhận %s.".formatted(type, boardType), "Chọn RAM %s.".formatted(boardType));
             }
             if (form != null && !DESKTOP.equals(form)) {
-                return Finding.incompatible("RAM này dành cho laptop, không cắm vừa mainboard.", "Chọn RAM máy bàn.");
+                return Finding.incompatible("RAM này dành cho laptop hoặc máy chủ, mainboard máy bàn không dùng được.", "Chọn RAM máy bàn.");
             }
             if (type == null || form == null) {
                 return Finding.unknown("Chưa rõ loại RAM.", kit.specName(type == null ? SpecKeys.RAM_TYPE : SpecKeys.RAM_FORM));

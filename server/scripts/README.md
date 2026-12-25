@@ -118,7 +118,19 @@ undo with `fill-searched-specs.rollback.sql`.
 `fix-case-specs.sql` corrects 12 wrong sizes of 5 cases, each guarded by the old value. Dry run: every row must show
 `seed_owner = t` and `guard_matches = t`; apply: `12 of 12`; undo with `fix-case-specs.rollback.sql`.
 
-`seed/catalog_seed.json` carries all of these values, so only a database seeded earlier needs the five scripts.
+`fix-part-specs.sql` corrects 32 wrong values of 27 products the same way: CPUs marked as having integrated graphics, core counts,
+RAM types a CPU takes, VRAM of two cards and one server RAM. Six of them were already right in the seed, so a database that never
+had them wrong shows `guard_matches = f` for those and applies `26 of 32`. Undo with `fix-part-specs.rollback.sql`, only where all
+32 were applied.
+
+`seed/catalog_seed.json` carries all of these values, so only a database seeded earlier needs the six scripts.
+
+## Wrong SSD prices
+
+`fix-ssd-prices.sql` corrects the price of two Samsung SSDs that cost less than smaller drives of the same model: 980 PRO 2TB
+(2,590,000 to 12,500,000 VND) and 9100 Pro 4TB (5,290,000 to 49,990,000 VND). Dry run: both rows must show `seed_owner = t` and
+`guard_matches = t`; apply: `2 of 2`; undo with `fix-ssd-prices.rollback.sql`. The seed file already has the new prices. The search
+index keeps the old price until CDC or `POST /products/sync` updates it.
 
 Most values come from [BuildCores OpenDB](https://github.com/buildcores/buildcores-open-db), licensed under
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): non-commercial use only, the seed file included. The data files name the source
