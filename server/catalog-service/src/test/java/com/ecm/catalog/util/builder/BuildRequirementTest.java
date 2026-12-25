@@ -51,4 +51,14 @@ class BuildRequirementTest {
         assertEquals(List.of(CODING), requirement.mainNeeds());
         assertEquals(List.of(OFFICE), requirement.secondaryNeeds());
     }
+
+    @Test
+    void theCustomerMayAskForMoreMemoryAndStorageThanTheNeeds() {
+        BuildRequirement games = BuildRequirement.of(List.of(GAMING_AAA), List.of(), Resolution.FHD, false);
+
+        assertEquals(32, games.withAtLeast(32, null).ramGb());
+        assertEquals(2_000, games.withAtLeast(null, 2_000).ssdGb());
+        assertEquals(games, games.withAtLeast(8, 256));
+        assertEquals(games, games.withAtLeast(null, null));
+    }
 }

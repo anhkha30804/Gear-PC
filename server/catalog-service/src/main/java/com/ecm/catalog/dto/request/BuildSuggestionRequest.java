@@ -27,6 +27,8 @@ import java.util.UUID;
  * @param chosenParts    variants the customer insists on, by slot
  * @param ownedParts     parts the customer has already, by slot; they cost nothing
  * @param brands         brand id the part of a slot must have
+ * @param minRamGb       RAM the customer asked for, in total; the needs may ask for more
+ * @param minSsdGb       the same for the drive
  */
 public record BuildSuggestionRequest(
         @NotNull @Positive Long budget,
@@ -36,7 +38,9 @@ public record BuildSuggestionRequest(
         Boolean heavyAi,
         @Size(max = 8) Map<PartSlot, @NotNull UUID> chosenParts,
         @Size(max = 8) Map<PartSlot, @NotNull @Valid OwnedPart> ownedParts,
-        @Size(max = 8) Map<PartSlot, @NotNull UUID> brands
+        @Size(max = 8) Map<PartSlot, @NotNull UUID> brands,
+        @Positive Integer minRamGb,
+        @Positive Integer minSsdGb
 ) {
 
     /** A product of the shop, or anything else with its name and the specs the customer knows, under the keys the catalog uses. */

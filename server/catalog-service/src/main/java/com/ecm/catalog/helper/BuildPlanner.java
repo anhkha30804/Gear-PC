@@ -35,7 +35,7 @@ public class BuildPlanner {
         PerformanceScores scores = new PerformanceScores(gpuPerformanceRepository.findAll(), cpuPerformanceRepository.findAll());
 
         // 2. Look for builds that serve every need
-        BuildRequirement requirement = BuildRequirement.of(request.mainNeeds(), request.secondaryNeeds(), request.resolution(), request.heavyAi());
+        BuildRequirement requirement = requirement(request, request.secondaryNeeds());
         BuildOptimizer optimizer = new BuildOptimizer(offers, requirement, scores);
         List<BuildProposal> proposals = BuildProposals.of(optimizer, request.budget());
         if (!proposals.isEmpty()) {
@@ -45,10 +45,15 @@ public class BuildPlanner {
         // 3. Too little money: say how much it takes, and what the budget does for the main needs alone
         Long minimumBudget = optimizer.minimumBudget().orElse(null);
         if (!requirement.secondaryNeeds().isEmpty()) {
-            BuildRequirement mainOnly = BuildRequirement.of(request.mainNeeds(), List.of(), request.resolution(), request.heavyAi());
+            BuildRequirement mainOnly = requirement(request, List.of());
             proposals = BuildProposals.of(new BuildOptimizer(offers, mainOnly, scores), request.budget());
         }
         List<PcNeed> unmetNeeds = proposals.isEmpty() ? List.of() : requirement.secondaryNeeds();
         return new Plan(requirement, proposals, new SuggestionNotes(unmetNeeds, optimizer.belowMinimum(), minimumBudget));
+    }
+
+    private static BuildRequirement requirement(BuildSuggestionRequest request, List<PcNeed> secondaryNeeds) {
+        return BuildRequirement.of(request.mainNeeds(), secondaryNeeds, request.resolution(), request.heavyAi())
+                .withAtLeast(request.minRamGb(), request.minSsdGb());
     }
 }

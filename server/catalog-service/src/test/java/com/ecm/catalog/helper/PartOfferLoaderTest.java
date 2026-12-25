@@ -80,6 +80,23 @@ class PartOfferLoaderTest {
     }
 
     @Test
+    void thePowerOfAnOwnedCardIsThatOfTheHungriestOneSoldWithItsChip() {
+        add("GPU", ASUS, 0);
+        products.getLast().setSpecifications(Map.of("gpu_chip", "RTX 3060", "tdp_watts", 170));
+        add("GPU", MSI, 1);
+        products.getLast().setSpecifications(Map.of("gpu_chip", "RTX 3060", "tdp_watts", 180));
+
+        assertEquals(180.0, powerOfOwned(Map.of("gpu_chip", "rtx 3060")));
+        assertEquals(200.0, powerOfOwned(Map.of("gpu_chip", "RTX 3060", "tdp_watts", 200)));
+        assertNull(powerOfOwned(Map.of("gpu_chip", "GTX 1070")));
+    }
+
+    private Double powerOfOwned(Map<String, Object> specifications) {
+        return loader.load(request(Map.of(), Map.of(PartSlot.GPU, new OwnedPart(null, "My card", specifications)), Map.of())).stream()
+                .filter(offer -> offer.use() == PartOffer.Use.OWNED).findFirst().orElseThrow().part().number("tdp_watts");
+    }
+
+    @Test
     void refusesAChosenPartThatCannotBeBoughtOrIsInTheWrongSlot() {
         UUID soldOut = add("GPU", ASUS, 0);
         UUID cpu = add("CPU", ASUS, 1);
@@ -94,7 +111,7 @@ class PartOfferLoaderTest {
     }
 
     private static BuildSuggestionRequest request(Map<PartSlot, UUID> chosen, Map<PartSlot, OwnedPart> owned, Map<PartSlot, UUID> brands) {
-        return new BuildSuggestionRequest(20_000_000L, List.of(PcNeed.CODING), null, null, false, chosen, owned, brands);
+        return new BuildSuggestionRequest(20_000_000L, List.of(PcNeed.CODING), null, null, false, chosen, owned, brands, null, null);
     }
 
     private UUID add(String type, UUID brand, int stock) {

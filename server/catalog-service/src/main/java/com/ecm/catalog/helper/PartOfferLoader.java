@@ -13,6 +13,7 @@ import com.ecm.catalog.repository.ProductVariantRepository;
 import com.ecm.catalog.util.builder.PartOffer;
 import com.ecm.catalog.util.compatibility.BuildPart;
 import com.ecm.catalog.util.compatibility.PartSlot;
+import com.ecm.catalog.util.compatibility.SpecKeys;
 import com.ecm.common.exception.BusinessException;
 import com.ecm.common.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -63,7 +65,7 @@ public class PartOfferLoader {
             }
             offers.add(decided(slot, variant, products, slots, variant.getPrice(), PartOffer.Use.CHOSEN));
         });
-        request.ownedParts().forEach((slot, part) -> offers.add(part.variantId() == null ? foreign(slot, part)
+        request.ownedParts().forEach((slot, part) -> offers.add(part.variantId() == null ? foreign(slot, part, products.values())
                 : decided(slot, variant(variants, part.variantId()), products, slots, 0, PartOffer.Use.OWNED)));
         return offers;
     }
@@ -120,7 +122,27 @@ public class PartOfferLoader {
                 variant.getQuantity(), use);
     }
 
-    private static PartOffer foreign(PartSlot slot, OwnedPart part) {
-        return new PartOffer(new BuildPart(slot, part.name(), part.specifications(), 1), null, null, 0, 1, PartOffer.Use.OWNED);
+    private static PartOffer foreign(PartSlot slot, OwnedPart owned, Collection<Product> products) {
+        BuildPart part = new BuildPart(slot, owned.name(), owned.specifications(), 1);
+        return new PartOffer(slot == PartSlot.GPU ? withPower(part, products) : part, null, null, 0, 1, PartOffer.Use.OWNED);
+    }
+
+    /**
+     * Customers know the chip of their card but rarely its power, and without it no supply can be chosen. The hungriest
+     * card with that chip in the shop is a safe answer; a chip the shop does not sell stays unknown.
+     */
+    private static BuildPart withPower(BuildPart card, Collection<Product> products) {
+        String chip = card.text(SpecKeys.GPU_CHIP);
+        if (chip == null || card.number(SpecKeys.TDP) != null) {
+            return card;
+        }
+        return products.stream().map(product -> new BuildPart(PartSlot.GPU, product.getName(), product.getSpecifications(), 1))
+                .filter(sold -> chip.equalsIgnoreCase(sold.text(SpecKeys.GPU_CHIP)) && sold.number(SpecKeys.TDP) != null)
+                .max(Comparator.comparingDouble(sold -> sold.number(SpecKeys.TDP)))
+                .map(sold -> {
+                    Map<String, Object> known = new HashMap<>(card.specifications());
+                    known.put(SpecKeys.TDP, sold.specifications().get(SpecKeys.TDP));
+                    return new BuildPart(card.slot(), card.name(), known, card.quantity());
+                }).orElse(card);
     }
 }

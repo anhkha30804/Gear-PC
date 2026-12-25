@@ -49,6 +49,12 @@ public record BuildRequirement(
                 most(all, PcNeed::cores), most(all, PcNeed::ramGb), most(all, PcNeed::ssdGb));
     }
 
+    /** With the RAM and the drive the customer asked for, where that is more than the needs ask for. */
+    public BuildRequirement withAtLeast(Integer minRamGb, Integer minSsdGb) {
+        return new BuildRequirement(mainNeeds, secondaryNeeds, resolution, vramGb, nvidiaOnly, videoEncoder, minGameScore, cores,
+                minRamGb == null ? ramGb : Math.max(ramGb, minRamGb), minSsdGb == null ? ssdGb : Math.max(ssdGb, minSsdGb));
+    }
+
     /** False when integrated graphics will do. */
     public boolean needsCard() {
         return vramGb > 0;
