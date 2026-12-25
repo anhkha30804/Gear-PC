@@ -29,6 +29,7 @@ NOTHING_FOUND = (
 NO_USEFUL_ORDER = (
     "Without a query or max_price these come in no useful order. For a recommendation, search again with one."
 )
+NO_SPECIFICATIONS = "No specifications here. For size, power, memory and the like, call get_products."
 UNAVAILABLE = "The shop's data is unavailable right now. Tell the customer you cannot check it at the moment."
 
 # The shop's hardware types that customers ask for, in lower case.
@@ -161,6 +162,8 @@ def register(server: MCPServer, catalog: Catalog) -> None:
                 result.hint = NOTHING_FOUND
             elif not query and sort == "relevance":
                 result.hint = NO_USEFUL_ORDER
+            else:
+                result.hint = NO_SPECIFICATIONS
             return result
         except BackendUnavailableError as exc:
             logger.warning("search_products: %s", exc)

@@ -278,7 +278,7 @@ def test_total_price_only_when_every_price_is_known(shop: FakeShop) -> None:
 
 def test_empty_search_says_how_to_go_on(shop: FakeShop) -> None:
     [found] = call(shop, "search_products", {"query": "rtx 5060"})
-    assert found.structured_content["hint"] is None
+    assert "get_products" in found.structured_content["hint"]
     shop.items = []
     [empty, by_price] = call(
         shop, "search_products", {"query": "rtx 4060"}, {"query": "rtx 4060", "sort": "price_asc"}
@@ -290,7 +290,7 @@ def test_empty_search_says_how_to_go_on(shop: FakeShop) -> None:
 def test_budget_without_a_query_starts_with_the_best_that_fits(shop: FakeShop) -> None:
     [by_budget] = call(shop, "search_products", {"part_type": "gpu", "max_price": 10_000_000})
     assert shop.params("/catalog-service/products")["sort"] == "price_desc"
-    assert by_budget.structured_content["hint"] is None
+    assert "get_products" in by_budget.structured_content["hint"]
 
     shop.requests.clear()
     [with_query, neither] = call(
@@ -300,5 +300,5 @@ def test_budget_without_a_query_starts_with_the_best_that_fits(shop: FakeShop) -
         {"part_type": "gpu"},
     )
     assert not any(request.url.path == "/catalog-service/products" for request in shop.requests)
-    assert with_query.structured_content["hint"] is None
+    assert "no useful order" not in with_query.structured_content["hint"]
     assert "no useful order" in neither.structured_content["hint"]

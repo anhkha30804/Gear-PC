@@ -1,7 +1,8 @@
 """What the customer wants, kept for the whole conversation, however far back it was said."""
 
+import re
 from collections.abc import Iterable
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, Self
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, model_validator
@@ -34,6 +35,9 @@ Need = Literal[
     "ai",
 ]
 Resolution = Literal["1080p", "1440p", "4k"]
+_GPU_CHIP = re.compile(
+    r"\b(RTX|GTX|GT|RX|ARC)\s*([AB]?\d{3,4})\s*(TI SUPER|TI|SUPER|XTX|XT|GRE)?\b", re.IGNORECASE
+)
 AiWork = Literal["light", "heavy"]
 PartType = Literal["cpu", "mainboard", "ram", "gpu", "ssd", "hdd", "psu", "case", "cooler"]
 
@@ -67,6 +71,13 @@ class OwnedPart(BaseModel):
     ram_type: Literal["DDR4", "DDR5"] | None = None
     capacity_gb: Annotated[int | None, Field(ge=1, le=100_000, description="Of RAM or a drive.")] = None
     wattage: Annotated[int | None, Field(ge=1, le=5_000, description="Of a power supply.")] = None
+
+    @model_validator(mode="after")
+    def _chip_from_name(self) -> Self:
+        """The shop works out the power of a card from its chip, which the LLM often leaves in the name."""
+        if self.part_type == "gpu" and not self.gpu_chip and (found := _GPU_CHIP.search(self.name)):
+            self.gpu_chip = " ".join(word.upper() for word in found.groups() if word)
+        return self
 
 
 class Requirements(BaseModel):
@@ -111,8 +122,9 @@ class RequirementsPatch(BaseModel):
     add_main_needs: Annotated[
         list[Need] | None,
         Field(
-            description="What the PC is for, as codes; they decide where the money goes. All uses are main"
-            " unless the customer calls one occasional. office: also study and web. data_vm: Docker, virtual"
+            description="What the customer said the PC is for, as codes. A budget alone"
+            " names no use: leave this out and ask. All uses are main unless"
+            " the customer calls one occasional. office: also study and web. data_vm: Docker, virtual"
             " machines, data processing. gaming_esports: light games such as Valorant, LoL, CS2."
             " gaming_aaa: heavy games such as Cyberpunk, Black Myth Wukong. design_2d: Photoshop,"
             " Illustrator. video_editing: Premiere, DaVinci. render_3d: Blender, Cinema 4D. cad: AutoCAD,"

@@ -8,6 +8,19 @@ from pydantic import BaseModel, ConfigDict
 
 from gearpc_agent.context.products import ProductBook
 
+# Words instead of the backend's codes: the LLM copied "verified" into its answers.
+_FIT = {
+    "verified": "The parts are confirmed to work together.",
+    "incomplete": "Parts are missing, so the PC would not run as it is.",
+    "incompatible": "These parts do not work together.",
+}
+
+NOT_CONFIRMED = (
+    "NOT fully confirmed to work together. The answer must say this in a sentence of its own, with what is"
+    " not known:"
+)
+UNKNOWN = "UNKNOWN:"
+
 
 class BuildPart(BaseModel):
     model_config = ConfigDict(frozen=True)
@@ -86,6 +99,14 @@ def describe_build(build: ActiveBuild, products: ProductBook) -> str:
     return "\n".join(lines)
 
 
+def fit_in_words(verdict: str, checks: Sequence[str]) -> str:
+    if verdict in _FIT:
+        return _FIT[verdict]
+    # Named here once more: among the other checks, the LLM often left them out.
+    unknown = " ".join(check.removeprefix(UNKNOWN).strip() for check in checks if check.startswith(UNKNOWN))
+    return f"{NOT_CONFIRMED} {unknown}".strip()
+
+
 def for_model(
     data: dict[str, Any], cards: Sequence[BuildCard], products: ProductBook
 ) -> tuple[ProductBook, dict[str, Any]]:
@@ -106,7 +127,7 @@ def for_model(
                 "without": [part.part_type for part in first.parts if part.part_type not in kinds],
             }
         )
-    return products, {**data, "builds": builds}
+    return products, {**data, "minimum_budget": _vnd(data.get("minimum_budget")), "builds": builds}
 
 
 def _shown(
@@ -118,11 +139,13 @@ def _shown(
         "called": f"bộ {card.version}",
         "version": card.version,
         "kind": card.kind,
-        "total_price": card.total_price,
-        "total_price_today": (card.current_total_price or "a part is no longer sold") if changed else None,
-        "over_budget_by": card.over_budget_by,
+        "total_price": _vnd(card.total_price),
+        "total_price_today": (_vnd(card.current_total_price) or "a part is no longer sold")
+        if changed
+        else None,
+        "over_budget_by": _vnd(card.over_budget_by),
         "cannot_be_bought_now": [part.name for part in card.parts if not part.available],
-        "verdict": card.verdict,
+        "fit": fit_in_words(card.verdict, card.checks),
         "checks": card.checks,
         key: [
             {
@@ -130,15 +153,20 @@ def _shown(
                 "code": products.code_of(part.product_id) if part.product_id else None,
                 "name": part.name,
                 "quantity": part.quantity if part.quantity > 1 else None,
-                "unit_price": "owned" if part.owned else part.unit_price,
-                "price_for_all": part.unit_price * part.quantity if part.quantity > 1 else None,
+                "unit_price": "owned" if part.owned else _vnd(part.unit_price),
+                "price_for_all": _vnd(part.unit_price * part.quantity) if part.quantity > 1 else None,
             }
             for part in parts
         ],
     }
 
 
+def _vnd(amount: int | None) -> str | None:
+    """As the customer reads it: writing 19988000 with dots, the LLM sometimes made it 19.998.000."""
+    return None if amount is None else f"{amount:,}đ".replace(",", ".")
+
+
 def _difference(amount: int, version: int) -> str:
     if amount == 0:
         return f"same price as version {version}"
-    return f"{abs(amount)} VND {'more' if amount > 0 else 'less'} than version {version}"
+    return f"{_vnd(abs(amount))} {'more' if amount > 0 else 'less'} than version {version}"

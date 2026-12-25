@@ -24,12 +24,12 @@ SEARCH: Reply = [("search_products", {"query": "rtx"})]
 
 
 async def answer(
-    model: ScriptedModel, tools: FakeTools, graph: AgentGraph | None = None
+    model: ScriptedModel, tools: FakeTools, graph: AgentGraph | None = None, message: str = "now"
 ) -> tuple[str | None, list[str]]:
     """The answer and the pieces of text streamed on the way."""
     pieces = []
     final: dict[str, Any] = {}
-    prompt = build_prompt("rules", [CompletedTurn(1, "before", "earlier answer")], "now")
+    prompt = build_prompt("rules", [CompletedTurn(1, "before", "earlier answer")], message)
     async for _, payload in (graph or build_graph(InMemorySaver())).astream(
         new_turn("turn-2"),
         CONFIG,
@@ -70,6 +70,28 @@ def test_tool_results_go_back_to_the_model() -> None:
     assert (result.tool_call_id, result.text) == (request.tool_calls[0]["id"], result.text)
     assert '"code":"p1"' in result.text and "RTX 5060" in result.text
     assert RTX["id"] not in result.text
+
+
+@pytest.mark.parametrize(
+    ("message", "english"),
+    [
+        ("I want a gaming PC for Valorant", True),
+        ("Which RTX 5060 is the cheapest?", True),
+        ("may choi game the nao cung duoc, 20 trieu", False),
+        ("build pc gaming 20 triệu", False),
+    ],
+)
+def test_english_questions_are_answered_in_english(message: str, english: bool) -> None:
+    model = ScriptedModel(replies=[SEARCH, "we have it"])
+    asyncio.run(answer(model, shop(), message=message))
+    last = model.calls[1][-1]
+    assert (isinstance(last, HumanMessage) and last.text == nodes.IN_ENGLISH) == english
+
+
+def test_the_answer_about_picked_parts_has_no_codes_to_copy() -> None:
+    model = ScriptedModel(replies=[SEARCH, "they fit"])
+    asyncio.run(answer(model, shop(ToolOutcome({"verdict": "verified", "checks": []}))))
+    assert "are confirmed" in model.calls[1][-1].text and "verified" not in model.calls[1][-1].text
 
 
 def test_ctx_05_every_call_gets_exactly_one_result() -> None:

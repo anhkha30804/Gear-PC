@@ -25,16 +25,30 @@ def test_alternatives_are_shown_by_how_they_differ() -> None:
         ("p2", "Ryzen 5 5600X"),
         ("p3", "RTX 3080 10GB"),
     ]
-    assert cheaper["price_compared"] == "2500000 VND less than version 1"
+    assert cheaper["price_compared"] == "2.500.000đ less than version 1"
     assert [(p["code"], p["name"]) for p in cheaper["parts_unlike_version_1"]] == [("p4", "RTX 3070 8GB")]
     assert "id" not in str(shown).replace("Ryzen", "")
+
+
+def test_the_llm_never_sees_the_codes_of_the_verdict() -> None:
+    [sure], [unsure] = (
+        for_model(
+            {},
+            cards(built(verdict=verdict, checks=["WARNING: BIOS", "UNKNOWN: Size of the case"])),
+            ProductBook(),
+        )[1]["builds"]
+        for verdict in ("verified", "needs_check")
+    )
+    assert "are confirmed" in sure["fit"] and "Size of the case" not in sure["fit"]
+    assert "NOT fully confirmed" in unsure["fit"] and unsure["fit"].endswith("Size of the case")
+    assert "verified" not in str(sure) and "needs_check" not in str(unsure)
 
 
 def test_what_changed_since_is_said() -> None:
     parts = [part("cpu", "Ryzen 5 5600X", 4_000_000, available=False)]
     dearer, gone = built(current_total_price=17_000_000), built(current_total_price=None, parts=parts)
     [first], [second] = (for_model({}, cards(b), ProductBook())[1]["builds"] for b in (dearer, gone))
-    assert (first["total_price"], first["total_price_today"]) == (16_000_000, 17_000_000)
+    assert (first["total_price"], first["total_price_today"]) == ("16.000.000đ", "17.000.000đ")
     assert second["total_price_today"] == "a part is no longer sold"
     assert second["cannot_be_bought_now"] == ["Ryzen 5 5600X"]
 

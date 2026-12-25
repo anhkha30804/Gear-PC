@@ -8,6 +8,7 @@ from gearpc_agent.context.prompt import MAX_HISTORY_TOKENS, build_prompt
 from gearpc_agent.context.requirements import (
     MAX_ENTRIES,
     InvalidPatchError,
+    OwnedPart,
     Requirements,
     apply,
     describe,
@@ -125,7 +126,9 @@ def test_a_need_is_either_main_or_secondary() -> None:
 def test_owned_parts(full: Requirements) -> None:
     old = {"part_type": "gpu", "name": "GTX 1070", "vram_gb": 8}
     after = changed(full, own_products=["p2"], own_other_parts=[old])
-    assert "Already owns: p2 = RTX 3050; GTX 1070 (gpu, vram_gb 8)" in describe(after, BOOK)
+    assert "Already owns: p2 = RTX 3050; GTX 1070 (gpu, gpu_chip GTX 1070, vram_gb 8)" in describe(
+        after, BOOK
+    )
     # Said again with more detail: corrected, not repeated.
     after = changed(after, own_other_parts=[{**old, "length_mm": 267}])
     assert [part.length_mm for part in after.owned_elsewhere] == [267]
@@ -138,3 +141,17 @@ def test_uses_recorded_before_the_codes_are_still_read() -> None:
         {"budget": 20_000_000, "purposes": ["gaming: Valorant"], "other": ["x"]}
     )
     assert (older.budget, older.other) == (20_000_000, ["x", "use: gaming: Valorant"])
+
+
+@pytest.mark.parametrize(
+    ("name", "chip"),
+    [
+        ("RTX 3060 12GB", "RTX 3060"),
+        ("card rtx3060ti cũ", "RTX 3060 TI"),
+        ("RTX 4070 Ti Super", "RTX 4070 TI SUPER"),
+        ("Intel Arc A750", "ARC A750"),
+        ("old card", None),
+    ],
+)
+def test_the_chip_of_an_owned_card_is_read_from_its_name(name: str, chip: str | None) -> None:
+    assert OwnedPart(part_type="gpu", name=name).gpu_chip == chip
