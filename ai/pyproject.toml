@@ -1,0 +1,39 @@
+[project]
+name = "gearpc-ai"
+version = "0.1.0"
+description = "Workspace root: groups the AI packages and their shared tooling"
+requires-python = ">=3.12,<3.13"
+dependencies = ["gearpc-agent"]
+
+[dependency-groups]
+dev = ["httpx", "mypy", "pytest", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["agent"]
+
+[tool.uv.sources]
+gearpc-agent = { workspace = true }
+
+[tool.ruff]
+line-length = 110
+src = ["agent/src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "S", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]
+
+[tool.mypy]
+strict = true
+files = ["agent/src", "agent/tests", "agent/migrations"]
+plugins = ["pydantic.mypy"]
+explicit_package_bases = true
+mypy_path = ["agent/src"]
+
+[tool.pytest.ini_options]
+testpaths = ["agent/tests"]
+addopts = "--import-mode=importlib"
