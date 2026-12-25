@@ -5,6 +5,7 @@ import {useTranslations} from "next-intl";
 import {Link} from "@/i18n/navigation";
 import {useProfile} from "@/features/auth/queries";
 import {isStaffRole} from "@/lib/auth/roles";
+import {AI_FEATURES_ENABLED} from "@/lib/config/features";
 
 export function SiteFooter() {
   const t = useTranslations("nav");
@@ -14,7 +15,7 @@ export function SiteFooter() {
   const shopLinks = [
     {href: "/products" as const, label: t("products")},
     ...(isStaff ? [] : [{href: "/cart" as const, label: t("cart")}]),
-    {href: "/assistant" as const, label: t("assistant")},
+    ...(AI_FEATURES_ENABLED ? [{href: "/assistant" as const, label: t("assistant")}] : []),
   ];
   const accountLinks = isStaff
     ? [
@@ -35,12 +36,14 @@ export function SiteFooter() {
           <div className="max-w-sm">
             <p className="text-lg font-semibold tracking-tight text-white">{common("appName")}</p>
             <p className="mt-3 text-sm leading-6 text-slate-400">{common("footerDescription")}</p>
-            <Link
-              href="/assistant"
-              className="mt-5 inline-flex items-center rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-medium text-white transition hover:bg-white/10"
-            >
-              {t("assistant")}
-            </Link>
+            {AI_FEATURES_ENABLED ? (
+              <Link
+                href="/assistant"
+                className="mt-5 inline-flex items-center rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-medium text-white transition hover:bg-white/10"
+              >
+                {t("assistant")}
+              </Link>
+            ) : null}
           </div>
           <FooterColumn title={common("footerShop")} links={shopLinks} />
           <FooterColumn title={common("footerAccount")} links={accountLinks} />

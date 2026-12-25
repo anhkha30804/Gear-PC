@@ -4,6 +4,7 @@ import type {NextRequest} from "next/server";
 
 import {ACCESS_TOKEN_COOKIE} from "@/lib/auth/cookies";
 import {isStaffRole} from "@/lib/auth/roles";
+import {AI_FEATURES_ENABLED} from "@/lib/config/features";
 import {routing} from "@/i18n/routing";
 
 const handleI18nRouting = createMiddleware(routing);
@@ -74,6 +75,12 @@ export function proxy(request: NextRequest) {
   // The AI assistant is accessible to both staff and customers.
   const isAdminRoute = /^\/(?:vi|en)\/admin(?:\/|$)/.test(pathname);
   const isAssistantRoute = /^\/(?:vi|en)\/assistant(?:\/|$)/.test(pathname);
+  if (isAssistantRoute && !AI_FEATURES_ENABLED) {
+    const homeUrl = request.nextUrl.clone();
+    homeUrl.pathname = `/${locale}`;
+    homeUrl.search = "";
+    return NextResponse.redirect(homeUrl);
+  }
   const isStorefrontPage = locale !== undefined && !isAdminRoute && !isAssistantRoute;
   if (isStorefrontPage && isStaffRole(roleOf(request.cookies.get(ACCESS_TOKEN_COOKIE)?.value))) {
     const adminUrl = request.nextUrl.clone();

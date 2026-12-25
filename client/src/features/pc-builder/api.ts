@@ -2,6 +2,7 @@ import {backendFetch} from "@/lib/api/client";
 import type {CategoryTree} from "@/features/catalog/models";
 import {CheckVerdict, coreSlots, optionalSlots, type PickerSort, type Selection, type Slot} from "./contracts";
 import type {BuildQuote, Part} from "./models";
+import {AI_FEATURES_ENABLED} from "@/lib/config/features";
 import {checkCandidates, checkCompatibility} from "./compatibility-api";
 import type {ProductDetailDto} from "@/features/catalog/contracts/dto";
 
@@ -200,7 +201,7 @@ export async function getQuote(selection: Selection, signal?: AbortSignal): Prom
   const total = resolvedParts.reduce((sum, p) => sum + p.price, 0);
   const missing = coreSlots.filter((slot) => !selection[slot]);
 
-  // Execute backend compatibility check
+  // The rules live in the AI service, so without it the quote carries no checks and no power estimate.
   const slotsPayload: Record<string, string> = {};
   for (const [slot, id] of selectedEntries) {
     slotsPayload[slot] = id;
@@ -208,7 +209,7 @@ export async function getQuote(selection: Selection, signal?: AbortSignal): Prom
 
   let checks: BuildQuote["checks"] = [];
   let power: BuildQuote["power"];
-  if (Object.keys(slotsPayload).length > 0) {
+  if (AI_FEATURES_ENABLED && Object.keys(slotsPayload).length > 0) {
     const compatRes = await checkCompatibility(slotsPayload, signal);
     power = compatRes.power;
     checks = compatRes.results.map((r) => ({

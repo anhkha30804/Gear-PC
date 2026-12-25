@@ -23,6 +23,7 @@ import {Collapsible, CollapsibleContent, CollapsibleTrigger} from "@/components/
 import {Progress} from "@/components/ui/progress";
 import {Input} from "@/components/ui/input";
 import {useAddToCart} from "@/features/cart/queries";
+import {AI_FEATURES_ENABLED} from "@/lib/config/features";
 import {cn} from "@/lib/utils";
 import {Link} from "@/i18n/navigation";
 import {coreSlots, optionalSlots, slotGroups, type Selection, type Slot} from "./contracts";
@@ -204,19 +205,23 @@ export function SetupSummary({
             )}
 
             {/* Compatibility status card */}
-            <div className="space-y-1.5 rounded-xl border bg-muted/20 p-3.5 text-xs">
-              <div className="flex items-center gap-2 font-bold">
-                <span className={cn("size-2 rounded-full", conflictCount > 0 ? "bg-destructive" : "bg-emerald-500")} />
-                <span className={conflictCount > 0 ? "text-destructive" : "text-foreground"}>
-                  {conflictCount > 0 ? `${conflictCount} ${t.conflicts}` : `${t.compatibility}: ${t.allCompatible}`}
-                </span>
+            {AI_FEATURES_ENABLED ? (
+              <div className="space-y-1.5 rounded-xl border bg-muted/20 p-3.5 text-xs">
+                <div className="flex items-center gap-2 font-bold">
+                  <span className={cn("size-2 rounded-full", conflictCount > 0 ? "bg-destructive" : "bg-emerald-500")} />
+                  <span className={conflictCount > 0 ? "text-destructive" : "text-foreground"}>
+                    {conflictCount > 0 ? `${conflictCount} ${t.conflicts}` : `${t.compatibility}: ${t.allCompatible}`}
+                  </span>
+                </div>
+                <p className="text-[11px] leading-relaxed text-muted-foreground">
+                  {conflictCount > 0
+                    ? t.conflictSummaryHint
+                    : t.compatibleSummaryHint}
+                </p>
               </div>
-              <p className="text-[11px] leading-relaxed text-muted-foreground">
-                {conflictCount > 0
-                  ? t.conflictSummaryHint
-                  : t.compatibleSummaryHint}
-              </p>
-            </div>
+            ) : (
+              <p className="rounded-xl border bg-muted/20 p-3.5 text-xs leading-relaxed text-muted-foreground">{t.compatibilityPaused}</p>
+            )}
 
             {/* Selected Components List */}
             <div className="space-y-3">
@@ -299,49 +304,51 @@ export function SetupSummary({
             </div>
 
             {/* Expandable compatibility rule checks details */}
-            <Collapsible className="group rounded-xl border bg-muted/10 p-3 text-xs transition-colors">
-              <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between text-left font-semibold select-none">
-                <div className="flex items-center gap-2">
-                  {conflictCount ? (
-                    <IconAlertTriangle className="size-4 shrink-0 text-destructive" />
-                  ) : (
-                    <IconInfoCircle className="size-4 shrink-0 text-muted-foreground" />
-                  )}
-                  <span>
-                    {t.compatibility} ({quote?.checks.length ?? 0} {t.criteriaUnit})
-                  </span>
-                </div>
-                <div className="flex items-center gap-1 text-muted-foreground">
-                  <span className="text-[11px]">{unknownCount > 0 ? `${unknownCount} ${t.unknownChecks}` : ""}</span>
-                  <IconChevronDown className="size-4 transition-transform duration-200 group-data-[open]:rotate-180" />
-                </div>
-              </CollapsibleTrigger>
-              <CollapsibleContent>
-                <ul className="mt-3 space-y-2.5 border-t pt-3">
-                  {quote?.checks.map((check) => (
-                    <li key={check.code} className="text-xs">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-medium text-foreground">{t.checks[check.code as keyof typeof t.checks] ?? check.code}</span>
-                        <span
-                          className={cn(
-                            "shrink-0 font-medium",
-                            check.status === "INCOMPATIBLE"
-                              ? "text-destructive"
-                              : check.status === "COMPATIBLE"
-                                ? "text-emerald-600 dark:text-emerald-400"
-                                : "text-muted-foreground",
-                          )}
-                        >
-                          {t.statuses[check.status]}
-                        </span>
-                      </div>
-                      {check.message && <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">{check.message}</p>}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-3 text-[11px] leading-5 text-muted-foreground">{t.limited}</p>
-              </CollapsibleContent>
-            </Collapsible>
+            {AI_FEATURES_ENABLED ? (
+              <Collapsible className="group rounded-xl border bg-muted/10 p-3 text-xs transition-colors">
+                <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between text-left font-semibold select-none">
+                  <div className="flex items-center gap-2">
+                    {conflictCount ? (
+                      <IconAlertTriangle className="size-4 shrink-0 text-destructive" />
+                    ) : (
+                      <IconInfoCircle className="size-4 shrink-0 text-muted-foreground" />
+                    )}
+                    <span>
+                      {t.compatibility} ({quote?.checks.length ?? 0} {t.criteriaUnit})
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1 text-muted-foreground">
+                    <span className="text-[11px]">{unknownCount > 0 ? `${unknownCount} ${t.unknownChecks}` : ""}</span>
+                    <IconChevronDown className="size-4 transition-transform duration-200 group-data-[open]:rotate-180" />
+                  </div>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                  <ul className="mt-3 space-y-2.5 border-t pt-3">
+                    {quote?.checks.map((check) => (
+                      <li key={check.code} className="text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-medium text-foreground">{t.checks[check.code as keyof typeof t.checks] ?? check.code}</span>
+                          <span
+                            className={cn(
+                              "shrink-0 font-medium",
+                              check.status === "INCOMPATIBLE"
+                                ? "text-destructive"
+                                : check.status === "COMPATIBLE"
+                                  ? "text-emerald-600 dark:text-emerald-400"
+                                  : "text-muted-foreground",
+                            )}
+                          >
+                            {t.statuses[check.status]}
+                          </span>
+                        </div>
+                        {check.message && <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">{check.message}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-3 text-[11px] leading-5 text-muted-foreground">{t.limited}</p>
+                </CollapsibleContent>
+              </Collapsible>
+            ) : null}
 
             {/* Subtotal breakdown */}
             <dl className="space-y-1.5 border-t pt-3 text-xs">
@@ -371,7 +378,7 @@ export function SetupSummary({
 
       {/* Action Buttons Footer (Phong Vũ style) */}
       <footer className="space-y-2.5 border-t bg-card/50 p-4 sm:p-5">
-        {ready && selectedSlots.length > 0 ? (
+        {!AI_FEATURES_ENABLED ? null : ready && selectedSlots.length > 0 ? (
           <Link
             href={`/assistant?build=${encodeURIComponent(JSON.stringify(selection))}`}
             className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 font-bold text-sm text-primary-foreground shadow-xs transition hover:opacity-90"

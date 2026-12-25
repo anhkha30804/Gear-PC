@@ -1,6 +1,9 @@
 // @vitest-environment node
 import {NextRequest} from "next/server";
-import {describe, expect, it} from "vitest";
+import {afterEach, describe, expect, it, vi} from "vitest";
+
+const features = vi.hoisted(() => ({AI_FEATURES_ENABLED: false}));
+vi.mock("@/lib/config/features", () => features);
 
 import {proxy} from "./proxy";
 
@@ -13,7 +16,7 @@ describe("locale entry routing", () => {
   });
 
   it.each(["vi", "en"])("preserves an explicit %s locale", (locale) => {
-    const response = proxy(new NextRequest(`http://localhost/${locale}/assistant`));
+    const response = proxy(new NextRequest(`http://localhost/${locale}/products`));
 
     expect(response.status).toBe(200);
     expect(response.headers.get("location")).toBeNull();
@@ -46,6 +49,10 @@ describe("sign-in pages for someone already signed in", () => {
 });
 
 describe("staff routing boundaries", () => {
+  afterEach(() => {
+    features.AI_FEATURES_ENABLED = false;
+  });
+
   const token = (claims: Record<string, unknown>) => `h.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.s`;
   const admin = token({role: "ROLE_ADMIN", exp: Math.floor(Date.now() / 1000) + 600});
   const visit = (path: string, cookie?: string) =>
@@ -55,7 +62,13 @@ describe("staff routing boundaries", () => {
     expect(visit("/vi/products", admin).headers.get("location")).toBe("http://localhost/vi/admin");
   });
 
+  it("sends everyone home from the assistant while AI features are off", () => {
+    expect(visit("/en/assistant?productId=1").headers.get("location")).toBe("http://localhost/en");
+    expect(visit("/vi/assistant", admin).headers.get("location")).toBe("http://localhost/vi");
+  });
+
   it("permits staff to access the AI assistant without redirection", () => {
+    features.AI_FEATURES_ENABLED = true;
     expect(visit("/vi/assistant", admin).headers.get("location")).toBeNull();
   });
 });

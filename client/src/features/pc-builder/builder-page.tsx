@@ -16,6 +16,7 @@ import {ToggleGroup, ToggleGroupItem} from "@/components/ui/toggle-group";
 import {getCategories} from "@/features/catalog/api";
 import {catalogKeys} from "@/features/catalog/queries";
 import {Link} from "@/i18n/navigation";
+import {AI_FEATURES_ENABLED} from "@/lib/config/features";
 import {formatMoney} from "@/lib/format";
 import {findSlotCategoryId, getAccessories, getQuote} from "./api";
 import {BuilderTab, BuildGoal, buildGoals, coreSlots, MAX_QUANTITY, optionalSlots, selectionSchema, slots, type Selection, type Slot} from "./contracts";
@@ -76,6 +77,7 @@ export function BuilderPage({initialSelection = {}, invalidLink = false}: {initi
   const prebuiltQuery = useQuery({
     queryKey: ["pc-builder", "prebuilt-builds"],
     queryFn: ({signal}) => getPrebuiltBuilds(signal),
+    enabled: AI_FEATURES_ENABLED,
     staleTime: 5 * 60_000,
   });
 
@@ -197,13 +199,15 @@ export function BuilderPage({initialSelection = {}, invalidLink = false}: {initi
               </BreadcrumbList>
             </Breadcrumb>
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t.title}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t.subtitle}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{AI_FEATURES_ENABLED ? t.subtitle : t.subtitleManual}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button className="h-10 text-xs font-semibold shadow-2xs" onClick={() => setAutoOptimizeOpen(true)}>
-              <IconSparkles className="mr-1.5 size-4" />
-              {t.autoOptimize}
-            </Button>
+            {AI_FEATURES_ENABLED ? (
+              <Button className="h-10 text-xs font-semibold shadow-2xs" onClick={() => setAutoOptimizeOpen(true)}>
+                <IconSparkles className="mr-1.5 size-4" />
+                {t.autoOptimize}
+              </Button>
+            ) : null}
             <Button variant="outline" className="h-10 text-xs font-semibold" onClick={load}>
               <IconFolderOpen className="mr-1.5 size-4" />
               {t.load}
@@ -353,7 +357,7 @@ export function BuilderPage({initialSelection = {}, invalidLink = false}: {initi
               <div className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5">
                 <div>
                   <h2 className="text-lg font-bold">{t.componentsTitle}</h2>
-                  <p className="text-xs text-muted-foreground">{t.componentsHint}</p>
+                  <p className="text-xs text-muted-foreground">{AI_FEATURES_ENABLED ? t.componentsHint : t.componentsHintManual}</p>
                 </div>
 
                 {/* Tabs for Core / Peripherals / All */}

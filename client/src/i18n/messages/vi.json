@@ -14,13 +14,13 @@
     "unknownError": "Có lỗi xảy ra. Vui lòng thử lại.",
     "backendUnavailable": "Không kết nối được tới dịch vụ. Hãy kiểm tra hệ thống đã chạy chưa.",
     "aiUnavailable": "Trợ lý AI hiện chưa sẵn sàng.",
-    "footerDescription": "Khám phá thiết bị, so sánh thông số và đặt hàng trên một danh sách sản phẩm rõ ràng, có trợ lý AI hỗ trợ.",
+    "footerDescription": "Khám phá thiết bị, so sánh thông số và đặt hàng trên một danh sách sản phẩm rõ ràng.",
     "footerShop": "Mua sắm",
     "footerAccount": "Tài khoản",
     "footerTrust": "Cam kết của gearPC",
     "footerCatalog": "Sản phẩm lấy từ dữ liệu thật của cửa hàng",
     "footerPricing": "Giá và phí giao hàng minh bạch",
-    "footerSupport": "Tư vấn AI theo nhu cầu"
+    "footerSupport": "Tự build PC theo nhu cầu"
   },
   "nav": {
     "home": "Trang chủ",
@@ -60,7 +60,7 @@
     },
     "eyebrow": "Mua sắm thông minh hơn",
     "title": "Tìm đúng cấu hình cho cách bạn làm việc.",
-    "description": "Khám phá danh mục PC minh bạch về giá, tồn kho và thông số — với trợ lý AI luôn bám theo sản phẩm thật.",
+    "description": "Khám phá danh mục PC minh bạch về giá, tồn kho và thông số.",
     "searchLabel": "Tìm kiếm sản phẩm",
     "searchPlaceholder": "Tìm laptop, PC để bàn, điện thoại…",
     "searchCta": "Tìm sản phẩm",
@@ -73,8 +73,8 @@
     "trustPricingDescription": "Xem giá niêm yết hiện tại trước khi đặt hàng.",
     "trustDelivery": "Sẵn sàng đặt hàng",
     "trustDeliveryDescription": "Chọn sản phẩm rồi tiếp tục khi bạn sẵn sàng.",
-    "trustSupport": "Có AI hỗ trợ",
-    "trustSupportDescription": "Hỏi tư vấn dựa trên sản phẩm thật.",
+    "trustSupport": "Tự build PC",
+    "trustSupportDescription": "Ghép cấu hình từ sản phẩm thật.",
     "categoryMenuTitle": "Mua theo danh mục",
     "expandCategory": "Mở danh mục con của {name}",
     "collapseCategory": "Thu gọn danh mục con của {name}",
@@ -91,7 +91,7 @@
     "exploreCategory": "Khám phá danh mục",
     "goalEyebrow": "Mua theo nhu cầu",
     "goalTitle": "Bắt đầu từ cách bạn dùng máy",
-    "goalDescription": "Chọn một mục tiêu để đi thẳng tới nhóm sản phẩm phù hợp hoặc nhờ AI tư vấn.",
+    "goalDescription": "Chọn một mục tiêu để đi thẳng tới nhóm sản phẩm phù hợp.",
     "goal": {
       "gaming": {
         "title": "Gaming & giải trí",
@@ -107,7 +107,7 @@
       },
       "build": {
         "title": "Tự build cấu hình",
-        "description": "Nói ngân sách và nhu cầu để AI gợi ý."
+        "description": "Chọn từng linh kiện và xem tổng giá."
       }
     },
     "noCategories": "Danh mục sẽ xuất hiện khi sản phẩm sẵn sàng.",
@@ -126,8 +126,8 @@
     "whyCatalogDescription": "Sản phẩm, variant và tồn kho được hiển thị theo dữ liệu nghiệp vụ chính thức.",
     "whyPrices": "Giá có căn cứ",
     "whyPricesDescription": "Giá niêm yết, khuyến mãi và phí giao hàng được tách bạch.",
-    "whySupport": "Hỗ trợ đúng ngữ cảnh",
-    "whySupportDescription": "Trợ lý AI trả lời dựa trên danh sách sản phẩm đã được kiểm soát."
+    "whySupport": "Tự build PC",
+    "whySupportDescription": "Chọn từng linh kiện từ sản phẩm thật và xem tổng giá."
   },
   "catalog": {
     "title": "Sản phẩm",

@@ -14,13 +14,13 @@
     "unknownError": "Something went wrong. Please try again.",
     "backendUnavailable": "The service could not be reached. Please check that the system is running.",
     "aiUnavailable": "The AI assistant is not available yet.",
-    "footerDescription": "Explore gear, compare real specifications and check out with an AI assistant that keeps you on the catalog.",
+    "footerDescription": "Explore gear, compare real specifications and check out from one clear catalog.",
     "footerShop": "Shop",
     "footerAccount": "Account",
     "footerTrust": "The gearPC promise",
     "footerCatalog": "Catalog built from the store's live data",
     "footerPricing": "Clear pricing and delivery fees",
-    "footerSupport": "AI guidance for your needs"
+    "footerSupport": "Build a PC for your needs"
   },
   "nav": {
     "home": "Home",
@@ -60,7 +60,7 @@
     },
     "eyebrow": "Shop with confidence",
     "title": "Find the right setup for the way you work.",
-    "description": "Explore a PC catalog with transparent pricing, stock and specifications — backed by an assistant grounded in the real catalog.",
+    "description": "Explore a PC catalog with transparent pricing, stock and specifications.",
     "searchLabel": "Search products",
     "searchPlaceholder": "Search laptops, desktop PCs, phones…",
     "searchCta": "Search catalog",
@@ -73,8 +73,8 @@
     "trustPricingDescription": "See the current list price before checkout.",
     "trustDelivery": "Ready for checkout",
     "trustDeliveryDescription": "Choose a product and continue when you are ready.",
-    "trustSupport": "AI support",
-    "trustSupportDescription": "Ask for a recommendation grounded in the catalog.",
+    "trustSupport": "Build your own PC",
+    "trustSupportDescription": "Put a build together from real products.",
     "categoryMenuTitle": "Shop by category",
     "expandCategory": "Show subcategories of {name}",
     "collapseCategory": "Hide subcategories of {name}",
@@ -91,7 +91,7 @@
     "exploreCategory": "Explore this category",
     "goalEyebrow": "Shop by need",
     "goalTitle": "Start with how you use your setup",
-    "goalDescription": "Pick a goal to jump into the right products, or let AI guide the shortlist.",
+    "goalDescription": "Pick a goal to jump into the right products.",
     "goal": {
       "gaming": {
         "title": "Gaming & play",
@@ -107,7 +107,7 @@
       },
       "build": {
         "title": "Build a setup",
-        "description": "Tell AI your budget and requirements."
+        "description": "Pick each component and see the total price."
       }
     },
     "noCategories": "Categories will appear here when the catalog is available.",
@@ -126,8 +126,8 @@
     "whyCatalogDescription": "Products, variants and stock follow the canonical business data.",
     "whyPrices": "Grounded pricing",
     "whyPricesDescription": "List prices, promotions and shipping fees stay explicit.",
-    "whySupport": "Contextual support",
-    "whySupportDescription": "The AI assistant answers against a controlled catalog."
+    "whySupport": "Build your own PC",
+    "whySupportDescription": "Pick each component from the real catalog and see the total price."
   },
   "catalog": {
     "title": "Products",

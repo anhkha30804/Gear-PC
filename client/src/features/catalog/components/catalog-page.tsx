@@ -10,10 +10,12 @@ import {ProductGridSkeleton} from "@/components/ui/loading-skeletons";
 import {useRouter} from "@/i18n/navigation";
 import {Link} from "@/i18n/navigation";
 import {ApiClientError} from "@/lib/api/envelope";
+import {AI_FEATURES_ENABLED} from "@/lib/config/features";
 import {cn} from "@/lib/utils";
 import {ApiMessageKey} from "@/lib/domain/message-keys";
 import {ResourceStatus} from "@/lib/domain/catalog-enums";
 
+import type {ProductSummary} from "../contracts/responses";
 import {useBrands, useCategories, useProducts} from "../queries";
 import {CatalogFilters, categoryOptions} from "./catalog-filters";
 import {ProductGrid} from "./product-grid";
@@ -116,6 +118,14 @@ export function CatalogPage({
   const narrowedBy = activeFilters.length;
   const anyFilter = narrowedBy > 0 || Boolean(filters.keyword);
 
+  function toggleCompare(product: ProductSummary) {
+    const {id} = product;
+    if (!id) return;
+    setCompareIds((current) =>
+      current.includes(id) ? current.filter((currentId) => currentId !== id) : current.length < 5 ? [...current, id] : current,
+    );
+  }
+
   return (
     <section className="page-wrap py-6 sm:py-8">
       <div className="lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[15rem_minmax(0,1fr)]">
@@ -208,16 +218,7 @@ export function CatalogPage({
                   products={products}
                   compareIds={compareIds}
                   onClearFilters={anyFilter ? clearFilters : undefined}
-                  onCompareToggle={(product) => {
-                    if (!product.id) return;
-                    setCompareIds((current) =>
-                      current.includes(product.id!)
-                        ? current.filter((id) => id !== product.id)
-                        : current.length < 5
-                          ? [...current, product.id!]
-                          : current,
-                    );
-                  }}
+                  onCompareToggle={AI_FEATURES_ENABLED ? toggleCompare : undefined}
                 />
                 <CompareTray products={products} ids={compareIds} onClear={() => setCompareIds([])} />
                 <Pagination
@@ -258,7 +259,7 @@ function CompareTray({
   ids,
   onClear,
 }: {
-  products: import("@/features/catalog/contracts/responses").ProductSummary[];
+  products: ProductSummary[];
   ids: string[];
   onClear: () => void;
 }) {

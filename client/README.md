@@ -4,9 +4,15 @@ Next.js 16 App Router frontend for the gearPC PC hardware storefront.
 
 ## Local development
 
-The frontend expects the backend API on `http://localhost:8080` and the AI
-service on `http://localhost:8000`. Copy `.env.example` to `.env.local` only if
-you need to override these defaults.
+The frontend expects the backend API on `http://localhost:8080`. Copy
+`.env.example` to `.env.local` only if you need to override the defaults.
+
+AI features are off by default. That hides the assistant and product comparison,
+redirects `/assistant` to the home page, answers `/api/ai/*` with a 503, and stops the PC builder's
+compatibility checks, presets and auto-optimize. To turn them on, set
+`NEXT_PUBLIC_AI_ENABLED=true` when building or running `yarn dev`, and point
+`AI_API_URL` at an AI service with the same API (default `http://localhost:8000/api/v1`).
+The switch lives in `src/lib/config/features.ts`.
 
 ```bash
 corepack enable
@@ -33,7 +39,7 @@ and address fields in this MVP.
 - Checkout and orders: voucher validation, shipping/payment selection, order
   creation, online payment-intent boundary, order history/search/detail/status,
   cancellation and completed-order reviews.
-- AI assistant: chat, semantic search, consultation, comparison and product
+- AI assistant (off by default): chat, semantic search, consultation, comparison and product
   evaluation at `/vi/assistant` or `/en/assistant`.
 - Admin workspace: role-gated dashboard, revenue/top-selling statistics,
   catalog/customer/employee/order/discount/supplier/payment/review lists,

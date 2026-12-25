@@ -12,6 +12,7 @@ import {Input} from "@/components/ui/input";
 import {Pagination} from "@/components/ui/pagination";
 import {Separator} from "@/components/ui/separator";
 import {Skeleton} from "@/components/ui/skeleton";
+import {AI_FEATURES_ENABLED} from "@/lib/config/features";
 import {getBrands, getCandidates, getComponentPage} from "./api";
 import {CheckVerdict, coreSlots, PickerSort, type Selection, type Slot} from "./contracts";
 import type {BuilderCopy} from "./copy";
@@ -58,7 +59,8 @@ export function PartPickerDialog({
   const [hideConflicts, setHideConflicts] = useState(false);
   const [page, setPage] = useState(0);
 
-  const isCore = slot ? coreSlots.includes(slot) : false;
+  // Only core parts are checked against each other, and only while the AI service's rules are available.
+  const isChecked = AI_FEATURES_ENABLED && slot ? coreSlots.includes(slot) : false;
 
   const keyword = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
 
@@ -93,12 +95,12 @@ export function PartPickerDialog({
   const candidates = useQuery<Record<string, CheckVerdict>>({
     queryKey: ["pc-builder", "candidates", selection, slot, pageIds],
     queryFn: ({signal}) => (slot ? getCandidates(selection, slot, pageIds, signal) : Promise.resolve({})),
-    enabled: Boolean(slot && open && isCore && pageIds.length > 0),
+    enabled: Boolean(slot && open && isChecked && pageIds.length > 0),
     staleTime: 60_000,
   });
 
   // The conflict filter can only act on the page in hand: the catalog does not know the build.
-  const visibleParts = hideConflicts && isCore ? pageParts.filter((part) => candidates.data?.[part.id] !== CheckVerdict.INCOMPATIBLE) : pageParts;
+  const visibleParts = hideConflicts && isChecked ? pageParts.filter((part) => candidates.data?.[part.id] !== CheckVerdict.INCOMPATIBLE) : pageParts;
 
   if (!slot) return null;
 
@@ -203,7 +205,7 @@ export function PartPickerDialog({
               </div>
 
               {/* Compatibility filter (Core components) */}
-              {isCore && (
+              {isChecked && (
                 <>
                   <Separator />
                   <div>
@@ -297,7 +299,7 @@ export function PartPickerDialog({
                         key={part.id}
                         part={part}
                         selected={selection[slot] === part.id}
-                        status={isCore ? candidates.data?.[part.id] : undefined}
+                        status={isChecked ? candidates.data?.[part.id] : undefined}
                         t={t}
                         money={money}
                         onSelect={() => {

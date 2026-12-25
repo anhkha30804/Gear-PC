@@ -26,6 +26,7 @@ import {Card, CardContent} from "@/components/ui/card";
 import {Skeleton} from "@/components/ui/skeleton";
 import {Link} from "@/i18n/navigation";
 import type {CategoryTree, ProductSummary} from "@/features/catalog/contracts/responses";
+import {AI_FEATURES_ENABLED} from "@/lib/config/features";
 import {formatMoney, formatRating} from "@/lib/format";
 import {cn} from "@/lib/utils";
 import {ResourceStatus} from "@/lib/domain/catalog-enums";
@@ -146,7 +147,7 @@ function ShopByGoal() {
     },
     {key: "work", href: "/products?keyword=laptop", icon: IconDeviceLaptop, tone: "from-sky-500/15 to-cyan-500/5 text-sky-700"},
     {key: "creator", href: "/products?keyword=creator", icon: IconDesk, tone: "from-amber-500/15 to-orange-500/5 text-amber-700"},
-    {key: "build", href: "/assistant", icon: IconCpu, tone: "from-emerald-500/15 to-teal-500/5 text-emerald-700"},
+    {key: "build", href: AI_FEATURES_ENABLED ? "/assistant" : "/build-pc", icon: IconCpu, tone: "from-emerald-500/15 to-teal-500/5 text-emerald-700"},
   ] as const;
 
   return (
@@ -159,10 +160,12 @@ function ShopByGoal() {
           </h2>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">{t("goalDescription")}</p>
         </div>
-        <Link href="/assistant" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:underline">
-          {t("talkToAssistant")}
-          <IconArrowRight className="size-4" aria-hidden="true" />
-        </Link>
+        {AI_FEATURES_ENABLED ? (
+          <Link href="/assistant" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:underline">
+            {t("talkToAssistant")}
+            <IconArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        ) : null}
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {goals.map(({key, href, icon: Icon, tone}) => (
@@ -278,18 +281,20 @@ function CategoryMenu({
         ) : (
           <p className="p-2 text-xs leading-5 text-muted-foreground">{error ? t("catalogUnavailable") : t("noCategories")}</p>
         )}
-        <div className="mt-2 border-t pt-2">
-          <Link
-            href="/assistant"
-            className="group flex items-center gap-2.5 rounded-xl px-2 py-2 text-sm transition hover:bg-primary/5 hover:text-primary"
-          >
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <IconRobot className="size-4" aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1 truncate">{t("aiMenuLink")}</span>
-            <IconArrowUpRight className="size-4 shrink-0 text-muted-foreground/70" aria-hidden="true" />
-          </Link>
-        </div>
+        {AI_FEATURES_ENABLED ? (
+          <div className="mt-2 border-t pt-2">
+            <Link
+              href="/assistant"
+              className="group flex items-center gap-2.5 rounded-xl px-2 py-2 text-sm transition hover:bg-primary/5 hover:text-primary"
+            >
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <IconRobot className="size-4" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1 truncate">{t("aiMenuLink")}</span>
+              <IconArrowUpRight className="size-4 shrink-0 text-muted-foreground/70" aria-hidden="true" />
+            </Link>
+          </div>
+        ) : null}
       </CardContent>
     </Card>
   );

@@ -15,14 +15,6 @@ instead of re-deriving your own convention.
 
 ## Quick facts
 
-- The AI service lives in its own repository, `pc-shopping-assistant-org/ai-service`,
-  using Python/FastAPI, LangGraph and Pydantic, outside the Maven reactor.
-  It is not part of this repository: clone it to `../ai-service`, next to `server/`.
-  Make AI changes in its repository and commit/push them there.
-  Run `uv sync --frozen`, `uv run pytest -q`, `uv run ruff check src tests`, and
-  `uv run mypy src` in that directory. Gateway routes `/api/v1/assistant/**`
-  to its `/api/v1/**` API using `AI_SERVICE_URL`.
-
 - Root `pom.xml` is the Maven reactor parent — it manages shared versions
   (`java.version`, `spring-cloud.version`, `mapstruct.version`,
   `lombok-mapstruct-binding.version`) for every module. Don't give a service module its

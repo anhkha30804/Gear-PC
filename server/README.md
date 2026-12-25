@@ -77,25 +77,10 @@ docker compose up -d
 mvn clean install -DskipTests
 ```
 
-### AI database (local development)
-
-The same PostgreSQL container initializes `ai_db` alongside the business-service
-databases. No extra PostgreSQL container or test database is needed. For an
-existing volume, init scripts do not run again automatically; create only the
-missing AI database without resetting any data:
-
-```sh
-docker compose up -d postgres
-docker compose exec -T -e POSTGRES_MULTIPLE_DATABASES=ai_db postgres \
-  bash /docker-entrypoint-initdb.d/init-multiple-databases.sh
-```
-
-Root `../ai-service` connects on `127.0.0.1:5433/ai_db`. Host port defaults to
-5433 (`POSTGRES_PORT` override); the container still uses 5432. Host Java services
-use the same variable/default. Current compose dev
-credentials are `postgres` / `postgres`; use actual credentials if customized.
-Do not run another PostgreSQL compose project on the same port or delete volumes
-to add this database. AI migrations/checkpointer bootstrap are separate P2 work.
+PostgreSQL is published on host port 5433 by default (`POSTGRES_PORT` override);
+the container still uses 5432. Host Java services use the same variable/default.
+Current compose dev credentials are `postgres` / `postgres`; use actual credentials
+if customized. Do not run another PostgreSQL compose project on the same port.
 
 Create and load the local environment file before starting `identity-service`:
 
@@ -119,68 +104,6 @@ Start the applications in this order, using a separate terminal for each process
 See [Running the Services](#running-the-services) for the exact commands.
 
 ## Architecture
-
-### Python AI service
-
-The AI service lives in its own repository, `pc-shopping-assistant-org/ai-service`,
-and is not part of this one. It contains FastAPI/LangGraph/Pydantic and builds
-independently of the Java Maven reactor. Catalog
-retrieval reads the catalog-service public API; it does not access service databases.
-
-Clone it next to `server/`, from this directory:
-
-```sh
-git clone https://github.com/pc-shopping-assistant-org/ai-service.git ../ai-service
-```
-
-Compose builds the image from that checkout (`build: ../ai-service`), so it uses
-whatever is checked out there, including uncommitted changes. The root `.gitignore`
-excludes the folder; commit and push AI changes in the AI repository.
-Do not reintroduce the old PydanticAI runtime. Compose already explicitly supplies
-the microservice catalog URL; configure that URL when running AI directly on host.
-
-Run on the host:
-
-```bash
-cd ../ai-service
-uv sync --frozen
-uv run alembic upgrade head
-uv run python -m ai_service.bootstrap_stateful
-uv run uvicorn ai_service.main:app --host 127.0.0.1 --port 8000
-```
-
-Alternatively, from this backend directory:
-
-Configure the AI variables in ignored `.env` and initialize the application/saver
-schema first. Compose supplies dependencies but does not run migrations at startup.
-
-```bash
-docker compose --profile ai up -d --build ai-service
-```
-
-Start catalog-service on port 8082 and the gateway on port 8080. Gateway routes
-`/api/v1/assistant/conversations/**` to the AI service's
-`/api/v1/conversations/**`. Existing gateway JWT authentication
-applies to these routes. Set `AI_SERVICE_URL` on the gateway if the AI host changes.
-Swagger is available locally at `http://localhost:8000/docs`.
-
-```bash
-curl -sS -X POST http://localhost:8080/api/v1/assistant/conversations \
-  -H "Authorization: Bearer $ACCESS_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"title":"Build PC"}'
-```
-
-V2 is the only runtime. Configure DB/JWKS/catalog mapping and `AI_PROVIDER=openai`
-or `gemini` with its API key; missing dependencies fail startup. Apply Alembic and
-native bootstrap first (see `../docs/04-ai/getting-started.md`). Old `/chat` endpoints
-are removed; submit V2 runs and subscribe to their committed SSE events. AI responses
-retain `{data, message, errors}` with static message keys, including SSE frames.
-
-Conversations/runs use PostgreSQL/native saver with owner-bound JWT authorization.
-Live identity/catalog/model integration remains a separate smoke-test gate. The AI
-service currently has no OTLP exporter, and Gateway SSE forwarding still requires
-an end-to-end runtime check. Search-service indexing remains outside this integration.
 
 ```text
                          +----------------+
@@ -394,14 +317,6 @@ http://localhost:8080/auth/login
 ## Observability (Grafana LGTM)
 
 The `lgtm` container (`grafana/otel-lgtm`) bundles an OpenTelemetry Collector with Loki (logs), Tempo (traces), Prometheus (metrics), and Grafana. It replaces the previous standalone OpenTelemetry Collector and Zipkin.
-
-AI runs also send logs/traces to this stack. Start only this dependency with
-`docker compose up -d lgtm`; host AI uses `AI_OTLP_ENDPOINT=http://localhost:4318`
-(the compose AI profile uses `http://lgtm:4318`). Open **PC Shopping - AI Runs**
-at `/d/pcshop-ai` and paste the run's `trace_id` to filter logs. Tempo shows named
-graph/tool/finalize spans. Retries reuse the run trace; log/trace data persists in
-`pcshop-lgtm-data`. See [AI observability](../docs/04-ai/observability.md) for scope
-and retention limits.
 
 Every service (including the gateway) pushes all three signals over OTLP/HTTP to `localhost:4318`:
 

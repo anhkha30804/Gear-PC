@@ -26,5 +26,5 @@ export default defineConfig({
   ],
   webServer: externalBase
     ? undefined
-    : {command: `yarn dev -p ${port}`, url: `http://localhost:${port}/vi/assistant`, reuseExistingServer: true, timeout: 180_000},
+    : {command: `yarn dev -p ${port}`, url: `http://localhost:${port}/vi/assistant`, reuseExistingServer: true, timeout: 180_000, env: {NEXT_PUBLIC_AI_ENABLED: "true"}},
 });

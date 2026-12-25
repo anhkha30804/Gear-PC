@@ -10,6 +10,7 @@ import {Button} from "@/components/ui/button";
 import {ErrorMessage} from "@/components/ui/error-message";
 import {ProductDetailPageSkeleton} from "@/components/ui/loading-skeletons";
 import {Link, usePathname, useRouter} from "@/i18n/navigation";
+import {AI_FEATURES_ENABLED} from "@/lib/config/features";
 import {MAX_CART_LINE_QUANTITY} from "@/lib/api/contracts/primitives";
 import {ApiClientError} from "@/lib/api/envelope";
 import {formatMoney} from "@/lib/format";
@@ -65,8 +66,8 @@ export function ProductDetailPage({slug}: {slug: string}) {
     .filter(([key, value]) => key.trim() && value !== null && value !== undefined)
     .sort(([a], [b]) => (specLabels?.[a]?.order ?? Number.MAX_SAFE_INTEGER) - (specLabels?.[b]?.order ?? Number.MAX_SAFE_INTEGER));
   const categoryHref = product?.category?.id ? `/products?categoryId=${encodeURIComponent(product.category.id)}` : undefined;
-  const assistantHref = product?.id ? `/assistant?productId=${encodeURIComponent(product.id)}` : undefined;
-  const compareHref = product?.id ? `/assistant?productIds=${encodeURIComponent(product.id)}` : undefined;
+  const assistantHref = AI_FEATURES_ENABLED && product?.id ? `/assistant?productId=${encodeURIComponent(product.id)}` : undefined;
+  const compareHref = AI_FEATURES_ENABLED && product?.id ? `/assistant?productIds=${encodeURIComponent(product.id)}` : undefined;
 
   if (query.isPending) return <ProductDetailPageSkeleton />;
   if (query.isError || !product) {

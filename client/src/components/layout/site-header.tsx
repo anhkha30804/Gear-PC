@@ -24,6 +24,7 @@ import {Link, usePathname, useRouter} from "@/i18n/navigation";
 import type {Locale} from "@/i18n/routing";
 import {cn} from "@/lib/utils";
 import {isStaffRole} from "@/lib/auth/roles";
+import {AI_FEATURES_ENABLED} from "@/lib/config/features";
 import {useLogout, useProfile} from "@/features/auth/queries";
 import {useCart} from "@/features/cart/queries";
 import {useCategories} from "@/features/catalog/queries";
@@ -49,7 +50,7 @@ export function SiteHeader({locale}: {locale: Locale}) {
     {href: "/" as const, label: t("home"), icon: IconHome},
     {href: "/products" as const, label: t("products"), icon: IconLayoutGrid},
     {href: "/build-pc" as const, label: "Build PC", icon: IconDeviceDesktop},
-    {href: "/assistant" as const, label: t("assistant"), icon: IconRobot},
+    ...(AI_FEATURES_ENABLED ? [{href: "/assistant" as const, label: t("assistant"), icon: IconRobot}] : []),
     ...(!isStaff ? [{href: "/cart" as const, label: t("cart"), icon: IconShoppingCart}] : []),
   ];
 
@@ -294,13 +295,15 @@ function CatalogMenu({categories}: {categories: CategoryTree[]}) {
         ) : (
           <p className="px-2 py-5 text-sm text-muted-foreground">{t("catalogMenuEmpty")}</p>
         )}
-        <Link
-          href="/assistant"
-          className="mt-3 flex items-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-medium text-primary-foreground transition hover:bg-primary/85"
-        >
-          <IconRobot className="size-4" aria-hidden="true" />
-          {t("catalogMenuAssistant")}
-        </Link>
+        {AI_FEATURES_ENABLED ? (
+          <Link
+            href="/assistant"
+            className="mt-3 flex items-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-medium text-primary-foreground transition hover:bg-primary/85"
+          >
+            <IconRobot className="size-4" aria-hidden="true" />
+            {t("catalogMenuAssistant")}
+          </Link>
+        ) : null}
       </div>
     </details>
   );

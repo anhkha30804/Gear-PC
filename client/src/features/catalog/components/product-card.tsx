@@ -10,6 +10,7 @@ import {Card, CardContent} from "@/components/ui/card";
 import {ErrorMessage} from "@/components/ui/error-message";
 import {Link} from "@/i18n/navigation";
 import {useRouter} from "@/i18n/navigation";
+import {AI_FEATURES_ENABLED} from "@/lib/config/features";
 import {ApiClientError} from "@/lib/api/envelope";
 import type {ProductSummary} from "@/features/catalog/contracts/responses";
 import {formatMoney, formatRating} from "@/lib/format";
@@ -203,7 +204,7 @@ export function ProductCard({
                   <IconArrowsLeftRight className="size-4" />
                 </button>
               ) : null}
-              {product.id ? (
+              {AI_FEATURES_ENABLED && product.id ? (
                 <Link
                   href={`/assistant?productId=${encodeURIComponent(product.id)}`}
                   className={iconButton}
@@ -330,7 +331,7 @@ export function ProductCard({
                 >
                   <IconArrowsLeftRight className="size-4" />
                 </button>
-              ) : product.id ? (
+              ) : AI_FEATURES_ENABLED && product.id ? (
                 <Link
                   href={`/assistant?productIds=${encodeURIComponent(product.id)}`}
                   className={cn(
@@ -345,7 +346,7 @@ export function ProductCard({
               ) : (
                 <span />
               )}
-              {product.id ? (
+              {AI_FEATURES_ENABLED && product.id ? (
                 <Link
                   href={`/assistant?productId=${encodeURIComponent(product.id)}`}
                   className={cn(

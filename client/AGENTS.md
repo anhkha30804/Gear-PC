@@ -40,11 +40,12 @@ yarn api:check
 yarn build
 ```
 
-The normal local dependencies are the backend at `http://localhost:8080` and
-the AI service at `http://localhost:8000`. Runtime development does not use
+The normal local dependency is the backend at `http://localhost:8080`. AI
+features are off unless `NEXT_PUBLIC_AI_ENABLED=true`; gate any new AI entry point
+with `AI_FEATURES_ENABLED` from `src/lib/config/features.ts`. Runtime development does not use
 mock data; tests may stub `fetch`.
 
-`/build-pc` uses live catalog variants and AI compatibility only. Tests may use
+`/build-pc` uses live catalog variants, and AI compatibility only when enabled. Tests may use
 local deterministic data through module or fetch stubs, but runtime code must not
 fall back to synthetic products or `/api/mock/pc-builder/*` routes.
 

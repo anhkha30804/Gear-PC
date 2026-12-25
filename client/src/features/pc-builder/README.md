@@ -1,5 +1,10 @@
 # Build PC
 
+> AI features are off by default (`NEXT_PUBLIC_AI_ENABLED`). While they are off the
+> builder makes no AI calls: parts, prices, save, share and cart work, and the page
+> says that compatibility is not checked. Presets, auto-optimize, compatibility checks
+> and Ask AI, described below, need an AI service and the flag set to `true`.
+
 Open `/vi/build-pc` or `/en/build-pc`. The builder uses live catalog variants
 and the AI compatibility service; there is no runtime fixture or mock fallback.
 If either upstream service is unavailable, the UI shows its normal error/retry
