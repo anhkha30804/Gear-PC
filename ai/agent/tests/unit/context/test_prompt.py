@@ -1,5 +1,7 @@
 import pytest
+from fakes import listed
 
+from gearpc_agent.context.products import ProductCard
 from gearpc_agent.context.prompt import (
     MAX_HISTORY_TOKENS,
     MAX_INPUT_TOKENS,
@@ -88,3 +90,14 @@ def test_vietnamese_counts_more_than_its_plain_spelling() -> None:
     assert estimate_tokens("Giảm xuống 18 triệu nhưng giữ nguyên GPU") > estimate_tokens(
         "Giam xuong 18 trieu nhung giu nguyen GPU"
     )
+
+
+def test_products_of_earlier_turns_are_listed_only_for_turns_in_the_prompt() -> None:
+    turns = turns_before(12)
+    for turn in (turns[0], turns[-1]):
+        turn.products.append(ProductCard.model_validate(listed(f"Card {turn.turn_no}")))
+    prompt = build_prompt("rules", turns, "now")
+    assert prompt.system.startswith("rules\n\n")
+    assert "p1 = Card 11" in prompt.system
+    assert "Card 1\n" not in prompt.system
+    assert build_prompt("rules", turns_before(3), "now").system == "rules"

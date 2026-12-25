@@ -5,19 +5,23 @@ import logging
 import time
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
+from typing import cast
 from uuid import UUID
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessageChunk
 from langchain_core.messages.ai import UsageMetadata, add_usage
 
+from gearpc_agent.context.products import ProductCard
 from gearpc_agent.context.prompt import build_prompt
+from gearpc_agent.context.requirements import Requirements
 from gearpc_agent.conversations.errors import ChatUnavailableError
 from gearpc_agent.conversations.repository import ConversationRepository, Turn
 from gearpc_agent.conversations.turns import RunningTurn, TurnRepository
 from gearpc_agent.graph.builder import AgentGraph, thread_config
-from gearpc_agent.graph.state import TurnContext
+from gearpc_agent.graph.state import AgentState, TurnContext, new_turn
 from gearpc_agent.prompts import system_prompt
+from gearpc_agent.tools.gateway import ToolGateway
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +43,11 @@ class Delta:
 
 
 @dataclass(frozen=True)
+class Searching:
+    """The assistant is looking something up. Text streamed before this is not part of the answer."""
+
+
+@dataclass(frozen=True)
 class Completed:
     turn: Turn
 
@@ -48,7 +57,7 @@ class Failed:
     """Sending the same request again retries the turn."""
 
 
-type ChatEvent = Started | Delta | Completed | Failed
+type ChatEvent = Started | Searching | Delta | Completed | Failed
 # None marks the end of the stream.
 type EventQueue = asyncio.Queue[ChatEvent | None]
 
@@ -59,11 +68,13 @@ class ChatService:
         conversations: ConversationRepository,
         turns: TurnRepository,
         graph: AgentGraph,
+        tools: ToolGateway,
         model: BaseChatModel | None,
     ) -> None:
         self._conversations = conversations
         self._turns = turns
         self._graph = graph
+        self._tools = tools
         self._model = model
         # asyncio keeps only weak references to tasks; without this set a running turn could vanish.
         self._tasks: set[asyncio.Task[None]] = set()
@@ -96,7 +107,8 @@ class ChatService:
         answer = state.get("answer") if state.get("turn_id") == str(turn.id) else None
         logger.warning("Recovered turn %s: %s", turn.id, "answer kept" if answer else "failed")
         if answer:
-            await self._turns.complete(turn, answer)
+            products = [ProductCard.model_validate(product) for product in state.get("products", [])]
+            await self._turns.complete(turn, answer, products)
         else:
             await self._turns.fail(turn)
 
@@ -112,8 +124,8 @@ class ChatService:
     ) -> None:
         try:
             async with asyncio.timeout(TURN_TIMEOUT_SECONDS):
-                answer = await self._answer(turn, user_id, user_text, model, events)
-            saved = await self._turns.complete(turn, answer)
+                answer, products = await self._answer(turn, user_id, user_text, model, events)
+            saved = await self._turns.complete(turn, answer, products)
             events.put_nowait(Completed(saved) if saved else Failed())
         except asyncio.CancelledError:
             await self._fail(turn, events)
@@ -127,22 +139,30 @@ class ChatService:
 
     async def _answer(
         self, turn: RunningTurn, user_id: UUID, user_text: str, model: BaseChatModel, events: EventQueue
-    ) -> str:
+    ) -> tuple[str, list[ProductCard]]:
         history = await self._conversations.history_before(turn.conversation_id, user_id, turn.turn_no)
-        prompt = build_prompt(system_prompt(), history, user_text)
+        # They outlive the turns in `history`, and are saved by the graph itself.
+        remembered = (await self._graph.aget_state(thread_config(turn.conversation_id))).values
+        requirements = Requirements.model_validate(remembered.get("requirements", {}))
+        prompt = build_prompt(system_prompt(), history, user_text, requirements)
 
         started_at = time.monotonic()
         first_token_after: float | None = None
         usage: UsageMetadata | None = None
-        answer = ""
-        async for _, payload in self._graph.astream(
-            {"turn_id": str(turn.id), "answer": None},
+        state = new_turn(str(turn.id))
+        async for mode, payload in self._graph.astream(
+            state,
             thread_config(turn.conversation_id),
-            context=TurnContext(model, prompt),
-            stream_mode=["messages", "values"],
+            context=TurnContext(model, self._tools, prompt),
+            stream_mode=["messages", "values", "custom"],
+            # One checkpoint per turn: nothing in between is worth keeping, see AgentState.work.
+            durability="exit",
         ):
-            if isinstance(payload, dict):  # "values": the state after a step
-                answer = payload["answer"] or ""
+            if mode == "values":
+                state = cast(AgentState, payload)
+                continue
+            if mode == "custom":  # run_tools says it starts
+                events.put_nowait(Searching())
                 continue
             chunk = payload[0]
             if not isinstance(chunk, AIMessageChunk):
@@ -154,17 +174,18 @@ class ChatService:
 
         # Sizes and times only: what the user and the assistant said stays out of the log.
         logger.info(
-            "Turn %s answered: history_turns=%d estimated_input=%d input=%s output=%s"
+            "Turn %s answered: history_turns=%d estimated_input=%d tool_rounds=%d input=%s output=%s"
             " first_token=%.1fs total=%.1fs",
             turn.id,
             prompt.history_turns,
             prompt.estimated_tokens,
+            state["work"].tool_rounds,
             usage["input_tokens"] if usage else None,
             usage["output_tokens"] if usage else None,
             first_token_after or 0,
             time.monotonic() - started_at,
         )
-        return answer
+        return state["answer"] or "", [ProductCard.model_validate(product) for product in state["products"]]
 
     async def _fail(self, turn: RunningTurn, events: EventQueue) -> None:
         try:

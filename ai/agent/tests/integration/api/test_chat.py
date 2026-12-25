@@ -70,6 +70,7 @@ def test_stream_format(client: TestClient) -> None:
     assert events[0][1]["data"]["turn_no"] == 1
     assert events[1][1]["data"] == {"text": "xin "}
     assert events[-1][1]["data"]["assistant_text"] == "xin chào"
+    assert events[-1][1]["data"]["products"] == []
 
 
 def test_failure_is_an_event_without_internal_details(client: TestClient) -> None:

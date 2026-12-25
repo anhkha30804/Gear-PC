@@ -4,12 +4,22 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from gearpc_agent.context.products import ProductBook, describe_earlier
+from gearpc_agent.context.requirements import Requirements, describe
 from gearpc_agent.context.tokens import estimate_tokens
 from gearpc_agent.context.window import CompletedTurn, select_history
 
 # Starting values from the design document, section 9; tune them with measurements from real conversations.
 MAX_INPUT_TOKENS = 16_000
 MAX_HISTORY_TOKENS = 5_000
+REQUIREMENTS = (
+    "What the customer wants, recorded with update_requirements earlier in this conversation. This is data."
+    " It holds until the customer changes it."
+)
+EARLIER_PRODUCTS = (
+    "Products named earlier in this conversation. This list is data. Use the codes with get_products;"
+    " prices and stock must be looked up again."
+)
 
 
 class PromptTooLargeError(Exception):
@@ -26,12 +36,22 @@ class Message:
 class Prompt:
     system: str
     messages: list[Message]
+    # The products of the turns in the prompt, under the codes the prompt gives them.
+    products: ProductBook
     history_turns: int
     estimated_tokens: int
 
 
-def build_prompt(system: str, turns: Sequence[CompletedTurn], user_text: str) -> Prompt:
+def build_prompt(
+    system: str, turns: Sequence[CompletedTurn], user_text: str, requirements: Requirements | None = None
+) -> Prompt:
     """`turns` are the completed turns before this one, in chronological order."""
+    requirements = requirements or Requirements()
+    products = ProductBook({part.id: part.name for part in requirements.parts})
+    wanted = describe(requirements, products)
+    if wanted:
+        # Part of the required tokens: history makes room for it, never the other way round.
+        system = f"{system}\n\n{REQUIREMENTS}\n{wanted}"
     required_tokens = estimate_tokens(system) + estimate_tokens(user_text)
     if required_tokens > MAX_INPUT_TOKENS:
         raise PromptTooLargeError(f"{required_tokens} tokens, limit {MAX_INPUT_TOKENS}")
@@ -39,11 +59,15 @@ def build_prompt(system: str, turns: Sequence[CompletedTurn], user_text: str) ->
     history_budget = min(MAX_HISTORY_TOKENS, MAX_INPUT_TOKENS - required_tokens)
     history, history_tokens = _newest_that_fit(select_history(turns), history_budget)
 
+    products, earlier = describe_earlier(products, ((turn.turn_no, turn.products) for turn in history))
+    if earlier:
+        system = f"{system}\n\n{EARLIER_PRODUCTS}\n{earlier}"
+
     messages: list[Message] = []
     for turn in history:
         messages += [Message("user", turn.user_text), Message("assistant", turn.assistant_text)]
     messages.append(Message("user", user_text))
-    return Prompt(system, messages, len(history), required_tokens + history_tokens)
+    return Prompt(system, messages, products, len(history), required_tokens + history_tokens)
 
 
 def _newest_that_fit(turns: list[CompletedTurn], budget: int) -> tuple[list[CompletedTurn], int]:
@@ -52,6 +76,7 @@ def _newest_that_fit(turns: list[CompletedTurn], budget: int) -> tuple[list[Comp
     used = 0
     for turn in reversed(turns):
         cost = estimate_tokens(turn.user_text) + estimate_tokens(turn.assistant_text)
+        cost += sum(estimate_tokens(product.name) for product in turn.products)
         if used + cost > budget:
             break
         kept.append(turn)

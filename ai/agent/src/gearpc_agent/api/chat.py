@@ -12,7 +12,7 @@ from gearpc_agent.api.auth import CurrentUser
 from gearpc_agent.api.conversations import Chat, TurnView
 from gearpc_agent.api.envelope import ApiResponse, ErrorDetail
 from gearpc_agent.api.errors import ErrorCode
-from gearpc_agent.conversations.chat import ChatEvent, Completed, Delta, Started
+from gearpc_agent.conversations.chat import ChatEvent, Completed, Delta, Searching, Started
 
 MAX_MESSAGE_CHARS = 4_000
 
@@ -47,7 +47,8 @@ class DeltaView(BaseModel):
 async def send_message(
     conversation_id: UUID, body: ChatRequest, user_id: CurrentUser, chat: Chat
 ) -> StreamingResponse:
-    """Events: `start`, any `delta`s, then `completed` or `error`. Each `data` is the usual envelope."""
+    """Events: `start`, any `searching` and `delta`s, then `completed` or `error`. Each `data` is the usual
+    envelope. On `searching`, drop the text shown so far: the answer starts after the last one."""
     events = await chat.start(conversation_id, user_id, body.request_id, body.message)
     return StreamingResponse(
         _to_sse(events),
@@ -66,6 +67,8 @@ def _describe(event: ChatEvent) -> tuple[str, BaseModel]:
     match event:
         case Started():
             return "start", ApiResponse(data=StartedView(turn_id=event.turn_id, turn_no=event.turn_no))
+        case Searching():
+            return "searching", ApiResponse[None]()
         case Delta():
             return "delta", ApiResponse(data=DeltaView(text=event.text))
         case Completed():

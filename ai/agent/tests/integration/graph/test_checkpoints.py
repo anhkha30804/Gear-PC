@@ -6,15 +6,15 @@ from typing import Any
 import psycopg
 import pytest
 from alembic.config import Config
-from langchain_core.language_models import GenericFakeChatModel
-from langchain_core.messages import AIMessage
+from fakes import FakeTools, ScriptedModel, listed
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
 from gearpc_agent.context.prompt import build_prompt
 from gearpc_agent.context.window import CompletedTurn
 from gearpc_agent.graph.builder import AgentGraph, build_graph
-from gearpc_agent.graph.state import TurnContext
+from gearpc_agent.graph.state import TurnContext, new_turn
+from gearpc_agent.tools.gateway import ToolOutcome
 
 
 @pytest.fixture
@@ -36,10 +36,16 @@ def thread(conversation: str) -> RunnableConfig:
 
 async def answer(graph: AgentGraph, conversation: str, turn_id: str, text: str) -> None:
     prompt = build_prompt("rules", [CompletedTurn(1, "private history", "old answer")], "question")
-    model = GenericFakeChatModel(messages=iter([AIMessage(text)]))
-    await graph.ainvoke(
-        {"turn_id": turn_id, "answer": None}, thread(conversation), context=TurnContext(model, prompt)
-    )
+    tools = FakeTools({"search_products": ToolOutcome({"products": [listed("private product")]})})
+    model = ScriptedModel(replies=[[("search_products", {"query": "private question"})], text])
+    async for _ in graph.astream(
+        new_turn(turn_id),
+        thread(conversation),
+        context=TurnContext(model, tools, prompt),
+        stream_mode="messages",
+        durability="exit",
+    ):
+        pass
 
 
 def run(steps: Any) -> Any:
@@ -57,13 +63,13 @@ def test_persist_01_auth_02_state_survives_a_restart_per_conversation(database_u
             return [(await graph.aget_state(thread(name))).values for name in ("a", "b", "c")]
 
     assert run(steps()) == [
-        {"turn_id": "a-2", "answer": "second a"},
-        {"turn_id": "b-1", "answer": "only b"},
+        {"turn_id": "a-2", "answer": "second a", "products": [], "requirements": {}},
+        {"turn_id": "b-1", "answer": "only b", "products": [], "requirements": {}},
         {},
     ]
 
 
-def test_chat_history_is_not_copied_into_checkpoints(database_url: str) -> None:
+def test_only_the_answer_is_kept_in_checkpoints(database_url: str) -> None:
     async def steps() -> None:
         async with fresh_graph(database_url) as graph:
             await answer(graph, "a", "a-1", "the answer")
@@ -80,4 +86,4 @@ def test_chat_history_is_not_copied_into_checkpoints(database_url: str) -> None:
             for row in db.execute(query)
         )
     assert b"the answer" in saved
-    assert b"private history" not in saved
+    assert b"private" not in saved

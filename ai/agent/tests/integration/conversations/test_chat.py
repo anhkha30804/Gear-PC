@@ -1,13 +1,13 @@
 import asyncio
 from collections.abc import AsyncIterator, Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
 from alembic.config import Config
-from fakes import ScriptedModel
+from fakes import FakeTools, ScriptedModel, listed
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from psycopg import AsyncConnection
 from psycopg.rows import DictRow, dict_row
@@ -15,7 +15,15 @@ from psycopg_pool import AsyncConnectionPool
 
 from gearpc_agent.context.prompt import build_prompt
 from gearpc_agent.conversations import chat as chat_module
-from gearpc_agent.conversations.chat import ChatEvent, ChatService, Completed, Delta, Failed, Started
+from gearpc_agent.conversations.chat import (
+    ChatEvent,
+    ChatService,
+    Completed,
+    Delta,
+    Failed,
+    Searching,
+    Started,
+)
 from gearpc_agent.conversations.deletion import delete_conversation
 from gearpc_agent.conversations.errors import (
     ChatUnavailableError,
@@ -26,9 +34,13 @@ from gearpc_agent.conversations.errors import (
 from gearpc_agent.conversations.repository import ConversationRepository, Turn
 from gearpc_agent.conversations.turns import RunningTurn, TurnRepository
 from gearpc_agent.graph.builder import AgentGraph, build_graph, thread_config
-from gearpc_agent.graph.state import TurnContext
+from gearpc_agent.graph.state import TurnContext, new_turn
+from gearpc_agent.tools.gateway import ToolOutcome
 
 USER = uuid4()
+RTX = listed("RTX 5060")
+FOUND = ToolOutcome({"products": [RTX]})
+SEARCH = [("search_products", {"query": "rtx"})]
 
 
 @dataclass
@@ -39,10 +51,11 @@ class World:
     turns: TurnRepository
     graph: AgentGraph
     conversation: UUID
+    tools: FakeTools = field(default_factory=FakeTools)
 
     def chat(self, model: ScriptedModel | None) -> ChatService:
         """A separate service each time, as in another process."""
-        return ChatService(self.conversations, self.turns, self.graph, model)
+        return ChatService(self.conversations, self.turns, self.graph, self.tools, model)
 
     async def saved(self) -> list[Turn]:
         found = await self.conversations.latest_turns(self.conversation, USER, before_turn_no=None, limit=50)
@@ -252,12 +265,13 @@ def test_persist_02_crash_after_the_checkpoint_keeps_the_answer(run: Run) -> Non
         request = uuid4()
         turn = await world.turns.begin(world.conversation, USER, request, "hi")
         assert isinstance(turn, RunningTurn)
-        model = ScriptedModel(replies=["already answered"])
+        world.tools = FakeTools({"search_products": FOUND})
+        model = ScriptedModel(replies=[SEARCH, f"take the {RTX['name']}"])
         async for _ in world.graph.astream(
-            {"turn_id": str(turn.id), "answer": None},
+            new_turn(str(turn.id)),
             thread_config(world.conversation),
-            context=TurnContext(model, build_prompt("rules", [], "hi")),
-            stream_mode="messages",
+            context=TurnContext(model, world.tools, build_prompt("rules", [], "hi")),
+            stream_mode=["messages", "custom"],
         ):
             pass
 
@@ -268,8 +282,9 @@ def test_persist_02_crash_after_the_checkpoint_keeps_the_answer(run: Run) -> Non
         events = await collect(await world.chat(model).start(world.conversation, USER, request, "hi"))
 
         assert isinstance(events[-1], Completed)
-        assert (events[-1].turn.id, events[-1].turn.assistant_text) == (turn.id, "already answered")
-        assert len(model.calls) == 1
+        assert (events[-1].turn.id, events[-1].turn.assistant_text) == (turn.id, "take the RTX 5060")
+        assert [card.name for card in events[-1].turn.products] == ["RTX 5060"]
+        assert len(model.calls) == 2
         assert len(await world.saved()) == 1
 
     run(scenario)
@@ -288,7 +303,7 @@ def test_persist_02_crash_before_the_answer_runs_the_same_turn_again(run: Run) -
 
         # In particular, the answer of turn one, still in the checkpoint, was not taken for turn two.
         assert [turn.assistant_text for turn in await world.saved()] == ["turn one", "turn two"]
-        assert await world.turns.complete(crashed, "from the crashed attempt") is None
+        assert await world.turns.complete(crashed, "from the crashed attempt", []) is None
 
     run(scenario)
 
@@ -322,5 +337,57 @@ def test_without_a_model_nothing_is_started(run: Run) -> None:
         with pytest.raises(ChatUnavailableError):
             await world.chat(None).start(world.conversation, USER, uuid4(), "hi")
         assert await world.saved() == []
+
+    run(scenario)
+
+
+def test_turn_with_tools_saves_only_the_final_answer(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        world.tools = FakeTools({"search_products": FOUND})
+        model = ScriptedModel(replies=[SEARCH, "we have it"])
+        events = await collect(await world.chat(model).start(world.conversation, USER, uuid4(), "rtx?"))
+        assert isinstance(events[1], Searching)
+        assert isinstance(events[-1], Completed)
+        [turn] = await world.saved()
+        # The answer does not name the product, so there is no card for it.
+        assert (turn.assistant_text, turn.products) == ("we have it", [])
+        assert world.tools.received == [("search_products", {"query": "rtx"})]
+
+    run(scenario)
+
+
+def test_named_products_are_saved_and_known_in_the_next_turn(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        world.tools = FakeTools({"search_products": FOUND, "get_products": FOUND})
+        model = ScriptedModel(
+            replies=[SEARCH, "we have the RTX 5060", [("get_products", {"product_ids": ["p1"]})], "197 mm"]
+        )
+        chat = world.chat(model)
+        first = await collect(await chat.start(world.conversation, USER, uuid4(), "rtx?"))
+        await collect(await chat.start(world.conversation, USER, uuid4(), "how long is it?"))
+
+        assert isinstance(first[-1], Completed)
+        [card] = first[-1].turn.products
+        assert (str(card.id), card.price_from, card.slug) == (RTX["id"], RTX["price_from"], RTX["slug"])
+        assert [turn.products for turn in await world.saved()] == [[card], []]
+        assert "p1 = RTX 5060" in model.calls[2][0].text
+        assert world.tools.received[-1] == ("get_products", {"product_ids": [RTX["id"]]})
+
+    run(scenario)
+
+
+def test_state_01_persist_01_budget_outlives_the_window_and_a_restart(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        budget = [("update_requirements", {"budget": 20_000_000, "budget_for": "whole PC"})]
+        model = ScriptedModel(replies=[budget, "ok"] + ["ok"] * 15)
+        for no in range(1, 17):
+            # A new service each time, as after a restart.
+            events = await collect(
+                await world.chat(model).start(world.conversation, USER, uuid4(), f"question-{no}")
+            )
+            assert isinstance(events[-1], Completed)
+        last = model.calls[-1]
+        assert "question-1" not in [message.text for message in last]
+        assert "at most 20000000 VND for whole PC" in last[0].text
 
     run(scenario)

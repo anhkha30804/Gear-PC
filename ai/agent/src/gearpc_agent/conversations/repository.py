@@ -9,10 +9,13 @@ from uuid import UUID, uuid4
 from psycopg import AsyncConnection
 from psycopg.rows import class_row
 from psycopg_pool import AsyncConnectionPool
+from pydantic.dataclasses import dataclass as validated_dataclass
 
+from gearpc_agent.context.products import ProductCard
 from gearpc_agent.context.window import MAX_HISTORY_TURNS, CompletedTurn
 
-TURN_COLUMNS = "id, turn_no, status, user_text, assistant_text, created_at, completed_at"
+_PRODUCTS = "coalesce(response_payload -> 'products', '[]') AS products"
+TURN_COLUMNS = f"id, turn_no, status, user_text, assistant_text, {_PRODUCTS}, created_at, completed_at"
 # A running turn whose lease ran out belongs to a process that is gone.
 _ANSWERING = "status = 'running' AND lease_expires_at >= now()"
 
@@ -32,13 +35,14 @@ class Conversation:
     updated_at: datetime
 
 
-@dataclass(frozen=True)
+@validated_dataclass(frozen=True)
 class Turn:
     id: UUID
     turn_no: int
     status: str
     user_text: str
     assistant_text: str | None
+    products: list[ProductCard]
     created_at: datetime
     completed_at: datetime | None
 
@@ -100,7 +104,7 @@ class ConversationRepository:
             connection.cursor(row_factory=class_row(CompletedTurn)) as cursor,
         ):
             await cursor.execute(
-                "SELECT t.turn_no, t.user_text, t.assistant_text"
+                f"SELECT t.turn_no, t.user_text, t.assistant_text, {_PRODUCTS}"  # noqa: S608
                 " FROM conversation_turns t JOIN conversations c ON c.id = t.conversation_id"
                 " WHERE c.id = %s AND c.user_id = %s AND t.status = 'completed' AND t.turn_no < %s"
                 " ORDER BY t.turn_no DESC LIMIT %s",

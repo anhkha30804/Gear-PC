@@ -1,19 +1,42 @@
-"""What the graph remembers between turns, and what it is only handed for one turn."""
+"""What the graph remembers between turns, and what it only needs while answering one."""
 
-from dataclasses import dataclass
-from typing import TypedDict
+from dataclasses import dataclass, field
+from typing import Annotated, Any, NotRequired, TypedDict
 
 from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import BaseMessage
+from langgraph.channels import UntrackedValue
 
+from gearpc_agent.context.products import ProductBook
 from gearpc_agent.context.prompt import Prompt
+from gearpc_agent.context.requirements import Requirements
+from gearpc_agent.tools.gateway import ToolGateway
 
 
 class AgentState(TypedDict):
-    """Saved in Postgres after every step, so keep it small: chat history belongs in `conversation_turns`."""
+    """Saved in Postgres, so keep it small: chat history belongs in `conversation_turns`."""
 
     turn_id: str
     # None until the turn is answered. Compare `turn_id` before trusting it: it may belong to an earlier turn.
     answer: str | None
+    # The products the answer names, as plain JSON so that a checkpoint can hold them.
+    products: list[dict[str, Any]]
+    # What the customer wants, as plain JSON. Written with the answer, so a failed turn changes nothing.
+    requirements: NotRequired[dict[str, Any]]
+    # The work on the current turn. Never saved: every tool only reads, so a crashed turn starts over.
+    work: Annotated["TurnWork", UntrackedValue]
+
+
+@dataclass(frozen=True)
+class TurnWork:
+    """The prompt, then what the model asked and the tools answered; and how much of the limits is used."""
+
+    messages: tuple[BaseMessage, ...] = ()
+    products: ProductBook = field(default_factory=ProductBook)
+    requirements: Requirements = field(default_factory=Requirements)
+    tool_rounds: int = 0
+    failed_rounds: int = 0
+    tool_tokens: int = 0
 
 
 @dataclass(frozen=True)
@@ -21,4 +44,10 @@ class TurnContext:
     """Input for one run; never saved. It can be rebuilt from the database after a crash."""
 
     model: BaseChatModel
+    tools: ToolGateway
     prompt: Prompt
+
+
+def new_turn(turn_id: str) -> AgentState:
+    """The graph's input. It clears what the previous turn left behind, except the requirements."""
+    return {"turn_id": turn_id, "answer": None, "products": [], "work": TurnWork()}

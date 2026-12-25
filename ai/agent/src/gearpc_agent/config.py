@@ -29,3 +29,5 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr | None = None
     # Only for a gateway in front of Gemini; empty means Google's own API.
     llm_base_url: str | None = None
+    # An IP address, because on Windows "localhost" first tries IPv6 and loses time on it.
+    mcp_url: str = "http://127.0.0.1:8100/mcp"
