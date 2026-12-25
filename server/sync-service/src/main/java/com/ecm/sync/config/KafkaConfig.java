@@ -27,7 +27,7 @@ import java.time.Duration;
 import java.util.Map;
 
 /**
- * A change that fails is never dropped. While the catalog or Elasticsearch is down it is retried with a growing delay,
+ * A change that fails is never dropped. While the catalog or Meilisearch is down it is retried with a growing delay,
  * for hours; a change that can never be processed, or is still failing after that, is parked on
  * {@code catalog.changed.DLT} and its offset is committed only once the park succeeded, so the partition keeps moving
  * and the change stays available for {@code DltReplayService} or a full sync.

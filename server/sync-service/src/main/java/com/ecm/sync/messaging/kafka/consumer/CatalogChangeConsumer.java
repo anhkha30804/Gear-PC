@@ -38,7 +38,7 @@ public class CatalogChangeConsumer {
 
     /**
      * A record that cannot be read throws {@link InvalidChangeEventException}, which goes straight to the dead-letter
-     * topic; any other failure (catalog or Elasticsearch unavailable) is retried until it recovers.
+     * topic; any other failure (catalog or Meilisearch unavailable) is retried until it recovers.
      */
     @KafkaListener(topics = TOPIC, groupId = "sync-service")
     public void onCatalogChanged(String payload) {

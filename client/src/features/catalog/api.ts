@@ -78,7 +78,7 @@ type ProductSearchPageDto = {
 const DEFAULT_SEARCH_SIZE = 12;
 
 /**
- * Text search through search-service (Elasticsearch): by name, brand, category and description, tolerant of accents and typos,
+ * Text search through search-service (Meilisearch): by name, brand, category and description, tolerant of accents and typos,
  * and narrowed by the same category, brand and price filters as the catalog list.
  * It pages by number: `page` when given, otherwise the cursor carries the next page number.
  */

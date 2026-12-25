@@ -1253,7 +1253,7 @@
       "successPartial": "Còn {count} sản phẩm lỗi, chưa vào chỉ mục. Chạy lại để xử lý nốt; nếu vẫn lỗi, kiểm tra nhật ký của dịch vụ đồng bộ.",
       "forbidden": "Chỉ quản trị viên được đồng bộ chỉ mục tìm kiếm.",
       "dltTitle": "Thay đổi chưa vào được chỉ mục",
-      "dltDescription": "Nếu dịch vụ sản phẩm hoặc Elasticsearch ngừng hoạt động quá lâu, thay đổi được cất lại thay vì bị mất. Sau khi hệ thống chạy lại, xử lý lại tại đây hoặc đồng bộ lại toàn bộ.",
+      "dltDescription": "Nếu dịch vụ sản phẩm hoặc Meilisearch ngừng hoạt động quá lâu, thay đổi được cất lại thay vì bị mất. Sau khi hệ thống chạy lại, xử lý lại tại đây hoặc đồng bộ lại toàn bộ.",
       "dltPending": "{count} thay đổi đang chờ xử lý lại.",
       "dltNone": "Không có thay đổi nào đang chờ.",
       "dltUnavailable": "Không đọc được số thay đổi đang chờ.",
@@ -1261,7 +1261,7 @@
       "dltReplaying": "Đang xử lý lại…",
       "dltReplayed": "Đã xử lý lại {count} thay đổi.",
       "dltSkipped": "{count} thay đổi không đọc được nên bị bỏ qua, chúng nằm trong hàng đợi lỗi cho tới khi hết hạn lưu.",
-      "dltBlocked": "Dừng lại vì một thay đổi lại bị lỗi, còn {count} thay đổi chưa xử lý. Kiểm tra dịch vụ sản phẩm và Elasticsearch rồi thử lại.",
+      "dltBlocked": "Dừng lại vì một thay đổi lại bị lỗi, còn {count} thay đổi chưa xử lý. Kiểm tra dịch vụ sản phẩm và Meilisearch rồi thử lại.",
       "dltReplayFailed": "Không xử lý lại được. Hãy thử lại sau."
     },
     "catalogConfig": {

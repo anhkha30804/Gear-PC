@@ -42,7 +42,7 @@ jobs:
           cache: maven
 
       - name: Start test dependencies
-        run: docker compose up --detach --wait postgres redis kafka elasticsearch
+        run: docker compose up --detach --wait postgres redis kafka meilisearch
 
       - name: Wait for Kafka
         run: |

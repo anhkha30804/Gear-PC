@@ -1253,7 +1253,7 @@
       "successPartial": "{count} products failed and are not in the index. Run it again to retry them; if they keep failing, check the sync-service log.",
       "forbidden": "Only an administrator can sync the search index.",
       "dltTitle": "Changes that did not reach the index",
-      "dltDescription": "If the catalog or Elasticsearch stays down too long, a change is set aside instead of being lost. Once they are back, run them again here or sync everything again.",
+      "dltDescription": "If the catalog or Meilisearch stays down too long, a change is set aside instead of being lost. Once they are back, run them again here or sync everything again.",
       "dltPending": "{count} changes are waiting to be run again.",
       "dltNone": "No change is waiting.",
       "dltUnavailable": "The number of waiting changes could not be read.",
@@ -1261,7 +1261,7 @@
       "dltReplaying": "Running again…",
       "dltReplayed": "{count} changes were run again.",
       "dltSkipped": "{count} changes were unreadable and passed over; they stay in the failure queue until it expires.",
-      "dltBlocked": "Stopped because a change failed again; {count} changes are still waiting. Check the catalog and Elasticsearch, then try again.",
+      "dltBlocked": "Stopped because a change failed again; {count} changes are still waiting. Check the catalog and Meilisearch, then try again.",
       "dltReplayFailed": "Could not run them again. Try again later."
     },
     "catalogConfig": {

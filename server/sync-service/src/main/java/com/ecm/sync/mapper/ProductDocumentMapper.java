@@ -20,10 +20,7 @@ public interface ProductDocumentMapper {
     @Mapping(target = "categoryName", source = "product.categoryName")
     @Mapping(target = "description", source = "product.description")
     @Mapping(target = "specificationsText", ignore = true)
-    @Mapping(target = "variants", ignore = true)
-    @Mapping(target = "semanticHash", ignore = true)
-    @Mapping(target = "embedding", ignore = true)
     ProductDocument toDocument(CatalogProductResponse product, Long minPrice, Long maxPrice, boolean inStock,
-                               String mainImageUrl, List<String> categoryIds, List<Long> prices,
+                               String mainImageUrl, List<String> categoryIds, List<Long> prices, List<Long> inStockPrices,
                                Instant indexedAt);
 }

@@ -1,9 +1,6 @@
 spring:
   application:
     name: sync-service
-  elasticsearch:
-    # The product index lives in an Elasticsearch node of docker-compose.yml.
-    uris: ${ELASTICSEARCH_URIS:http://localhost:9200}
   kafka:
     bootstrap-servers: localhost:29092
     consumer:
@@ -48,7 +45,7 @@ eureka:
     prefer-ip-address: true
 
 app:
-  embedding:
-    api-url: ${EMBEDDING_API_URL:}
-    api-key: ${EMBEDDING_API_KEY:}
-    model: ${EMBEDDING_MODEL:BAAI/bge-m3}
+  meilisearch:
+    # The product index lives in the Meilisearch container of docker-compose.yml.
+    url: ${MEILISEARCH_URL:http://localhost:7700}
+    api-key: ${MEILISEARCH_API_KEY:}

@@ -20,15 +20,15 @@ import java.util.Locale;
 /**
  * Redis Top-N search result window cache.
  * Caches up to {@code windowSize} (default 500) ranked search results per query+filter combination
- * so pagination (page 0, 1, 2...) and repeated searches slice directly in memory without hitting
- * Elasticsearch or the embedding endpoint again. Fails open when Redis is unreachable.
+ * so pagination (page 0, 1, 2...) and repeated searches slice directly in memory without asking
+ * the index again. Fails open when Redis is unreachable.
  */
 @Slf4j
 @Component
 public class SearchResultCache {
 
     public static final int DEFAULT_WINDOW_SIZE = 500;
-    private static final String KEY_PREFIX = "search:v1:";
+    private static final String KEY_PREFIX = "search:v2:";
 
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;

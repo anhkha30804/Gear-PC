@@ -238,7 +238,7 @@ export function useDeleteAdminSupplier() {
   return useAdminMutation(deleteSupplier);
 }
 
-/** The index lives in Elasticsearch, not in a cached query, so nothing needs refreshing afterwards. */
+/** The index lives in Meilisearch, not in a cached query, so nothing needs refreshing afterwards. */
 export function useSyncSearchIndex() {
   return useMutation({mutationFn: syncSearchIndex});
 }

@@ -70,21 +70,20 @@ services:
     volumes:
       - pcshop-kafka-data:/var/lib/kafka/data
 
-  # The product index of search-service (UC-CAT-003). Single node, security off: local development only.
-  elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:9.4.5
-    container_name: pcshop-elasticsearch
+  # The product index: sync-service writes it, search-service reads it (UC-CAT-003). It can always be rebuilt from the
+  # catalog with POST /sync-service/products/sync. No key: local development only.
+  meilisearch:
+    image: getmeili/meilisearch:v1.9
+    container_name: pcshop-meilisearch
     restart: unless-stopped
     environment:
-      discovery.type: single-node
-      xpack.security.enabled: "false"
-      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+      MEILI_NO_ANALYTICS: "true"
     ports:
-      - "9200:9200"
+      - "7700:7700"
     volumes:
-      - pcshop-elasticsearch-data:/usr/share/elasticsearch/data
+      - pcshop-meilisearch-data:/meili_data
     healthcheck:
-      test: [ "CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1" ]
+      test: [ "CMD-SHELL", "curl -fs http://localhost:7700/health || exit 1" ]
       interval: 10s
       timeout: 5s
       retries: 12
@@ -135,5 +134,5 @@ volumes:
   pcshop-postgres-data:
   pcshop-redis-data:
   pcshop-kafka-data:
-  pcshop-elasticsearch-data:
+  pcshop-meilisearch-data:
   pcshop-lgtm-data:

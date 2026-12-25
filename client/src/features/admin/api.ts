@@ -329,7 +329,7 @@ export function syncSearchIndex() {
   return backendFetch<SearchIndexSyncResult>("/sync-service/products/sync", {method: "POST"});
 }
 
-/** Catalog changes the index could not take in (the catalog or Elasticsearch was down too long, or the event was unreadable). */
+/** Catalog changes the index could not take in (the catalog or Meilisearch was down too long, or the event was unreadable). */
 export type DeadLetterStatus = {pending: number};
 export type DeadLetterReplayResult = {replayed: number; skipped: number; pending: number; blocked: boolean};
 

@@ -3,10 +3,9 @@ package com.ecm.sync.service;
 import com.ecm.common.exception.ExternalServiceException;
 import com.ecm.common.response.ApiResponse;
 import com.ecm.sync.client.CatalogServiceClient;
+import com.ecm.sync.client.ProductIndexClient;
 import com.ecm.sync.dto.response.CatalogProductPage;
 import com.ecm.sync.dto.response.ProductSyncResponse;
-import com.ecm.sync.entity.ProductDocument;
-import com.ecm.sync.repository.ProductSearchRepository;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -27,52 +26,58 @@ class ProductSyncServiceTest {
 
     private final CatalogServiceClient catalogClient = mock(CatalogServiceClient.class);
     private final ProductIndexService indexService = mock(ProductIndexService.class);
-    private final ProductSearchRepository repository = mock(ProductSearchRepository.class);
-    private final ProductSyncService service = new ProductSyncService(catalogClient, indexService, repository);
+    private final ProductIndexClient index = mock(ProductIndexClient.class);
+    private final ProductSyncService service = new ProductSyncService(catalogClient, indexService, index);
 
     private static CatalogProductPage page(boolean hasNext, UUID nextCursor, UUID... ids) {
         return new CatalogProductPage(Arrays.stream(ids).map(CatalogProductPage.Item::new).toList(), hasNext,
                 nextCursor == null ? null : nextCursor.toString());
     }
 
-    private static ProductDocument document(UUID id) {
-        return ProductDocument.builder().id(id.toString()).build();
-    }
-
     @Test
     void everyCatalogPageIsReadAndEveryProductIndexed() {
         when(catalogClient.getProducts(100, null)).thenReturn(ApiResponse.success(page(true, A, A)));
         when(catalogClient.getProducts(100, A)).thenReturn(ApiResponse.success(page(false, null, B)));
-        when(repository.findAll()).thenReturn(List.of(document(A), document(B)));
+        when(index.findAllIds()).thenReturn(List.of(A, B));
 
         ProductSyncResponse result = service.syncAll();
 
         assertThat(result).isEqualTo(new ProductSyncResponse(2, 0, 0));
-        verify(indexService).reindexProduct(A);
-        verify(indexService).reindexProduct(B);
+        verify(indexService).queueProduct(A);
+        verify(indexService).queueProduct(B);
     }
 
     @Test
     void aDocumentTheCatalogNoLongerShowsIsCheckedAndCountedAsRemoved() {
         when(catalogClient.getProducts(100, null)).thenReturn(ApiResponse.success(page(false, null, A)));
-        when(repository.findAll()).thenReturn(List.of(document(A), document(STALE)));
-        when(repository.existsById(STALE.toString())).thenReturn(false);
+        when(index.findAllIds()).thenReturn(List.of(A, STALE), List.of(A));
 
         ProductSyncResponse result = service.syncAll();
 
         assertThat(result).isEqualTo(new ProductSyncResponse(1, 1, 0));
-        verify(indexService).reindexProduct(STALE);
+        verify(indexService).queueProduct(STALE);
     }
 
     @Test
     void aProductThatFailsIsCountedAndTheOthersStillIndexed() {
         when(catalogClient.getProducts(100, null)).thenReturn(ApiResponse.success(page(false, null, A, B)));
-        when(repository.findAll()).thenReturn(List.of());
-        doThrow(new ExternalServiceException("catalog-service", "down")).when(indexService).reindexProduct(A);
+        when(index.findAllIds()).thenReturn(List.of());
+        doThrow(new ExternalServiceException("catalog-service", "down")).when(indexService).queueProduct(A);
 
         ProductSyncResponse result = service.syncAll();
 
         assertThat(result).isEqualTo(new ProductSyncResponse(1, 0, 1));
-        verify(indexService).reindexProduct(B);
+        verify(indexService).queueProduct(B);
+    }
+
+    @Test
+    void aProductTheIndexRefusedIsCountedAsFailed() {
+        when(catalogClient.getProducts(100, null)).thenReturn(ApiResponse.success(page(false, null, A, B)));
+        when(indexService.queueProduct(A)).thenReturn(1L);
+        when(indexService.queueProduct(B)).thenReturn(2L);
+        doThrow(new ExternalServiceException("meilisearch", "task 1 failed")).when(index).await(1L);
+
+        assertThat(service.syncAll()).isEqualTo(new ProductSyncResponse(1, 0, 1));
+        verify(index).await(2L);
     }
 }

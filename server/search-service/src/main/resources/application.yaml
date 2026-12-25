@@ -8,9 +8,6 @@ spring:
   flyway:
     enabled: true
     baseline-on-migrate: true
-  elasticsearch:
-    # The product index lives in an Elasticsearch node of docker-compose.yml.
-    uris: ${ELASTICSEARCH_URIS:http://localhost:9200}
   data:
     redis:
       host: ${SPRING_DATA_REDIS_HOST:localhost}
@@ -52,10 +49,10 @@ eureka:
     prefer-ip-address: true
 
 app:
-  embedding:
-    api-url: ${EMBEDDING_API_URL:}
-    api-key: ${EMBEDDING_API_KEY:}
-    model: ${EMBEDDING_MODEL:BAAI/bge-m3}
+  meilisearch:
+    # The product index lives in the Meilisearch container of docker-compose.yml.
+    url: ${MEILISEARCH_URL:http://localhost:7700}
+    api-key: ${MEILISEARCH_API_KEY:}
   search:
     cache-ttl: ${SEARCH_CACHE_TTL:5m}
     cache-window-size: ${SEARCH_CACHE_WINDOW_SIZE:500}
