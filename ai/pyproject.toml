@@ -3,7 +3,7 @@ name = "gearpc-ai"
 version = "0.1.0"
 description = "Workspace root: groups the AI packages and their shared tooling"
 requires-python = ">=3.12,<3.13"
-dependencies = ["gearpc-agent"]
+dependencies = ["gearpc-agent", "gearpc-mcp"]
 
 [dependency-groups]
 dev = ["httpx", "mypy", "pytest", "ruff"]
@@ -12,14 +12,15 @@ dev = ["httpx", "mypy", "pytest", "ruff"]
 package = false
 
 [tool.uv.workspace]
-members = ["agent"]
+members = ["agent", "mcp_server"]
 
 [tool.uv.sources]
 gearpc-agent = { workspace = true }
+gearpc-mcp = { workspace = true }
 
 [tool.ruff]
 line-length = 110
-src = ["agent/src"]
+src = ["agent/src", "mcp_server/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "S", "RUF"]
@@ -29,12 +30,12 @@ select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "S", "RUF"]
 
 [tool.mypy]
 strict = true
-files = ["agent/src", "agent/tests", "agent/migrations"]
+files = ["agent/src", "agent/tests", "agent/migrations", "mcp_server/src", "mcp_server/tests"]
 plugins = ["pydantic.mypy"]
 explicit_package_bases = true
-mypy_path = ["agent/src", "agent/tests"]
+mypy_path = ["agent/src", "agent/tests", "mcp_server/src", "mcp_server/tests"]
 
 [tool.pytest.ini_options]
-testpaths = ["agent/tests"]
+testpaths = ["agent/tests", "mcp_server/tests"]
 pythonpath = ["agent/tests"]
 addopts = "--import-mode=importlib"

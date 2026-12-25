@@ -1,7 +1,7 @@
 # GearPC AI
 
-The GearPC shopping assistant. `agent/` is the chat service (Python, FastAPI, LangGraph). An MCP server that gives it
-access to the shop backend will be added next to it.
+The GearPC shopping assistant. `agent/` is the chat service (Python, FastAPI, LangGraph). `mcp_server/` lets it
+look up the shop's products through the gateway; start both.
 
 Needs [uv](https://docs.astral.sh/uv/); uv installs Python 3.12 by itself. Run everything from this folder:
 
@@ -9,9 +9,10 @@ Needs [uv](https://docs.astral.sh/uv/); uv installs Python 3.12 by itself. Run e
 |---|---|
 | `uv sync` | Install dependencies |
 | `uv run gearpc-agent` | Start the agent at `http://localhost:8000` (`/health`, `/docs`) |
+| `uv run gearpc-mcp` | Start the MCP server at `http://localhost:8100/mcp`; needs the gateway, catalog and search |
 | `uv run alembic -c agent/alembic.ini upgrade head` | Create or update the tables |
 | `uv run pytest` | Run all tests; needs Postgres, each database test uses its own temporary database |
-| `uv run pytest agent/tests/unit` | Run the tests that need nothing else running |
+| `uv run pytest agent/tests/unit mcp_server/tests` | Run the tests that need nothing else running |
 | `uv run ruff check` / `uv run ruff format` | Lint / format |
 | `uv run mypy` | Check types |
 
