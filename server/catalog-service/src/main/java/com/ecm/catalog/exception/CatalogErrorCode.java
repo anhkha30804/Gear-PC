@@ -32,7 +32,8 @@ public enum CatalogErrorCode implements ErrorCode {
     VARIANT_OPTIONS_LOCKED(HttpStatus.CONFLICT, "The option values of a variant that has been ordered cannot be changed"),
     STOCK_BELOW_ZERO(HttpStatus.CONFLICT, "The stock adjustment would make the stock negative"),
     VARIANT_LISTED_TWICE(HttpStatus.BAD_REQUEST, "The same variant is listed more than once"),
-    BUILD_SLOT_MISMATCH(HttpStatus.BAD_REQUEST, "The product does not belong in this slot of the build");
+    BUILD_SLOT_MISMATCH(HttpStatus.BAD_REQUEST, "The product does not belong in this slot of the build"),
+    BUILD_PART_OUT_OF_STOCK(HttpStatus.CONFLICT, "A part chosen for the build is out of stock");
 
     private final HttpStatus httpStatus;
     private final String defaultMessage;

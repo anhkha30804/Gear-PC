@@ -23,7 +23,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/products/*/reviews/mine", "/reviews/mine").hasRole("CUSTOMER")
                         .requestMatchers(HttpMethod.GET, "/products/**", "/categories/**", "/hardware-types", "/brands/**", "/product-variants/**", "/cart-variant-details").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/info").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/compatibility/check").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/compatibility/check", "/pc-builds/suggestions").permitAll()
                         .requestMatchers(HttpMethod.POST, "/products/*/reviews").hasRole("CUSTOMER")
                         .requestMatchers(HttpMethod.PATCH, "/products/*/reviews/*").hasRole("CUSTOMER")
                         .anyRequest().hasRole("EMPLOYEE"))

@@ -23,6 +23,8 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
 
     Optional<Product> findBySeoNameAndStatus(String seoName, CatalogStatus status);
 
+    List<Product> findByStatusAndCategoryIdIn(CatalogStatus status, Collection<UUID> categoryIds);
+
     Optional<Product> findByIdAndStatusIn(UUID id, Collection<CatalogStatus> statuses);
 
     String SEARCH_FILTER = """
