@@ -1,0 +1,179 @@
+spring:
+  application:
+    name: api-gateway
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: ai-assistant-api
+              uri: ${AI_SERVICE_URL:http://localhost:8000}
+              predicates:
+                - name: Path
+                  args:
+                    pattern: /api/v1/assistant/**
+              filters:
+                - name: StripPrefix
+                  args:
+                    parts: "3"
+                - name: PrefixPath
+                  args:
+                    prefix: /api/v1
+            - id: identity-jwks
+              uri: lb://identity-service
+              predicates:
+                - name: Path
+                  args:
+                    pattern: /.well-known/jwks.json
+            - id: identity-public-api
+              uri: lb://identity-service
+              predicates:
+                - name: Path
+                  args:
+                    pattern: /auth/**
+            - id: catalog-public-api
+              uri: lb://catalog-service
+              predicates:
+                - name: Path
+                  args:
+                    pattern: /product-variants/**
+            - id: order-public-api
+              uri: lb://order-service
+              predicates:
+                - name: Path
+                  args:
+                    pattern: /cart/**
+            - id: order-checkout-api
+              uri: lb://order-service
+              predicates:
+                - name: Path
+                  args:
+                    pattern: /orders/**
+            - id: payment-public-api
+              uri: lb://payment-service
+              predicates:
+                - name: Path
+                  args:
+                    pattern: /payments/**
+            - id: identity-service
+              uri: lb://identity-service
+              predicates:
+                - name: Path
+                  args:
+                    pattern: /identity-service/**
+              filters:
+                - name: StripPrefix
+                  args:
+                    parts: "1"
+            - id: catalog-service
+              uri: lb://catalog-service
+              predicates:
+                - name: Path
+                  args:
+                    pattern: /catalog-service/**
+              filters:
+                - name: StripPrefix
+                  args:
+                    parts: "1"
+            - id: order-service
+              uri: lb://order-service
+              predicates:
+                - name: Path
+                  args:
+                    pattern: /order-service/**
+              filters:
+                - name: StripPrefix
+                  args:
+                    parts: "1"
+            - id: payment-service
+              uri: lb://payment-service
+              predicates:
+                - name: Path
+                  args:
+                    pattern: /payment-service/**
+              filters:
+                - name: StripPrefix
+                  args:
+                    parts: "1"
+            - id: promotion-service
+              uri: lb://promotion-service
+              predicates:
+                - name: Path
+                  args:
+                    pattern: /promotion-service/**
+              filters:
+                - name: StripPrefix
+                  args:
+                    parts: "1"
+            - id: search-service
+              uri: lb://search-service
+              predicates:
+                - name: Path
+                  args:
+                    pattern: /search-service/**
+              filters:
+                - name: StripPrefix
+                  args:
+                    parts: "1"
+            - id: sync-service
+              uri: lb://sync-service
+              predicates:
+                - name: Path
+                  args:
+                    pattern: /sync-service/**
+              filters:
+                - name: StripPrefix
+                  args:
+                    parts: "1"
+            - id: media-service
+              uri: lb://media-service
+              predicates:
+                - name: Path
+                  args:
+                    pattern: /media-service/**
+              filters:
+                - name: StripPrefix
+                  args:
+                    parts: "1"
+
+server:
+  port: 8080
+
+security:
+  jwt:
+    jwks-uri: ${JWT_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+    issuer: ${JWT_SECURITY_ISSUER:http://identity-service}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  tracing:
+    sampling:
+      probability: 1.0
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}/v1/traces
+    logging:
+      export:
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}/v1/logs
+  otlp:
+    metrics:
+      export:
+        url: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}/v1/metrics
+        step: 15s
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true

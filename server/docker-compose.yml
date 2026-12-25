@@ -1,0 +1,180 @@
+services:
+  postgres:
+    image: postgres:18.3-alpine
+    container_name: pcshop-postgres
+    restart: unless-stopped
+    # Debezium reads catalog_db's WAL to feed the product search, which needs logical decoding.
+    command: [ "postgres", "-c", "wal_level=logical" ]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_MULTIPLE_DATABASES: identity_db,catalog_db,order_db,payment_db,promotion_db,search_db,media_db,ai_db
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      # PostgreSQL 18+ stores PGDATA in a versioned subdirectory of this mount.
+      - pcshop-postgres-data:/var/lib/postgresql
+      - ./docker/postgres/init-multiple-databases.sh:/docker-entrypoint-initdb.d/init-multiple-databases.sh
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4.3.6-management-alpine
+    container_name: pcshop-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"   # AMQP
+      - "15672:15672" # management UI (http://localhost:15672)
+    volumes:
+      - pcshop-rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: pcshop-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - pcshop-redis-data:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # KRaft mode (no ZooKeeper), single-broker dev cluster. Services run on the HOST
+  # via `mvn spring-boot:run` (not containerized), so the broker exposes a
+  # host-reachable EXTERNAL listener alongside the internal PLAINTEXT one.
+  kafka:
+    image: apache/kafka:4.3.1
+    container_name: pcshop-kafka
+    restart: unless-stopped
+    environment:
+      CLUSTER_ID: "fBTMcTq2Rx--FtWWppGltw"
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: "controller,broker"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+      KAFKA_LISTENERS: "PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:29092"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT"
+      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_INTER_BROKER_LISTENER_NAME: "PLAINTEXT"
+      # Single-broker dev cluster: the defaults (RF=3) can never be satisfied,
+      # which silently breaks consumer-group coordination because
+      # __consumer_offsets never gets created.
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      # An application that runs outside this host (sync-service, ...) can be offline for days. Records must outlive
+      # that (30 days instead of the default 7), and so must the group's committed offset, or it would start over.
+      # Topics that already exist keep their own setting: run docker/kafka/set-retention.sh once for them.
+      KAFKA_LOG_RETENTION_HOURS: "720"
+      KAFKA_OFFSETS_RETENTION_MINUTES: "43200"
+    ports:
+      - "29092:29092"
+    volumes:
+      - pcshop-kafka-data:/var/lib/kafka/data
+
+  # The product index of search-service (UC-CAT-003). Single node, security off: local development only.
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.4.5
+    container_name: pcshop-elasticsearch
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - pcshop-elasticsearch-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  # Debezium on Kafka Connect: streams row changes of catalog_db to the Kafka topic catalog.changed.
+  # The connector itself is registered by docker/debezium/register-catalog-connector.sh.
+  kafka-connect:
+    image: quay.io/debezium/connect:3.0
+    container_name: pcshop-kafka-connect
+    restart: unless-stopped
+    depends_on:
+      kafka:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: pcshop-connect
+      CONFIG_STORAGE_TOPIC: pcshop_connect_configs
+      OFFSET_STORAGE_TOPIC: pcshop_connect_offsets
+      STATUS_STORAGE_TOPIC: pcshop_connect_statuses
+      CONFIG_STORAGE_REPLICATION_FACTOR: "1"
+      OFFSET_STORAGE_REPLICATION_FACTOR: "1"
+      STATUS_STORAGE_REPLICATION_FACTOR: "1"
+    ports:
+      - "18083:8083" # Kafka Connect REST API, off 8083 which order-service uses
+
+  # Grafana LGTM (Loki + Grafana + Tempo + Mimir/Prometheus) with a built-in OpenTelemetry
+  # Collector. Services run on the HOST and push traces, metrics and logs over OTLP to
+  # localhost:4318 (HTTP) / localhost:4317 (gRPC); everything is explored in Grafana.
+  lgtm:
+    image: grafana/otel-lgtm:0.35.0
+    container_name: pcshop-lgtm
+    restart: unless-stopped
+    environment:
+      # Only applied when the Grafana database is first created; see README to change it later.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin123}
+    ports:
+      - "${GRAFANA_PORT:-3300}:3000" # Grafana UI (http://localhost:3300, admin/admin123)
+      - "4317:4317" # OTLP gRPC receiver
+      - "4318:4318" # OTLP HTTP receiver
+    volumes:
+      - pcshop-lgtm-data:/data
+      - ./docker/grafana/provisioning/pcshop-dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/pcshop-dashboards.yaml:ro
+      - ./docker/grafana/dashboards:/var/lib/pcshop-dashboards:ro
+
+  ai-service:
+    profiles: [ai]
+    build: ./ai-service
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      AI_BACKEND_API_URL: ${AI_BACKEND_API_URL:-http://host.docker.internal:8082}
+      AI_DATABASE_URL: ${AI_DATABASE_URL:-postgresql+psycopg://postgres:postgres@postgres:5432/ai_db}
+      AI_OTLP_ENDPOINT: http://lgtm:4318
+      AI_LOG_LEVEL: ${AI_LOG_LEVEL:-INFO}
+      AI_JWT_JWKS_URL: ${AI_JWT_JWKS_URL:-http://host.docker.internal:8081/.well-known/jwks.json}
+      AI_JWT_ISSUER: ${AI_JWT_ISSUER:-http://identity-service}
+      AI_JWT_AUDIENCE: ${AI_JWT_AUDIENCE:-pc-shopping-api}
+      AI_HARDWARE_CATALOG_MAPPING: ${AI_HARDWARE_CATALOG_MAPPING:-{}}
+      AI_PROVIDER: ${AI_PROVIDER:-openai}
+      AI_OPENAI_API_KEY: ${AI_OPENAI_API_KEY:-}
+      AI_GEMINI_API_KEY: ${AI_GEMINI_API_KEY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  pcshop-postgres-data:
+  pcshop-rabbitmq-data:
+  pcshop-redis-data:
+  pcshop-kafka-data:
+  pcshop-elasticsearch-data:
+  pcshop-lgtm-data:

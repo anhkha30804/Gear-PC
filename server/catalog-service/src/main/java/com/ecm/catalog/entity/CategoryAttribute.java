@@ -1,0 +1,41 @@
+package com.ecm.catalog.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Generated;
+import org.hibernate.generator.EventType;
+
+import java.time.Instant;
+import java.util.UUID;
+
+@Entity
+@Table(name = "category_attributes")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class CategoryAttribute {
+
+    @Id
+    @Generated(event = EventType.INSERT)
+    @Column(name = "id", insertable = false, updatable = false, nullable = false)
+    private UUID id;
+
+    @Column(name = "category_id", nullable = false)
+    private UUID categoryId;
+
+    @Column(name = "attribute_id", nullable = false)
+    private UUID attributeId;
+
+    @Column(name = "required", nullable = false)
+    private boolean required;
+
+    @Column(name = "display_order", nullable = false)
+    private int displayOrder;
+
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+}
