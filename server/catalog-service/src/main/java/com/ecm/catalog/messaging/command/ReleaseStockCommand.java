@@ -1,4 +1,4 @@
-package com.ecm.catalog.messaging.rabbitmq.command;
+package com.ecm.catalog.messaging.command;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 

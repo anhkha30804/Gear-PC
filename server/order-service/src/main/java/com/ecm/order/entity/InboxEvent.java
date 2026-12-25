@@ -11,7 +11,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Dedup record for at-least-once Kafka/RabbitMQ delivery — see {@code inbox_events} migration comment.
+ * Dedup record for at-least-once Kafka delivery — see {@code inbox_events} migration comment.
  */
 @Entity
 @Table(name = "inbox_events")

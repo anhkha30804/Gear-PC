@@ -37,8 +37,7 @@ com.ecm.<service>/
 │   └── IdentityErrorCode.java        # see exception-handling.md
 ├── config/
 │   ├── SecurityConfig.java
-│   ├── KafkaConfig.java              # if this service uses Kafka
-│   └── RabbitConfig.java             # if this service uses RabbitMQ
+│   └── KafkaConfig.java              # if this service uses Kafka
 ├── client/                           # only if this service calls another service
 │   └── PaymentServiceClient.java
 └── messaging/                        # only if this service publishes/consumes events
@@ -97,26 +96,9 @@ to the caller.
 
 ## Rule 3: `messaging/` only exists when the service publishes/consumes events
 
-- `producer/` — classes that publish to Kafka/RabbitMQ.
-- `consumer/` — classes annotated `@KafkaListener`/`@RabbitListener`.
-- `event/` — the message payload classes.
-
-If a single service uses **both** Kafka and RabbitMQ, split further by technology to
-avoid mixing concerns:
-
-```
-messaging/
-├── kafka/
-│   ├── producer/
-│   └── consumer/
-└── rabbitmq/
-    ├── producer/
-    └── consumer/
-```
-
-If a service only uses one of the two, keep the flat `messaging/producer/` +
-`messaging/consumer/` layout — don't add the technology-level split when there's nothing
-to disambiguate.
+- `producer/` — classes that publish to Kafka.
+- `consumer/` — classes annotated `@KafkaListener`.
+- `event/` — the message payload classes; `command/` for a message that asks another service to act.
 
 ## Rule 4: event payload classes are duplicated per service, not shared
 

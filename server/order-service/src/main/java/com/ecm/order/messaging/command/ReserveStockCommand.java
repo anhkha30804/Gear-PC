@@ -1,4 +1,4 @@
-package com.ecm.order.messaging.rabbitmq.command;
+package com.ecm.order.messaging.command;
 
 import java.util.List;
 import java.util.UUID;

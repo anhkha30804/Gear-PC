@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.UUID;
 
 /**
- * Kafka/RabbitMQ deliver at-least-once; this makes re-delivery of the same command a no-op.
+ * Kafka delivers at-least-once; this makes re-delivery of the same command a no-op.
  */
 @Component
 @RequiredArgsConstructor

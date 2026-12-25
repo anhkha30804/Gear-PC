@@ -2,9 +2,9 @@ package com.ecm.catalog.service;
 
 import com.ecm.catalog.entity.ProductVariant;
 import com.ecm.catalog.messaging.kafka.producer.StockEventProducer;
-import com.ecm.catalog.messaging.rabbitmq.command.ReleaseStockCommand;
-import com.ecm.catalog.messaging.rabbitmq.command.ReserveStockCommand;
-import com.ecm.catalog.messaging.rabbitmq.command.StockItem;
+import com.ecm.catalog.messaging.command.ReleaseStockCommand;
+import com.ecm.catalog.messaging.command.ReserveStockCommand;
+import com.ecm.catalog.messaging.command.StockItem;
 import com.ecm.catalog.repository.OutboxEventRepository;
 import com.ecm.catalog.repository.ProductVariantRepository;
 import lombok.RequiredArgsConstructor;

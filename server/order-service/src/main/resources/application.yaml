@@ -18,13 +18,6 @@ spring:
       group-id: order-service
     listener:
       observation-enabled: true
-  rabbitmq:
-    host: localhost
-    port: 5672
-    username: guest
-    password: guest
-    template:
-      observation-enabled: true
 
 server:
   port: 8083

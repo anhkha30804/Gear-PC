@@ -123,7 +123,7 @@ See [Running the Services](#running-the-services) for the exact commands.
                          | Eureka :8761  |
                          +----------------+
 
- PostgreSQL | Redis | RabbitMQ | Kafka | Grafana LGTM (OpenTelemetry)
+ PostgreSQL | Redis | Kafka | Grafana LGTM (OpenTelemetry)
 ```
 
 ### Application modules
@@ -173,8 +173,6 @@ The following containers are started:
 | Component               | Address                            | Purpose                       |
 | ----------------------- | ---------------------------------- | ----------------------------- |
 | PostgreSQL              | `localhost:5433`                   | Database for the services     |
-| RabbitMQ                | `localhost:5672`                   | AMQP messaging                |
-| RabbitMQ Management     | http://localhost:15672             | Management UI, `guest/guest`  |
 | Redis                   | `localhost:6379`                   | Cache and identity data       |
 | Kafka                   | `localhost:29092`                  | Event streaming               |
 | Elasticsearch           | `localhost:9200`                   | Product search index          |
@@ -247,7 +245,7 @@ Finally, start the gateway:
 mvn -pl api-gateway spring-boot:run
 ```
 
-The services require PostgreSQL and Eureka at startup. `catalog-service` and `order-service` also use Kafka; `search-service` uses Elasticsearch, and `sync-service` uses Elasticsearch and Kafka (after `docker compose up -d`, run `docker/debezium/register-catalog-connector.sh` once to start the catalog change feed); `order-service` uses RabbitMQ; and `identity-service` uses Redis and SMTP.
+The services require PostgreSQL and Eureka at startup. `catalog-service` and `order-service` also use Kafka; `search-service` uses Elasticsearch, and `sync-service` uses Elasticsearch and Kafka (after `docker compose up -d`, run `docker/debezium/register-catalog-connector.sh` once to start the catalog change feed); and `identity-service` uses Redis and SMTP.
 
 ## Common Commands
 
@@ -368,7 +366,7 @@ Logs reach Loki through the Logback `OTEL` appender defined in `common-lib/src/m
 
 Error responses include a `traceId`. Paste it into **Explore → Tempo** (query type *TraceQL*, or search by trace ID) to see where it failed. Server errors (5xx) are marked as errors on the span with the exception recorded. In **Explore → Loki**, filter `{service_name=~".+"} | trace_id="<traceId>"` to read the matching logs from every service.
 
-Traces also follow asynchronous messaging. An order placed through the gateway produces a single trace that continues through the outbox relay, RabbitMQ (`stock.reserve send` → `catalog.stock-commands receive`) and Kafka (`stock.reserved send` → `stock.reserved process`), so the logs and spans of every consumer share the request's `trace_id`. This works because each `outbox_events` row stores the W3C `traceparent` of the request that wrote it (`trace_context` column) and the relay restores it before publishing; Kafka and RabbitMQ observation is enabled on producers and listeners. Any new outbox-style publisher should do the same via `TraceSupport.currentTraceparent()` / `TraceSupport.restore(...)` in `common-lib`.
+Traces also follow asynchronous messaging. An order placed through the gateway produces a single trace that continues through the outbox relay and Kafka (`stock.commands send` → `stock.commands process` → `stock.reserved send` → `stock.reserved process`), so the logs and spans of every consumer share the request's `trace_id`. This works because each `outbox_events` row stores the W3C `traceparent` of the request that wrote it (`trace_context` column) and the relay restores it before publishing; Kafka observation is enabled on producers and listeners. Any new outbox-style publisher should do the same via `TraceSupport.currentTraceparent()` / `TraceSupport.restore(...)` in `common-lib`.
 
 Dashboards live in `docker/grafana/dashboards/` and are loaded read-only through `docker/grafana/provisioning/`. Edit the JSON there (or export from Grafana) and run `docker compose up -d lgtm` to apply changes. Telemetry is stored in the `pcshop-lgtm-data` volume and is removed by `docker compose down -v`.
 

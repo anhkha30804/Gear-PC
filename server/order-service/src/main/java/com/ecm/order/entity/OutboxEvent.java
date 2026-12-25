@@ -44,7 +44,7 @@ public class OutboxEvent {
     private OutboxChannel channel;
 
     /**
-     * Kafka topic or RabbitMQ routing key.
+     * Kafka topic.
      */
     @Column(name = "destination", nullable = false)
     private String destination;

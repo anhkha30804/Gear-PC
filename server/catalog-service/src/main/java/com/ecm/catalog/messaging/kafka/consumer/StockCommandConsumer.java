@@ -1,32 +1,32 @@
-package com.ecm.catalog.messaging.rabbitmq.consumer;
+package com.ecm.catalog.messaging.kafka.consumer;
 
 import com.ecm.catalog.messaging.InboxGuard;
+import com.ecm.catalog.messaging.command.ReleaseStockCommand;
+import com.ecm.catalog.messaging.command.ReserveStockCommand;
 import com.ecm.catalog.messaging.event.StockReleasedEvent;
 import com.ecm.catalog.messaging.event.StockReserveFailedEvent;
 import com.ecm.catalog.messaging.event.StockReservedEvent;
+import com.ecm.catalog.messaging.kafka.KafkaTopics;
 import com.ecm.catalog.messaging.kafka.producer.StockEventProducer;
-import com.ecm.catalog.messaging.rabbitmq.RabbitTopology;
-import com.ecm.catalog.messaging.rabbitmq.command.ReleaseStockCommand;
-import com.ecm.catalog.messaging.rabbitmq.command.ReserveStockCommand;
 import com.ecm.catalog.service.StockReservationService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
-import org.springframework.amqp.rabbit.annotation.RabbitHandler;
-import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import lombok.SneakyThrows;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.apache.kafka.common.header.Header;
+import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The single consumer of stock commands issued by order-service's saga orchestrator.
- * Both command types share one queue ({@code catalog.stock-commands}), so this uses a
- * class-level listener with one {@code @RabbitHandler} per payload type rather than two
- * separate {@code @RabbitListener} methods: two listeners on the same queue would be
- * competing consumers (RabbitMQ round-robins by consumer, not by message type).
+ * The single consumer of stock commands issued by order-service's saga orchestrator. Both command types share one topic
+ * keyed by order, so the release of an order is always handled after its reservation; a header tells them apart.
  */
 @Component
-@RabbitListener(queues = RabbitTopology.STOCK_COMMANDS_QUEUE)
 @RequiredArgsConstructor
 public class StockCommandConsumer {
 
@@ -35,10 +35,22 @@ public class StockCommandConsumer {
     private final InboxGuard inboxGuard;
     private final StockReservationService stockReservationService;
     private final StockEventProducer stockEventProducer;
+    private final ObjectMapper objectMapper;
 
-    @RabbitHandler
+    @KafkaListener(topics = KafkaTopics.STOCK_COMMANDS)
     @Transactional
-    public void onReserveStock(ReserveStockCommand command) {
+    @SneakyThrows
+    public void onStockCommand(ConsumerRecord<String, String> message) {
+        Header header = message.headers().lastHeader(KafkaTopics.MESSAGE_TYPE_HEADER);
+        String type = header == null ? "" : new String(header.value(), StandardCharsets.UTF_8);
+        switch (type) {
+            case "ReserveStockCommand" -> reserve(objectMapper.readValue(message.value(), ReserveStockCommand.class));
+            case "ReleaseStockCommand" -> release(objectMapper.readValue(message.value(), ReleaseStockCommand.class));
+            default -> throw new IllegalArgumentException("Unknown stock command type '" + type + "'");
+        }
+    }
+
+    private void reserve(ReserveStockCommand command) {
         if (inboxGuard.alreadyProcessed(command.commandId(), CONSUMER_NAME)) {
             return;
         }
@@ -50,9 +62,7 @@ public class StockCommandConsumer {
         stockEventProducer.publishStockReserved(new StockReservedEvent(UUID.randomUUID(), command.orderId()));
     }
 
-    @RabbitHandler
-    @Transactional
-    public void onReleaseStock(ReleaseStockCommand command) {
+    private void release(ReleaseStockCommand command) {
         if (inboxGuard.alreadyProcessed(command.commandId(), CONSUMER_NAME)) {
             return;
         }

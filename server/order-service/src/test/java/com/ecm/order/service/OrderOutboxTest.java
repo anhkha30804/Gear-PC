@@ -4,7 +4,7 @@ import com.ecm.order.dto.request.ReceiveCancelledShipmentRequest;
 import com.ecm.order.entity.Order;
 import com.ecm.order.entity.OutboxEvent;
 import com.ecm.order.helper.OrderOutbox;
-import com.ecm.order.messaging.rabbitmq.command.ReleaseStockCommand;
+import com.ecm.order.messaging.command.ReleaseStockCommand;
 import com.ecm.order.repository.OutboxEventRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;

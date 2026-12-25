@@ -8,10 +8,9 @@ import com.ecm.order.entity.OutboxEvent;
 import com.ecm.order.entity.OutboxStatus;
 import com.ecm.order.messaging.event.OrderCancelledEvent;
 import com.ecm.order.messaging.kafka.KafkaTopics;
-import com.ecm.order.messaging.rabbitmq.RabbitTopology;
-import com.ecm.order.messaging.rabbitmq.command.ReleaseStockCommand;
-import com.ecm.order.messaging.rabbitmq.command.ReserveStockCommand;
-import com.ecm.order.messaging.rabbitmq.command.StockItem;
+import com.ecm.order.messaging.command.ReleaseStockCommand;
+import com.ecm.order.messaging.command.ReserveStockCommand;
+import com.ecm.order.messaging.command.StockItem;
 import com.ecm.order.repository.OutboxEventRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -37,7 +36,7 @@ public class OrderOutbox {
     private final ObjectMapper objectMapper;
 
     public void reserveStock(Order order, List<OrderItem> items) {
-        enqueue(order, RESERVE_STOCK_COMMAND, OutboxChannel.RABBITMQ, RabbitTopology.ROUTING_KEY_RESERVE,
+        enqueue(order, RESERVE_STOCK_COMMAND, KafkaTopics.STOCK_COMMANDS,
                 new ReserveStockCommand(UUID.randomUUID(), order.getId(), stockItems(items)));
     }
 
@@ -53,7 +52,7 @@ public class OrderOutbox {
     }
 
     private void enqueueRelease(Order order, List<StockItem> items, ReleaseStockCommand.ShipmentReceipt receipt) {
-        enqueue(order, RELEASE_STOCK_COMMAND, OutboxChannel.RABBITMQ, RabbitTopology.ROUTING_KEY_RELEASE,
+        enqueue(order, RELEASE_STOCK_COMMAND, KafkaTopics.STOCK_COMMANDS,
                 new ReleaseStockCommand(UUID.randomUUID(), order.getId(), items, receipt));
     }
 
@@ -89,7 +88,7 @@ public class OrderOutbox {
     }
 
     public void orderCancelled(Order order, String reason) {
-        enqueue(order, ORDER_CANCELLED_EVENT, OutboxChannel.KAFKA, KafkaTopics.ORDER_CANCELLED,
+        enqueue(order, ORDER_CANCELLED_EVENT, KafkaTopics.ORDER_CANCELLED,
                 new OrderCancelledEvent(UUID.randomUUID(), order.getId(), reason));
     }
 
@@ -97,13 +96,13 @@ public class OrderOutbox {
         return items.stream().map(item -> new StockItem(item.getProductVariantId(), item.getQuantity())).toList();
     }
 
-    private void enqueue(Order order, String eventType, OutboxChannel channel, String destination, Object payload) {
+    private void enqueue(Order order, String eventType, String destination, Object payload) {
         try {
             outboxEventRepository.save(OutboxEvent.builder()
                     .aggregateType(AGGREGATE_TYPE_ORDER)
                     .aggregateId(order.getId())
                     .eventType(eventType)
-                    .channel(channel)
+                    .channel(OutboxChannel.KAFKA)
                     .destination(destination)
                     .payload(objectMapper.writeValueAsString(payload))
                     .status(OutboxStatus.PENDING)

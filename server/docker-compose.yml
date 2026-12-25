@@ -21,24 +21,6 @@ services:
       timeout: 5s
       retries: 10
 
-  rabbitmq:
-    image: rabbitmq:4.3.6-management-alpine
-    container_name: pcshop-rabbitmq
-    restart: unless-stopped
-    environment:
-      RABBITMQ_DEFAULT_USER: guest
-      RABBITMQ_DEFAULT_PASS: guest
-    ports:
-      - "5672:5672"   # AMQP
-      - "15672:15672" # management UI (http://localhost:15672)
-    volumes:
-      - pcshop-rabbitmq-data:/var/lib/rabbitmq
-    healthcheck:
-      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   redis:
     image: redis:7-alpine
     container_name: pcshop-redis
@@ -76,6 +58,8 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      # Without this Kafka writes to /tmp inside the container, and removing the container loses every topic and offset.
+      KAFKA_LOG_DIRS: "/var/lib/kafka/data"
       # An application that runs outside this host (sync-service, ...) can be offline for days. Records must outlive
       # that (30 days instead of the default 7), and so must the group's committed offset, or it would start over.
       # Topics that already exist keep their own setting: run docker/kafka/set-retention.sh once for them.
@@ -149,7 +133,6 @@ services:
 
 volumes:
   pcshop-postgres-data:
-  pcshop-rabbitmq-data:
   pcshop-redis-data:
   pcshop-kafka-data:
   pcshop-elasticsearch-data:

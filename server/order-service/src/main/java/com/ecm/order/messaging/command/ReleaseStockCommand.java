@@ -1,4 +1,4 @@
-package com.ecm.order.messaging.rabbitmq.command;
+package com.ecm.order.messaging.command;
 
 import com.ecm.order.dto.request.ReceiveCancelledShipmentRequest;
 import com.fasterxml.jackson.annotation.JsonInclude;
