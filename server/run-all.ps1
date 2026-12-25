@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 Set-Location -Path $PSScriptRoot
 
-$FrontendDir = Join-Path $PSScriptRoot '..\web-frontend'
+$FrontendDir = Join-Path $PSScriptRoot '..\client'
 $FrontendPort = 3000
 $EurekaPort = 8761
 $PortWaitTimeoutSeconds = 180

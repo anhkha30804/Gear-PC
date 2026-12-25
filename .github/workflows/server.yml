@@ -1,0 +1,238 @@
+name: Build and publish backend service images
+
+on:
+  push:
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify Java backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: server
+    env:
+      POSTGRES_PORT: '5433'
+      JWT_ALLOW_DEV_KEY_GENERATION: 'true'
+      SEED_TEST_JDBC_URL: jdbc:postgresql://localhost:5433/postgres
+      SEED_TEST_DB_USER: postgres
+      SEED_TEST_DB_PASSWORD: postgres
+      CATALOG_TEST_JDBC_URL: jdbc:postgresql://localhost:5433/postgres
+      CATALOG_TEST_DB_USER: postgres
+      CATALOG_TEST_DB_PASSWORD: postgres
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Start test dependencies
+        run: docker compose up --detach --wait postgres redis rabbitmq kafka elasticsearch
+
+      - name: Wait for Kafka
+        run: |
+          for attempt in $(seq 1 30); do
+            if docker exec pcshop-kafka /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              break
+            fi
+            sleep 2
+          done
+          echo 'Kafka did not become ready' >&2
+          exit 1
+
+      - name: Run backend tests and verify Maven reactor
+        run: mvn -B -ntp verify
+
+      - name: Upload executable service JARs
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-service-jars
+          path: |
+            server/api-gateway/target/api-gateway-*.jar
+            server/discovery-server/target/discovery-server-*.jar
+            server/identity-service/target/identity-service-*.jar
+            server/catalog-service/target/catalog-service-*.jar
+            server/order-service/target/order-service-*.jar
+            server/payment-service/target/payment-service-*.jar
+            server/promotion-service/target/promotion-service-*.jar
+            server/search-service/target/search-service-*.jar
+            server/media-service/target/media-service-*.jar
+            server/sync-service/target/sync-service-*.jar
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  image:
+    name: Build ${{ matrix.service }} image
+    needs: verify
+    if: >-
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - api-gateway
+          - discovery-server
+          - identity-service
+          - catalog-service
+          - order-service
+          - payment-service
+          - promotion-service
+          - search-service
+          - media-service
+          - sync-service
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download verified JARs
+        uses: actions/download-artifact@v4
+        with:
+          name: backend-service-jars
+          path: .
+
+      - name: Prepare image context
+        run: |
+          mkdir image-context
+          cp '${{ matrix.service }}'/target/'${{ matrix.service }}'-*.jar image-context/app.jar
+          cp server/docker/Dockerfile.service image-context/Dockerfile
+
+      - name: Resolve image tag
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
+            echo "semver=" >> "$GITHUB_OUTPUT"
+            echo "tag=sha-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          else
+            version=${GITHUB_REF_NAME#release/v}
+            version_pattern='(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?'
+            [[ "$GITHUB_REF_NAME" == release/v* && "$version" =~ ^${version_pattern}$ ]] || { echo 'Use release/vX.Y.Z or release/vX.Y.Z-rc.N' >&2; exit 2; }
+            echo "semver=$version" >> "$GITHUB_OUTPUT"
+            echo "tag=$version" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract image metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/backend-${{ matrix.service }}
+          tags: |
+            type=raw,value=${{ steps.version.outputs.semver }},enable=${{ steps.version.outputs.semver != '' }}
+            type=sha,format=long,prefix=sha-
+
+      - name: Build and publish image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./image-context
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+          provenance: mode=max
+          sbom: true
+
+  trigger-infra:
+    name: Trigger infra release bump
+    needs: image
+    if: >-
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Resolve tag and check infra release dispatch config
+        id: infra_dispatch
+        shell: bash
+        env:
+          INFRA_RELEASE_APP_ID: ${{ secrets.INFRA_RELEASE_APP_ID }}
+          INFRA_RELEASE_APP_PRIVATE_KEY: ${{ secrets.INFRA_RELEASE_APP_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
+            tag="sha-${GITHUB_SHA}"
+          else
+            version=${GITHUB_REF_NAME#release/v}
+            version_pattern='(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?'
+            [[ "$GITHUB_REF_NAME" == release/v* && "$version" =~ ^${version_pattern}$ ]] || { echo 'Use release/vX.Y.Z or release/vX.Y.Z-rc.N' >&2; exit 2; }
+            tag="$version"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [[ "$tag" == *-rc.* ]]; then
+            echo "::notice::Skipping automatic infra release bump for prerelease tag $tag."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          elif [[ -z "${INFRA_RELEASE_APP_ID:-}" || -z "${INFRA_RELEASE_APP_PRIVATE_KEY:-}" ]]; then
+            echo "::notice::INFRA_RELEASE_APP_ID or INFRA_RELEASE_APP_PRIVATE_KEY is not configured; skipping automatic infra release bump."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create infra GitHub App token
+        id: infra_app_token
+        if: steps.infra_dispatch.outputs.enabled == 'true'
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.INFRA_RELEASE_APP_ID }}
+          private-key: ${{ secrets.INFRA_RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: infra
+
+      - name: Dispatch bump-image to infra
+        if: steps.infra_dispatch.outputs.enabled == 'true'
+        shell: bash
+        env:
+          INFRA_RELEASE_TOKEN: ${{ steps.infra_app_token.outputs.token }}
+          TAG: ${{ steps.infra_dispatch.outputs.tag }}
+        run: |
+          set -euo pipefail
+          payload=$(jq -n \
+            --arg service "backend" \
+            --arg tag "$TAG" \
+            --arg source_repo "$GITHUB_REPOSITORY" \
+            --arg source_sha "$GITHUB_SHA" \
+            '{event_type: "bump-image", client_payload: {service: $service, tag: $tag, source_repo: $source_repo, source_sha: $source_sha}}')
+          curl -fsSL -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $INFRA_RELEASE_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY_OWNER}/infra/dispatches" \
+            -d "$payload"
+          echo "Dispatched bump-image (backend=$TAG) to ${GITHUB_REPOSITORY_OWNER}/infra."
