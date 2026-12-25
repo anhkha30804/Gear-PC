@@ -405,7 +405,9 @@ def test_a_build_is_saved_as_a_card_and_stays_under_discussion(run: Run) -> None
         wants = ("update_requirements", {"budget": 30_000_000, "add_main_needs": ["ai"]})
         model = ScriptedModel(replies=[[wants, ("build_pc", {})], "here it is", "ok"])
         request = uuid4()
-        events = await collect(await world.chat(model).start(world.conversation, USER, request, "pc", TOKEN))
+        events = await collect(
+            await world.chat(model).start(world.conversation, USER, request, "pc for AI", TOKEN)
+        )
         await collect(await world.chat(model).start(world.conversation, USER, uuid4(), "thanks", TOKEN))
 
         assert isinstance(events[-1], Completed)

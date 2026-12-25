@@ -1,9 +1,37 @@
 """The one tool the agent runs itself: it changes what is remembered about the customer, not the shop."""
 
+import re
+import unicodedata
+from collections.abc import Iterable
 from typing import Any
 
 from gearpc_agent.context.requirements import RequirementsPatch
 from gearpc_agent.tools.gateway import ToolDefinition
+
+NEEDS = ("add_main_needs", "add_secondary_needs")
+NO_USE_NAMED = (
+    "No use was recorded: the customer has not said what the PC is for. Do not guess. Ask them, and do not"
+    " build anything yet."
+)
+# Words that say nothing about a use, in Vietnamese without accents and in English.
+_NO_USE = """
+    a about ah alo anh around ban bo budget build buy cai can cau chao chi chiec cho co computer con cu
+    cua cung da di dong duoc duoi em for gia giup ha hello help hey hi i khoang la lap loi maximum may
+    me million minh mot mua muon my need ngan nha nhe nhu o oi ok pc please rap roi sach shop tam the
+    thi thoi tien tinh toi tong tr trieu tu tui u under van vay vnd voi want with xin
+"""
+_SAYS_NO_USE = frozenset(_NO_USE.split())
+
+
+def names_no_use(messages: Iterable[str]) -> bool:
+    """Whether the customer surely never said what the PC is for: "build me a PC", "25 triệu". One word that
+    is not known here is enough to leave the judgement to the LLM."""
+    return all(_words(message) <= _SAYS_NO_USE for message in messages)
+
+
+def _words(text: str) -> set[str]:
+    plain = unicodedata.normalize("NFD", text.lower().replace("đ", "d"))
+    return set(re.findall(r"[a-z]+", "".join(char for char in plain if not unicodedata.combining(char))))
 
 
 def _plain(schema: Any, definitions: dict[str, Any]) -> Any:

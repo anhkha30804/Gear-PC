@@ -19,7 +19,7 @@ from gearpc_agent.graph.state import AgentState, TurnContext, TurnWork
 from gearpc_agent.tools import builds as build_tools
 from gearpc_agent.tools.compact import compact
 from gearpc_agent.tools.gateway import ToolDefinition, ToolGateway, ToolOutcome, ToolsUnavailableError
-from gearpc_agent.tools.requirements import UPDATE_REQUIREMENTS
+from gearpc_agent.tools.requirements import NEEDS, NO_USE_NAMED, UPDATE_REQUIREMENTS, names_no_use
 
 logger = logging.getLogger(__name__)
 
@@ -107,11 +107,17 @@ async def run_tools(state: AgentState, runtime: Runtime[TurnContext]) -> dict[st
     for index, call in enumerate(to_run):
         if call["name"] == UPDATE_REQUIREMENTS.name:
             try:
-                requirements = apply(requirements, call["args"], work.products)
+                wanted = call["args"]
+                guessed = _guesses_the_use(work, requirements, wanted)
+                if guessed:
+                    wanted = {name: value for name, value in wanted.items() if name not in NEEDS}
+                requirements = apply(requirements, wanted, work.products)
                 known = describe(requirements, work.products) or "nothing"
                 texts[index] = f"Recorded. Now:\n{known}\n{LOOK_UP_PRICES}"
                 if work.active_build and build_tools.is_outdated_by(work.requirements, requirements):
                     texts[index] += f"\n{BUILD_AGAIN}"
+                if guessed:
+                    texts[index] += f"\n{NO_USE_NAMED}"
             except InvalidPatchError as exc:
                 failed += 1
                 texts[index] = str(exc)
@@ -211,6 +217,13 @@ def _to_send(work: TurnWork) -> list[BaseMessage]:
 
 def _is_english(text: str) -> bool:
     return len(ENGLISH_WORDS.intersection(re.findall(r"\w+", text.lower()))) >= MIN_ENGLISH_WORDS
+
+
+def _guesses_the_use(work: TurnWork, known: Requirements, wanted: dict[str, Any]) -> bool:
+    """Told only a budget, the LLM recorded office work one time in four, whatever the instructions said."""
+    if known.main_needs or known.secondary_needs or not any(wanted.get(name) for name in NEEDS):
+        return False
+    return names_no_use(message.text for message in work.messages if isinstance(message, HumanMessage))
 
 
 def _may_use_tools(work: TurnWork) -> bool:

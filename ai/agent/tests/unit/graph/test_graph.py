@@ -29,7 +29,7 @@ async def answer(
     """The answer and the pieces of text streamed on the way."""
     pieces = []
     final: dict[str, Any] = {}
-    prompt = build_prompt("rules", [CompletedTurn(1, "before", "earlier answer")], message)
+    prompt = build_prompt("rules", [CompletedTurn(1, "hello", "earlier answer")], message)
     async for _, payload in (graph or build_graph(InMemorySaver())).astream(
         new_turn("turn-2"),
         CONFIG,
@@ -53,7 +53,7 @@ def test_answer_without_tools_is_streamed() -> None:
     assert text == "one two three"
     assert pieces == ["one ", "two ", "three "]
     assert model.calls == [
-        [SystemMessage("rules"), HumanMessage("before"), AIMessage("earlier answer"), HumanMessage("now")]
+        [SystemMessage("rules"), HumanMessage("hello"), AIMessage("earlier answer"), HumanMessage("now")]
     ]
     assert model.tool_choices == ["auto"]
 
@@ -301,3 +301,13 @@ def test_looking_at_other_versions_does_not_switch_to_them() -> None:
     assert tools.received[1] == ("get_builds", {"versions": [2], "build_id": BUILD_ID})
     assert state["active_build"]["version"] == 1
     assert [build["version"] for build in state["builds"]] == [2]
+
+
+@pytest.mark.parametrize(("message", "built_"), [("25 triệu", False), ("25 triệu, làm văn phòng", True)])
+def test_a_use_the_customer_never_named_is_not_recorded(message: str, built_: bool) -> None:
+    wishes = ("update_requirements", {"budget": 25_000_000, "add_main_needs": ["office"]})
+    model, tools = ScriptedModel(replies=[[wishes, ("build_pc", {})], "answer"]), builder(built())
+    asyncio.run(answer(model, tools, message=message))
+    recorded = next(m.text for m in model.calls[1] if isinstance(m, ToolMessage))
+    assert "at most 25000000 VND" in recorded
+    assert ("Do not guess" in recorded, bool(tools.received)) == (not built_, built_)
