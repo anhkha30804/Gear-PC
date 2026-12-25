@@ -149,7 +149,7 @@ services:
 
   ai-service:
     profiles: [ai]
-    build: ./ai-service
+    build: ../ai-service
     restart: unless-stopped
     depends_on:
       postgres:

@@ -122,30 +122,27 @@ See [Running the Services](#running-the-services) for the exact commands.
 
 ### Python AI service
 
-`ai-service/` is a Git submodule of `git@github.com:pc-shopping-assistant-org/ai-service.git`,
-not a vendored source copy. It contains FastAPI/LangGraph/Pydantic and builds
+The AI service lives in its own repository, `pc-shopping-assistant-org/ai-service`,
+and is not part of this one. It contains FastAPI/LangGraph/Pydantic and builds
 independently of the Java Maven reactor. Catalog
 retrieval reads the catalog-service public API; it does not access service databases.
 
+Clone it next to `server/`, from this directory:
+
 ```sh
-git submodule update --init --recursive
+git clone https://github.com/pc-shopping-assistant-org/ai-service.git ../ai-service
 ```
 
-Compose `build: ./ai-service` now uses this pinned submodule checkout. The sibling
-root `../ai-service` repository and this checkout do not share uncommitted work;
-commit/push AI changes first, then update the backend gitlink. Never publish a
-backend gitlink to an AI commit unavailable on GitHub. The pinned checkout includes
-the published AI `e3e1bd2` code baseline: V2-only runtime, native persistence,
-canonical catalog tools and curated parser fixes. Documentation-only commits may
-advance the gitlink; inspect it with `git ls-tree HEAD ai-service`.
-The previous vendored tree is recoverable from Git history;
-do not reintroduce the old PydanticAI runtime. Compose already explicitly supplies
+Compose builds the image from that checkout (`build: ../ai-service`), so it uses
+whatever is checked out there, including uncommitted changes. The root `.gitignore`
+excludes the folder; commit and push AI changes in the AI repository.
+Do not reintroduce the old PydanticAI runtime. Compose already explicitly supplies
 the microservice catalog URL; configure that URL when running AI directly on host.
 
 Run on the host:
 
 ```bash
-cd ai-service
+cd ../ai-service
 uv sync --frozen
 uv run alembic upgrade head
 uv run python -m ai_service.bootstrap_stateful
