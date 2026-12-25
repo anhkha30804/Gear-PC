@@ -1,4 +1,0 @@
-[submodule "server/ai-service"]
-	path = server/ai-service
-	url = git@github.com:pc-shopping-assistant-org/ai-service.git
-	branch = main
