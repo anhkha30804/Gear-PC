@@ -1,20 +1,26 @@
 """The steps of the graph: ask the model, run the tools it wants, ask again, until it answers."""
 
 import asyncio
+import logging
 from dataclasses import replace
 from typing import Any, Literal
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolCall, ToolMessage
 from langgraph.runtime import Runtime
 
-from gearpc_agent.context.products import ProductBook, UnknownCodeError, schema_with_codes
+from gearpc_agent.context import builds as build_context
+from gearpc_agent.context.builds import ActiveBuild, BuildCard
+from gearpc_agent.context.products import UnknownCodeError, schema_with_codes
 from gearpc_agent.context.prompt import Prompt
 from gearpc_agent.context.requirements import InvalidPatchError, Requirements, apply, describe
 from gearpc_agent.context.tokens import estimate_tokens
 from gearpc_agent.graph.state import AgentState, TurnContext, TurnWork
+from gearpc_agent.tools import builds as build_tools
 from gearpc_agent.tools.compact import compact
 from gearpc_agent.tools.gateway import ToolDefinition, ToolGateway, ToolOutcome, ToolsUnavailableError
 from gearpc_agent.tools.requirements import UPDATE_REQUIREMENTS
+
+logger = logging.getLogger(__name__)
 
 MAX_TOOL_ROUNDS = 6
 MAX_CALLS_PER_ROUND = 4
@@ -22,7 +28,18 @@ MAX_CALLS_PER_ROUND = 4
 MAX_FAILED_ROUNDS = 2
 # Starting value from the design document, section 9. Checked between rounds, so the last one may exceed it.
 MAX_TOOL_TOKENS = 6_000
-LOOK_UP_PRICES = "This contains no prices. Before you state a price or a total, get it with get_products."
+LOOK_UP_PRICES = (
+    "This contains no prices. Before you state a price or a total, get it with get_products, or for a whole"
+    " PC with the build tools."
+)
+BUILD_AGAIN = (
+    "The build under discussion does not follow this yet. Unless you just called build_pc, call it now; do"
+    " not judge yourself whether the old build still suits."
+)
+ANSWER_NOW = (
+    "(Not from the customer.) Answer the customer now, in their language, with what you have found so far,"
+    " and say what you could not find or do."
+)
 
 
 class EmptyAnswerError(Exception):
@@ -32,13 +49,15 @@ class EmptyAnswerError(Exception):
 async def prepare(state: AgentState, runtime: Runtime[TurnContext]) -> dict[str, Any]:
     prompt = runtime.context.prompt
     requirements = Requirements.model_validate(state.get("requirements", {}))
-    return {"work": TurnWork(_to_messages(prompt), prompt.products, requirements)}
+    saved = state.get("active_build")
+    active = ActiveBuild.model_validate(saved) if saved else None
+    return {"work": TurnWork(_to_messages(prompt), prompt.products, requirements, active)}
 
 
 async def ask_model(state: AgentState, runtime: Runtime[TurnContext]) -> dict[str, Any]:
     work, model = state["work"], runtime.context.model
     # Out of budget, the tools stay declared, as the messages refer to them, but may no longer be called.
-    reply = await model.bind_tools(
+    bound = model.bind_tools(
         [
             {
                 "name": tool.name,
@@ -48,7 +67,12 @@ async def ask_model(state: AgentState, runtime: Runtime[TurnContext]) -> dict[st
             for tool in (UPDATE_REQUIREMENTS, *await _shop_tools(runtime.context.tools))
         ],
         tool_choice="auto" if _may_use_tools(work) else "none",
-    ).ainvoke(work.messages)
+    )
+    reply = await bound.ainvoke(work.messages)
+    if not reply.text.strip() and not (reply.tool_calls and _may_use_tools(work)):
+        # Seen with Gemini: it asks for one more tool although it may not. Nothing was streamed yet.
+        logger.warning("No answer in the reply of the model; asking once more")
+        reply = await bound.ainvoke([*work.messages, HumanMessage(ANSWER_NOW)])
     return {"work": replace(work, messages=(*work.messages, reply))}
 
 
@@ -60,31 +84,38 @@ async def run_tools(state: AgentState, runtime: Runtime[TurnContext]) -> dict[st
     work = state["work"]
     calls = _requested_calls(work)
     to_run = calls[:MAX_CALLS_PER_ROUND]
-    shop_calls = [call for call in to_run if call["name"] != UPDATE_REQUIREMENTS.name]
+    texts = [""] * len(to_run)
+    failed = 0
+
+    # What the customer wants comes first: a build asked for in the same step must already respect it.
+    requirements = work.requirements
+    for index, call in enumerate(to_run):
+        if call["name"] == UPDATE_REQUIREMENTS.name:
+            try:
+                requirements = apply(requirements, call["args"], work.products)
+                known = describe(requirements, work.products) or "nothing"
+                texts[index] = f"Recorded. Now:\n{known}\n{LOOK_UP_PRICES}"
+                if work.active_build and build_tools.is_outdated_by(work.requirements, requirements):
+                    texts[index] += f"\n{BUILD_AGAIN}"
+            except InvalidPatchError as exc:
+                failed += 1
+                texts[index] = str(exc)
+    work = replace(work, requirements=requirements)
+
+    shop_calls = [
+        (index, call) for index, call in enumerate(to_run) if call["name"] != UPDATE_REQUIREMENTS.name
+    ]
     if shop_calls:
         runtime.stream_writer("searching")
     outcomes = await asyncio.gather(
-        *(_call(runtime.context.tools, call, work.products) for call in shop_calls)
+        *(_call(runtime.context, call, work, state["turn_id"]) for _, call in shop_calls)
     )
-    outcome_of = iter(outcomes)
-    products, requirements = work.products, work.requirements
-    texts, failed = [], 0
-    for call in to_run:
-        if call["name"] == UPDATE_REQUIREMENTS.name:
-            try:
-                requirements = apply(requirements, call["args"], products)
-                texts.append(
-                    f"Recorded. Now:\n{describe(requirements, products) or 'nothing'}\n{LOOK_UP_PRICES}"
-                )
-            except InvalidPatchError as exc:
-                failed += 1
-                texts.append(str(exc))
-        elif (outcome := next(outcome_of)).data is None:
+    for (index, call), outcome in zip(shop_calls, outcomes, strict=True):
+        if outcome.data is None:
             failed += 1
-            texts.append(outcome.error)
+            texts[index] = outcome.error
         else:
-            products, shown = products.with_codes(outcome.data)
-            texts.append(compact(shown))
+            work, texts[index] = _take_in(work, call["name"], outcome.data)
     # Every call needs its answer, or the provider rejects the conversation.
     texts += [f"Not run: at most {MAX_CALLS_PER_ROUND} calls at once."] * (len(calls) - len(to_run))
     results = [
@@ -95,8 +126,6 @@ async def run_tools(state: AgentState, runtime: Runtime[TurnContext]) -> dict[st
         "work": replace(
             work,
             messages=(*work.messages, *results),
-            products=products,
-            requirements=requirements,
             tool_rounds=work.tool_rounds + 1,
             failed_rounds=work.failed_rounds + (failed == len(to_run)),
             tool_tokens=work.tool_tokens + sum(estimate_tokens(text) for text in texts),
@@ -109,24 +138,48 @@ async def finish(state: AgentState) -> dict[str, Any]:
     answer = reply.text.strip()
     if not answer:
         raise EmptyAnswerError(f"finish reason: {reply.response_metadata.get('finish_reason')}")
-    products, requirements = state["work"].products, state["work"].requirements
+    work = state["work"]
+    products, requirements = work.products, work.requirements
     answer = products.without_codes(answer)
     cards = products.named_in(answer)
     return {
         "answer": answer,
         "products": [card.model_dump(mode="json") for card in cards],
+        "builds": [build.model_dump(mode="json") for build in work.builds],
+        "active_build": work.active_build.model_dump(mode="json") if work.active_build else None,
         "requirements": requirements.model_dump(mode="json", exclude_defaults=True),
     }
 
 
-async def _call(tools: ToolGateway, call: ToolCall, products: ProductBook) -> ToolOutcome:
+async def _call(context: TurnContext, call: ToolCall, work: TurnWork, turn_id: str) -> ToolOutcome:
     try:
-        arguments = products.with_ids(call["args"])
+        arguments = work.products.with_ids(call["args"])
+        arguments = build_tools.fill_in(
+            call["name"], arguments, work.requirements, work.active_build, turn_id
+        )
     except UnknownCodeError as exc:
         return ToolOutcome(
             None, f"There is no product code {exc}. Use a code you were given, or search first."
         )
-    return await tools.call(call["name"], arguments)
+    except build_tools.MissingInformationError as exc:
+        return ToolOutcome(None, str(exc))
+    return await context.tools.call(call["name"], arguments, context.access_token)
+
+
+def _take_in(work: TurnWork, tool: str, data: dict[str, Any]) -> tuple[TurnWork, str]:
+    """Remembers what a tool returned, and says it to the model."""
+    if tool not in build_tools.ABOUT_A_BUILD:
+        products, shown = work.products.with_codes(data)
+        return replace(work, products=products), compact(shown)
+
+    cards = tuple(BuildCard.model_validate(build) for build in data["builds"])
+    if tool == build_tools.BUILD_PC:
+        data = {**data, "not_taken_into_account": build_tools.not_used(work.requirements)}
+    products, shown = build_context.for_model(data, cards, work.products)
+    work = replace(work, products=products, builds=cards or work.builds)
+    if cards and tool in build_tools.ACTIVATING:
+        work = replace(work, active_build=build_context.activate(cards[0]))
+    return work, compact(shown)
 
 
 def _may_use_tools(work: TurnWork) -> bool:
@@ -144,7 +197,7 @@ def _requested_calls(work: TurnWork) -> list[ToolCall]:
 
 async def _shop_tools(tools: ToolGateway) -> list[ToolDefinition]:
     try:
-        return await tools.definitions()
+        return [build_tools.for_model(tool) for tool in await tools.definitions()]
     except ToolsUnavailableError:
         # The system prompt tells the model what to say when it has no tools.
         return []

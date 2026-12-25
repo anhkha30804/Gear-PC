@@ -144,7 +144,7 @@ def register(server: MCPServer, catalog: Catalog) -> None:
                 raise ToolError(f"The shop has no category for {part_type}.")
             filters = {
                 "categoryId": category_id,
-                "brandId": await _brand_id(catalog, brand, category_id) if brand else None,
+                "brandId": await brand_id(catalog, brand, category_id) if brand else None,
                 # The shop stores an unpublished price as 0, which would pass as the cheapest.
                 "minPrice": max(min_price or 0, 1) if max_price or min_price or sort != "relevance" else None,
                 "maxPrice": max_price,
@@ -188,7 +188,8 @@ def register(server: MCPServer, catalog: Catalog) -> None:
         )
 
 
-async def _brand_id(catalog: Catalog, name: str, category_id: str | None) -> str:
+async def brand_id(catalog: Catalog, name: str, category_id: str | None) -> str:
+    """Tells the LLM which brands there are when it names another one."""
     brands = await catalog.brands(category_id)
     for brand in brands:
         if brand["name"].casefold() == name.strip().casefold():

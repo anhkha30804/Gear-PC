@@ -7,6 +7,7 @@ import httpx2
 import pytest
 from mcp import Client
 
+from gearpc_mcp.backend.builds import Builds
 from gearpc_mcp.backend.catalog import Catalog
 from gearpc_mcp.server import create_server
 
@@ -101,7 +102,7 @@ def call(shop: FakeShop, tool: str, *calls: dict[str, Any]) -> list[Any]:
 
     async def run() -> list[Any]:
         http = httpx2.AsyncClient(base_url="http://shop", transport=httpx2.MockTransport(shop.handle))
-        async with http, Client(create_server(Catalog(http))) as client:
+        async with http, Client(create_server(Catalog(http), Builds(http))) as client:
             return [await client.call_tool(tool, arguments) for arguments in calls]
 
     return asyncio.run(run())
@@ -115,15 +116,24 @@ def error_text(result: Any) -> str:
 def test_tools_describe_themselves_without_schema_references(shop: FakeShop) -> None:
     async def run() -> list[Any]:
         http = httpx2.AsyncClient(base_url="http://shop", transport=httpx2.MockTransport(shop.handle))
-        async with http, Client(create_server(Catalog(http))) as client:
+        async with http, Client(create_server(Catalog(http), Builds(http))) as client:
             return (await client.list_tools()).tools
 
     tools = {tool.name: tool for tool in asyncio.run(run())}
-    assert set(tools) == {"search_products", "get_products"}
+    assert set(tools) == {
+        "search_products",
+        "get_products",
+        "build_pc",
+        "change_build",
+        "choose_build",
+        "get_builds",
+        "check_compatibility",
+    }
     for tool in tools.values():
         assert tool.description
         # Gemini's function declarations do not follow references.
-        assert "$ref" not in str(tool.input_schema)
+        # The agent never shows the arguments of build_pc: it fills them all in.
+        assert "$ref" not in str(tool.input_schema) or tool.name == "build_pc"
 
 
 def test_search_by_relevance(shop: FakeShop) -> None:

@@ -8,7 +8,7 @@ from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, StringConstraints, field_validator
 
-from gearpc_agent.api.auth import CurrentUser
+from gearpc_agent.api.auth import AccessToken, CurrentUser
 from gearpc_agent.api.conversations import Chat, TurnView
 from gearpc_agent.api.envelope import ApiResponse, ErrorDetail
 from gearpc_agent.api.errors import ErrorCode
@@ -45,11 +45,11 @@ class DeltaView(BaseModel):
 
 @router.post("/{conversation_id}/chat", response_class=StreamingResponse)
 async def send_message(
-    conversation_id: UUID, body: ChatRequest, user_id: CurrentUser, chat: Chat
+    conversation_id: UUID, body: ChatRequest, user_id: CurrentUser, token: AccessToken, chat: Chat
 ) -> StreamingResponse:
     """Events: `start`, any `searching` and `delta`s, then `completed` or `error`. Each `data` is the usual
     envelope. On `searching`, drop the text shown so far: the answer starts after the last one."""
-    events = await chat.start(conversation_id, user_id, body.request_id, body.message)
+    events = await chat.start(conversation_id, user_id, body.request_id, body.message, token)
     return StreamingResponse(
         _to_sse(events),
         media_type="text/event-stream",

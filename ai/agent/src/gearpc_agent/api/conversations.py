@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict
 from gearpc_agent.api.auth import CurrentUser
 from gearpc_agent.api.envelope import ApiResponse
 from gearpc_agent.api.errors import ApiError, ErrorCode
+from gearpc_agent.context.builds import BuildCard
 from gearpc_agent.context.products import ProductCard
 from gearpc_agent.conversations.chat import ChatService
 from gearpc_agent.conversations.deletion import delete_conversation
@@ -43,6 +44,8 @@ class TurnView(BaseModel):
     assistant_text: str | None
     # To show as cards. Prices are from the shop at the time of the answer.
     products: list[ProductCard]
+    # The PC builds the answer is about, the main one first.
+    builds: list[BuildCard]
     created_at: datetime
     completed_at: datetime | None
 

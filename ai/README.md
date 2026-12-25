@@ -1,7 +1,7 @@
 # GearPC AI
 
 The GearPC shopping assistant. `agent/` is the chat service (Python, FastAPI, LangGraph). `mcp_server/` lets it
-look up the shop's products through the gateway; start both.
+look up the shop's products and build PCs through the gateway; start both.
 
 Needs [uv](https://docs.astral.sh/uv/); uv installs Python 3.12 by itself. Run everything from this folder:
 

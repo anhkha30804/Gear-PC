@@ -8,6 +8,7 @@ import jwt
 from fastapi import Depends, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import SecretStr
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
@@ -81,3 +82,13 @@ async def current_user(
 
 
 CurrentUser = Annotated[UUID, Depends(current_user)]
+
+
+async def access_token(
+    _user: CurrentUser, credentials: Annotated[HTTPAuthorizationCredentials, Depends(_bearer)]
+) -> SecretStr:
+    """The token of the current user, already verified, to call the shop in their name."""
+    return SecretStr(credentials.credentials)
+
+
+AccessToken = Annotated[SecretStr, Depends(access_token)]

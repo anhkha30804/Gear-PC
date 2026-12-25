@@ -8,12 +8,12 @@ import psycopg
 import pytest
 from alembic import command
 from alembic.config import Config
-from fakes import ScriptedModel
+from fakes import TOKEN, ScriptedModel
 from fastapi import Header
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
-from gearpc_agent.api.auth import current_user
+from gearpc_agent.api.auth import access_token, current_user
 from gearpc_agent.config import Settings
 from gearpc_agent.main import create_app
 
@@ -37,6 +37,7 @@ def make_client(database_url: str, key: str | None, *replies: str | Exception) -
     )
     app = create_app(settings, create_model=lambda _: ScriptedModel(replies=list(replies)))
     app.dependency_overrides[current_user] = user_from_header
+    app.dependency_overrides[access_token] = lambda: TOKEN
     return TestClient(app, backend_options={"loop_factory": asyncio.SelectorEventLoop})
 
 
@@ -71,6 +72,7 @@ def test_stream_format(client: TestClient) -> None:
     assert events[1][1]["data"] == {"text": "xin "}
     assert events[-1][1]["data"]["assistant_text"] == "xin chào"
     assert events[-1][1]["data"]["products"] == []
+    assert events[-1][1]["data"]["builds"] == []
 
 
 def test_failure_is_an_event_without_internal_details(client: TestClient) -> None:

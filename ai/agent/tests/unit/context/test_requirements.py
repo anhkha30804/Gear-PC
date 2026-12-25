@@ -28,7 +28,7 @@ def full() -> Requirements:
     return changed(
         budget=20_000_000,
         budget_for="whole PC",
-        add_purposes=["gaming: Valorant"],
+        add_main_needs=["gaming_esports"],
         add_brands=["CPU: AMD"],
         choose_parts=["p1"],
     )
@@ -69,7 +69,9 @@ def test_repeating_something_changes_nothing(full: Requirements) -> None:
         ({"budget": 15_000_000, "remove": ["GPU: Asus"]}, "CPU: AMD"),
         ({"brand": "AMD"}, "brand"),
         ({"add_other": [str(no) for no in range(MAX_ENTRIES + 1)]}, "add_other"),
-        ({"add_purposes": [str(no) for no in range(MAX_ENTRIES)]}, "remove some"),
+        ({"add_brands": [str(no) for no in range(MAX_ENTRIES)]}, "remove some"),
+        ({"add_main_needs": ["mining"]}, "add_main_needs"),
+        ({"own_other_parts": [{"part_type": "gpu"}]}, "name"),
     ],
 )
 def test_refused_patch_changes_nothing_and_says_why(
@@ -86,7 +88,7 @@ def test_description(full: Requirements) -> None:
     assert describe(Requirements(), BOOK) == ""
     assert describe(full, BOOK).splitlines() == [
         "Budget: at most 20000000 VND for whole PC",
-        "Purposes: gaming: Valorant",
+        "Main needs: gaming_esports",
         "Brands: CPU: AMD",
         "Chosen parts, prices to be looked up again: p1 = RTX 5060",
     ]
@@ -111,3 +113,28 @@ def test_chosen_part_is_listed_once_when_also_named_in_an_earlier_turn(full: Req
 def test_tool_schema_has_no_references() -> None:
     # Gemini's function declarations do not follow them.
     assert "$ref" not in str(UPDATE_REQUIREMENTS.parameters)
+
+
+def test_a_need_is_either_main_or_secondary() -> None:
+    before = changed(add_main_needs=["gaming_aaa", "ai"])
+    after = changed(before, add_secondary_needs=["ai"])
+    assert (after.main_needs, after.secondary_needs) == (["gaming_aaa"], ["ai"])
+    assert changed(after, remove=["ai"]).secondary_needs == []
+
+
+def test_owned_parts(full: Requirements) -> None:
+    old = {"part_type": "gpu", "name": "GTX 1070", "vram_gb": 8}
+    after = changed(full, own_products=["p2"], own_other_parts=[old])
+    assert "Already owns: p2 = RTX 3050; GTX 1070 (gpu, vram_gb 8)" in describe(after, BOOK)
+    # Said again with more detail: corrected, not repeated.
+    after = changed(after, own_other_parts=[{**old, "length_mm": 267}])
+    assert [part.length_mm for part in after.owned_elsewhere] == [267]
+    after = changed(after, remove=["gtx 1070", "p2"])
+    assert (after.owned, after.owned_elsewhere) == ([], [])
+
+
+def test_uses_recorded_before_the_codes_are_still_read() -> None:
+    older = Requirements.model_validate(
+        {"budget": 20_000_000, "purposes": ["gaming: Valorant"], "other": ["x"]}
+    )
+    assert (older.budget, older.other) == (20_000_000, ["x", "use: gaming: Valorant"])

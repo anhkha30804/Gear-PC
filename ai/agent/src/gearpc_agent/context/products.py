@@ -70,6 +70,12 @@ class ProductBook:
             shown["not_found"] = [book.code_of(UUID(str(id_))) for id_ in data["not_found"]]
         return book, shown
 
+    def with_names(self, names: Mapping[UUID, str]) -> "ProductBook":
+        """Gives codes to products that are known by name only, without making cards of them."""
+        return replace(
+            self, names={**self.names, **{id_: n for id_, n in names.items() if id_ not in self.names}}
+        )
+
     def without_codes(self, text: str) -> str:
         """An answer for the customer. The LLM is told not to write codes, but sometimes does."""
 

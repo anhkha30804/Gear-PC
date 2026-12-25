@@ -4,13 +4,13 @@ import logging
 import sys
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from functools import partial
 
 import uvicorn
 from fastapi import FastAPI
 from jwt import PyJWKClient
 from langchain_core.language_models import BaseChatModel
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
-from mcp import Client
 from psycopg import AsyncConnection
 from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool
@@ -26,6 +26,7 @@ from gearpc_agent.conversations.repository import ConversationRepository
 from gearpc_agent.conversations.turns import TurnRepository
 from gearpc_agent.graph.builder import build_graph
 from gearpc_agent.llm.gemini import create_chat_model
+from gearpc_agent.tools.connection import connect
 from gearpc_agent.tools.gateway import ToolGateway
 
 logger = logging.getLogger(__name__)
@@ -67,7 +68,7 @@ def create_app(
                 app.state.conversations,
                 TurnRepository(pool),
                 build_graph(checkpointer),
-                ToolGateway(lambda: Client(settings.mcp_url)),
+                ToolGateway(partial(connect, settings.mcp_url)),
                 create_model(settings) if settings.llm_api_key else None,
             )
             app.state.chat = chat

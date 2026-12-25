@@ -6,7 +6,9 @@ from typing import Annotated, Any, NotRequired, TypedDict
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import BaseMessage
 from langgraph.channels import UntrackedValue
+from pydantic import SecretStr
 
+from gearpc_agent.context.builds import ActiveBuild, BuildCard
 from gearpc_agent.context.products import ProductBook
 from gearpc_agent.context.prompt import Prompt
 from gearpc_agent.context.requirements import Requirements
@@ -21,9 +23,14 @@ class AgentState(TypedDict):
     answer: str | None
     # The products the answer names, as plain JSON so that a checkpoint can hold them.
     products: list[dict[str, Any]]
+    # The builds the answer is about, as plain JSON.
+    builds: NotRequired[list[dict[str, Any]]]
+    # The build under discussion, as plain JSON. Written with the answer, like the requirements.
+    active_build: NotRequired[dict[str, Any] | None]
     # What the customer wants, as plain JSON. Written with the answer, so a failed turn changes nothing.
     requirements: NotRequired[dict[str, Any]]
-    # The work on the current turn. Never saved: every tool only reads, so a crashed turn starts over.
+    # The work on the current turn. Never saved: a crashed turn starts over, and the tools that write
+    # recognise work they already did.
     work: Annotated["TurnWork", UntrackedValue]
 
 
@@ -34,6 +41,9 @@ class TurnWork:
     messages: tuple[BaseMessage, ...] = ()
     products: ProductBook = field(default_factory=ProductBook)
     requirements: Requirements = field(default_factory=Requirements)
+    active_build: ActiveBuild | None = None
+    # What the last call about builds returned.
+    builds: tuple[BuildCard, ...] = ()
     tool_rounds: int = 0
     failed_rounds: int = 0
     tool_tokens: int = 0
@@ -46,8 +56,11 @@ class TurnContext:
     model: BaseChatModel
     tools: ToolGateway
     prompt: Prompt
+    # Lets the backend tell whose builds they are.
+    access_token: SecretStr
 
 
 def new_turn(turn_id: str) -> AgentState:
-    """The graph's input. It clears what the previous turn left behind, except the requirements."""
-    return {"turn_id": turn_id, "answer": None, "products": [], "work": TurnWork()}
+    """The graph's input. It clears what the previous turn left behind, except the requirements and
+    the build under discussion."""
+    return {"turn_id": turn_id, "answer": None, "products": [], "builds": [], "work": TurnWork()}

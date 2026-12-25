@@ -1,10 +1,10 @@
 """What the customer wants, kept for the whole conversation, however far back it was said."""
 
 from collections.abc import Iterable
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, model_validator
 
 from gearpc_agent.context.products import ProductBook, UnknownCodeError
 
@@ -13,10 +13,29 @@ MAX_ENTRIES = 10
 MIN_BUDGET = 100_000
 MAX_BUDGET = 10_000_000_000
 BUDGET = "budget"
+# Removed by their own name.
+SINGLE_VALUES = ("resolution", "ai_work", "min_ram_gb", "min_ssd_gb")
 
 # Not `type` aliases: those become schema references, which Gemini does not follow.
 Entry = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)]
 Entries = Annotated[list[Entry], Field(max_length=MAX_ENTRIES)]
+# The shop's own codes: its backend knows what each one needs from a PC.
+Need = Literal[
+    "office",
+    "coding",
+    "data_vm",
+    "gaming_esports",
+    "gaming_aaa",
+    "design_2d",
+    "video_editing",
+    "render_3d",
+    "cad",
+    "streaming",
+    "ai",
+]
+Resolution = Literal["1080p", "1440p", "4k"]
+AiWork = Literal["light", "heavy"]
+PartType = Literal["cpu", "mainboard", "ram", "gpu", "ssd", "hdd", "psu", "case", "cooler"]
 
 
 class InvalidPatchError(Exception):
@@ -30,15 +49,52 @@ class ChosenPart(BaseModel):
     name: str
 
 
+class OwnedPart(BaseModel):
+    """A part the shop does not sell, with what the customer knows about it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    part_type: PartType
+    name: Entry
+    gpu_chip: Annotated[Entry | None, Field(description="Such as 'RTX 3060' or 'RX 6600 XT'.")] = None
+    vram_gb: Annotated[int | None, Field(ge=1, le=256)] = None
+    length_mm: Annotated[int | None, Field(ge=1, le=1000, description="Of a graphics card.")] = None
+    power_watts: Annotated[
+        int | None,
+        Field(ge=1, le=1000, description="Rated power of a graphics card, only if the customer said it."),
+    ] = None
+    socket: Annotated[Entry | None, Field(description="Such as 'LGA1700' or 'AM4'.")] = None
+    ram_type: Literal["DDR4", "DDR5"] | None = None
+    capacity_gb: Annotated[int | None, Field(ge=1, le=100_000, description="Of RAM or a drive.")] = None
+    wattage: Annotated[int | None, Field(ge=1, le=5_000, description="Of a power supply.")] = None
+
+
 class Requirements(BaseModel):
     """Saved in the graph state. A new field needs a default, or older conversations cannot be read."""
 
     budget: int | None = None
     budget_for: str | None = None
-    purposes: list[str] = []
+    main_needs: list[Need] = []
+    secondary_needs: list[Need] = []
+    resolution: Resolution | None = None
+    ai_work: AiWork | None = None
+    min_ram_gb: int | None = None
+    min_ssd_gb: int | None = None
     brands: list[str] = []
     other: list[str] = []
     parts: list[ChosenPart] = []
+    # Owned parts that the shop sells too, and those it does not.
+    owned: list[ChosenPart] = []
+    owned_elsewhere: list[OwnedPart] = []
+
+    @model_validator(mode="before")
+    @classmethod
+    def _keep_older_purposes(cls, data: Any) -> Any:
+        """Uses were free text before the shop's codes; the LLM can still read them as a condition."""
+        if isinstance(data, dict) and data.get("purposes"):
+            older = [f"use: {purpose}" for purpose in data["purposes"]]
+            return {**data, "other": [*data.get("other", []), *older][:MAX_ENTRIES]}
+        return data
 
 
 class RequirementsPatch(BaseModel):
@@ -52,29 +108,73 @@ class RequirementsPatch(BaseModel):
     budget_for: Annotated[
         Entry | None, Field(description="What the budget covers, such as 'whole PC' or 'graphics card'.")
     ] = None
-    add_purposes: Annotated[
-        Entries | None,
+    add_main_needs: Annotated[
+        list[Need] | None,
         Field(
-            description="Uses the customer named, such as 'gaming: Valorant' or 'video editing'."
-            " A product they look for is not a use."
+            description="What the PC is for, as codes; they decide where the money goes. All uses are main"
+            " unless the customer calls one occasional. office: also study and web. data_vm: Docker, virtual"
+            " machines, data processing. gaming_esports: light games such as Valorant, LoL, CS2."
+            " gaming_aaa: heavy games such as Cyberpunk, Black Myth Wukong. design_2d: Photoshop,"
+            " Illustrator. video_editing: Premiere, DaVinci. render_3d: Blender, Cinema 4D. cad: AutoCAD,"
+            " SolidWorks, Revit. ai: training models, running LLMs, Stable Diffusion."
         ),
+    ] = None
+    add_secondary_needs: Annotated[
+        list[Need] | None,
+        Field(description="Uses the customer calls occasional: they only have to run. Same codes."),
+    ] = None
+    resolution: Annotated[
+        Resolution | None, Field(description="Of the customer's screen, only if they said it.")
+    ] = None
+    ai_work: Annotated[
+        AiWork | None,
+        Field(description="heavy: large language models or long training. light: learning, small models."),
+    ] = None
+    min_ram_gb: Annotated[
+        int | None, Field(ge=1, le=1_000, description="RAM the customer asked for, in total.")
+    ] = None
+    min_ssd_gb: Annotated[
+        int | None, Field(ge=1, le=100_000, description="Drive the customer asked for; 1TB is 1000.")
     ] = None
     add_brands: Annotated[
         Entries | None,
-        Field(description="Preferred or unwanted brands to add, such as 'CPU: AMD' or 'no Asus'."),
+        Field(
+            description="Wanted brand per kind of part as 'type: brand', such as 'cpu: AMD' or"
+            " 'mainboard: ASUS', types as in part_type. Anything else, such as 'no Asus', as it was said."
+        ),
     ] = None
     add_other: Annotated[
         Entries | None,
-        Field(description="Other firm conditions to add, such as 'white case' or 'already owns a 650W PSU'."),
+        Field(
+            description="Other firm conditions to add, such as 'white case' or 'quiet'. Never a"
+            " product or a kind of part."
+        ),
     ] = None
     choose_parts: Annotated[
         Entries | None, Field(description="Codes, such as p1, of products the customer decided to take.")
     ] = None
+    own_products: Annotated[
+        Entries | None,
+        Field(
+            description="Codes of products the customer already has at home and wants to keep using. Only for"
+            " exactly this product; look it up first, also when it is out of stock."
+        ),
+    ] = None
+    own_other_parts: Annotated[
+        list[OwnedPart] | None,
+        Field(
+            max_length=MAX_ENTRIES,
+            description="Parts the customer already has that the shop does not sell. Fill in only what they"
+            " said or what the model name itself says; leave the rest out.",
+        ),
+    ] = None
     remove: Annotated[
         Entries | None,
         Field(
-            description="What the customer dropped or replaced: 'budget', the code of a chosen part, or the"
-            " exact text of an entry under purposes, brands or other."
+            description="What the customer dropped or replaced: 'budget', 'resolution',"
+            " 'ai_work', 'min_ram_gb', 'min_ssd_gb', the code of a need or"
+            " of a chosen or owned part, the name of an owned part, or the exact text of an entry under"
+            " brands or other."
         ),
     ] = None
 
@@ -94,19 +194,29 @@ def apply(requirements: Requirements, arguments: dict[str, Any], products: Produ
         changed.budget = patch.budget
     if patch.budget_for is not None:
         changed.budget_for = patch.budget_for
-    changed.purposes = _merged(changed.purposes, patch.add_purposes)
+    _add_needs(changed, patch.add_main_needs, main=True)
+    _add_needs(changed, patch.add_secondary_needs, main=False)
+    for field in SINGLE_VALUES:
+        if (value := getattr(patch, field)) is not None:
+            setattr(changed, field, value)
     changed.brands = _merged(changed.brands, patch.add_brands)
     changed.other = _merged(changed.other, patch.add_other)
-    for code in patch.choose_parts or []:
-        try:
-            id_ = products.id_of(code)
-        except UnknownCodeError as exc:
-            raise InvalidPatchError(f"Nothing was recorded. There is no product code {code}.") from exc
-        if all(part.id != id_ for part in changed.parts):
-            changed.parts.append(ChosenPart(id=id_, name=products.names[id_]))
+    _add_products(changed.parts, patch.choose_parts, products)
+    _add_products(changed.owned, patch.own_products, products)
+    for part in patch.own_other_parts or []:
+        same = (known for known in changed.owned_elsewhere if known.name.casefold() == part.name.casefold())
+        if known := next(same, None):
+            changed.owned_elsewhere.remove(known)
+        changed.owned_elsewhere.append(part)
     if any(
         len(entries) > MAX_ENTRIES
-        for entries in (changed.purposes, changed.brands, changed.other, changed.parts)
+        for entries in (
+            changed.brands,
+            changed.other,
+            changed.parts,
+            changed.owned,
+            changed.owned_elsewhere,
+        )
     ):
         raise InvalidPatchError(
             f"Nothing was recorded. At most {MAX_ENTRIES} entries of each kind; remove some."
@@ -115,18 +225,28 @@ def apply(requirements: Requirements, arguments: dict[str, Any], products: Produ
 
 
 def describe(requirements: Requirements, products: ProductBook) -> str:
-    """For the LLM. Empty when nothing is known. The chosen parts must be in `products`."""
+    """For the LLM. Empty when nothing is known. The chosen and owned parts must be in `products`."""
     lines = []
     if requirements.budget is not None:
         covers = f" for {requirements.budget_for}" if requirements.budget_for else ""
         lines.append(f"Budget: at most {requirements.budget} VND{covers}")
     for title, entries in (
-        ("Purposes", requirements.purposes),
+        ("Main needs", requirements.main_needs),
+        ("Secondary needs", requirements.secondary_needs),
+        ("Screen", [requirements.resolution] if requirements.resolution else []),
+        ("AI work", [requirements.ai_work] if requirements.ai_work else []),
+        ("RAM", [f"at least {requirements.min_ram_gb}GB"] if requirements.min_ram_gb else []),
+        ("Drive", [f"at least {requirements.min_ssd_gb}GB"] if requirements.min_ssd_gb else []),
         ("Brands", requirements.brands),
         ("Other", requirements.other),
         (
             "Chosen parts, prices to be looked up again",
             [f"{products.code_of(part.id)} = {part.name}" for part in requirements.parts],
+        ),
+        (
+            "Already owns",
+            [f"{products.code_of(part.id)} = {part.name}" for part in requirements.owned]
+            + [_in_words(part) for part in requirements.owned_elsewhere],
         ),
     ):
         if entries:
@@ -134,18 +254,61 @@ def describe(requirements: Requirements, products: ProductBook) -> str:
     return "\n".join(lines)
 
 
+def _in_words(part: OwnedPart) -> str:
+    facts = part.model_dump(exclude={"part_type", "name"}, exclude_none=True)
+    known = "".join(f", {key} {value}" for key, value in facts.items())
+    return f"{part.name} ({part.part_type}{known})"
+
+
+def _add_needs(requirements: Requirements, needs: Iterable[Need] | None, *, main: bool) -> None:
+    """A need is either main or secondary: naming it again moves it."""
+    wanted, other = requirements.main_needs, requirements.secondary_needs
+    if not main:
+        wanted, other = other, wanted
+    for need in needs or ():
+        if need in other:
+            other.remove(need)
+        if need not in wanted:
+            wanted.append(need)
+
+
+def _add_products(known: list[ChosenPart], codes: Iterable[str] | None, products: ProductBook) -> None:
+    for code in codes or ():
+        try:
+            id_ = products.id_of(code)
+        except UnknownCodeError as exc:
+            raise InvalidPatchError(f"Nothing was recorded. There is no product code {code}.") from exc
+        if all(part.id != id_ for part in known):
+            known.append(ChosenPart(id=id_, name=products.names[id_]))
+
+
 def _remove(requirements: Requirements, entry: str, products: ProductBook) -> None:
-    if entry.casefold() == BUDGET:
+    wanted = entry.casefold()
+    if wanted == BUDGET:
         requirements.budget = requirements.budget_for = None
         return
-    for entries in (requirements.purposes, requirements.brands, requirements.other):
+    if wanted in SINGLE_VALUES:
+        setattr(requirements, wanted, None)
+        return
+    texts: tuple[list[Any], ...] = (
+        requirements.main_needs,
+        requirements.secondary_needs,
+        requirements.brands,
+        requirements.other,
+    )
+    for entries in texts:
         for known in entries:
-            if known.casefold() == entry.casefold():
+            if known.casefold() == wanted:
                 entries.remove(known)
                 return
-    for part in requirements.parts:
-        if entry.casefold() in (products.code_of(part.id), part.name.casefold()):
-            requirements.parts.remove(part)
+    for parts in (requirements.parts, requirements.owned):
+        for part in parts:
+            if wanted in (products.code_of(part.id), part.name.casefold()):
+                parts.remove(part)
+                return
+    for owned in requirements.owned_elsewhere:
+        if owned.name.casefold() == wanted:
+            requirements.owned_elsewhere.remove(owned)
             return
     current = describe(requirements, products) or "nothing"
     raise InvalidPatchError(

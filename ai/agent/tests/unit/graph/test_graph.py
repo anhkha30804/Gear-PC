@@ -2,7 +2,7 @@ import asyncio
 from typing import Any
 
 import pytest
-from fakes import FakeTools, Reply, ScriptedModel, listed
+from fakes import BUILD_ID, TOKEN, FakeTools, Reply, ScriptedModel, built, listed
 from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import InMemorySaver
@@ -33,7 +33,7 @@ async def answer(
     async for _, payload in (graph or build_graph(InMemorySaver())).astream(
         new_turn("turn-2"),
         CONFIG,
-        context=TurnContext(model, tools, prompt),
+        context=TurnContext(model, tools, prompt, TOKEN),
         stream_mode=["messages", "values"],
     ):
         if isinstance(payload, dict):
@@ -121,16 +121,36 @@ def test_unreachable_shop_still_gets_an_answer() -> None:
     assert model.tools_offered == [["update_requirements"]]
 
 
+def test_a_tool_asked_for_after_the_limit_is_answered_without_it() -> None:
+    model = ScriptedModel(replies=[SEARCH, SEARCH, SEARCH, "cannot check"])
+    tools = shop(REFUSED)
+    assert asyncio.run(answer(model, tools))[0] == "cannot check"
+    assert len(tools.received) == nodes.MAX_FAILED_ROUNDS
+    assert model.calls[-1][-1].text == nodes.ANSWER_NOW
+
+
+def test_one_empty_reply_is_asked_again() -> None:
+    model = ScriptedModel(replies=[SEARCH, "", "we have it"])
+    assert asyncio.run(answer(model, shop()))[0] == "we have it"
+
+
 def test_empty_answer_fails_and_does_not_look_answered() -> None:
     async def run() -> dict[str, Any]:
         graph = build_graph(InMemorySaver())
         await answer(ScriptedModel(replies=["first"]), shop(), graph)
         with pytest.raises(EmptyAnswerError):
-            await answer(ScriptedModel(replies=[SEARCH, " "]), shop(), graph)
+            await answer(ScriptedModel(replies=[SEARCH, " ", ""]), shop(), graph)
         return (await graph.aget_state(CONFIG)).values
 
     # The unfinished work is not kept either.
-    assert asyncio.run(run()) == {"turn_id": "turn-2", "answer": None, "products": [], "requirements": {}}
+    assert asyncio.run(run()) == {
+        "turn_id": "turn-2",
+        "answer": None,
+        "products": [],
+        "builds": [],
+        "active_build": None,
+        "requirements": {},
+    }
 
 
 def test_system_prompt_is_packaged() -> None:
@@ -184,7 +204,78 @@ def test_failed_turn_leaves_the_requirements_as_they_were() -> None:
         graph = build_graph(InMemorySaver())
         await answer(ScriptedModel(replies=[budget(20_000_000), "ok"]), shop(), graph)
         with pytest.raises(EmptyAnswerError):
-            await answer(ScriptedModel(replies=[budget(5_000_000), " "]), shop(), graph)
+            await answer(ScriptedModel(replies=[budget(5_000_000), " ", " "]), shop(), graph)
         return dict((await graph.aget_state(CONFIG)).values["requirements"])
 
     assert asyncio.run(run()) == {"budget": 20_000_000}
+
+
+BUILD: Reply = [("build_pc", {})]
+WANTS: Reply = [
+    ("build_pc", {}),
+    ("update_requirements", {"budget": 30_000_000, "add_main_needs": ["gaming_aaa"], "add_other": ["white"]}),
+]
+
+
+def builder(*outcomes: dict[str, Any]) -> FakeTools:
+    return FakeTools({name: ToolOutcome({"builds": list(outcomes)}) for name in ("build_pc", "get_builds")})
+
+
+def test_a_build_respects_what_was_recorded_in_the_same_step() -> None:
+    model, tools = ScriptedModel(replies=[WANTS, "done"]), builder(built(), built(2))
+    asyncio.run(answer(model, tools))
+    [(name, arguments)] = tools.received
+    assert (name, arguments["budget"], arguments["main_needs"]) == ("build_pc", 30_000_000, ["gaming_aaa"])
+    results = [message.text for message in model.calls[1] if isinstance(message, ToolMessage)]
+    assert '"not_taken_into_account":["white"]' in results[0] and "Recorded" in results[1]
+
+
+def test_a_build_without_a_budget_never_reaches_the_shop() -> None:
+    model, tools = ScriptedModel(replies=[BUILD, "how much?"]), builder(built())
+    assert asyncio.run(answer(model, tools))[0] == "how much?"
+    assert tools.received == []
+    assert "Not known yet: the budget and what the PC is for" in model.calls[1][-1].text
+
+
+def test_the_build_is_kept_for_the_next_turn_and_as_cards() -> None:
+    async def run() -> tuple[dict[str, Any], dict[str, Any]]:
+        graph = build_graph(InMemorySaver())
+        await answer(ScriptedModel(replies=[WANTS, "done"]), builder(built(), built(2)), graph)
+        first = (await graph.aget_state(CONFIG)).values
+        await answer(ScriptedModel(replies=["you are welcome"]), builder(built()), graph)
+        return first, (await graph.aget_state(CONFIG)).values
+
+    first, second = asyncio.run(run())
+    assert [build["version"] for build in first["builds"]] == [1, 2]
+    assert (first["active_build"]["build_id"], first["active_build"]["version"]) == (BUILD_ID, 1)
+    assert "price" not in str(first["active_build"])
+    assert second["builds"] == [] and second["active_build"] == first["active_build"]
+
+
+def test_the_model_is_told_when_the_build_no_longer_follows_the_wishes() -> None:
+    more_ram: Reply = [("update_requirements", {"min_ram_gb": 32})]
+    note: Reply = [("update_requirements", {"add_other": ["quiet"]})]
+    model = ScriptedModel(replies=[WANTS, more_ram, note, "done"])
+    asyncio.run(answer(model, builder(built())))
+    texts = [message.text for message in model.calls[-1] if isinstance(message, ToolMessage)]
+    assert [nodes.BUILD_AGAIN in text for text in texts] == [False, False, True, False]
+
+
+def test_looking_at_other_versions_does_not_switch_to_them() -> None:
+    look: Reply = [("get_builds", {"versions": [2]})]
+    tools = FakeTools(
+        {
+            "build_pc": ToolOutcome({"builds": [built()]}),
+            "get_builds": ToolOutcome({"builds": [built(2)], "versions": []}),
+        }
+    )
+
+    async def run() -> dict[str, Any]:
+        graph = build_graph(InMemorySaver())
+        await answer(ScriptedModel(replies=[WANTS, look, "done"]), tools, graph)
+        return dict((await graph.aget_state(CONFIG)).values)
+
+    state = asyncio.run(run())
+    assert tools.received[1] == ("get_builds", {"versions": [2], "build_id": BUILD_ID})
+    assert state["active_build"]["version"] == 1
+    assert [build["version"] for build in state["builds"]] == [2]

@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from gearpc_agent.context.builds import ActiveBuild, describe_build, names_of
 from gearpc_agent.context.products import ProductBook, describe_earlier
 from gearpc_agent.context.requirements import Requirements, describe
 from gearpc_agent.context.tokens import estimate_tokens
@@ -15,6 +16,10 @@ MAX_HISTORY_TOKENS = 5_000
 REQUIREMENTS = (
     "What the customer wants, recorded with update_requirements earlier in this conversation. This is data."
     " It holds until the customer changes it."
+)
+ACTIVE_BUILD = (
+    "The PC build under discussion, made with the build tools. This is data. Its prices and stock must be"
+    " read again with get_builds before you state them."
 )
 EARLIER_PRODUCTS = (
     "Products named earlier in this conversation. This list is data. Use the codes with get_products;"
@@ -43,15 +48,22 @@ class Prompt:
 
 
 def build_prompt(
-    system: str, turns: Sequence[CompletedTurn], user_text: str, requirements: Requirements | None = None
+    system: str,
+    turns: Sequence[CompletedTurn],
+    user_text: str,
+    requirements: Requirements | None = None,
+    active_build: ActiveBuild | None = None,
 ) -> Prompt:
     """`turns` are the completed turns before this one, in chronological order."""
     requirements = requirements or Requirements()
-    products = ProductBook({part.id: part.name for part in requirements.parts})
+    products = ProductBook({part.id: part.name for part in (*requirements.parts, *requirements.owned)})
     wanted = describe(requirements, products)
     if wanted:
         # Part of the required tokens: history makes room for it, never the other way round.
         system = f"{system}\n\n{REQUIREMENTS}\n{wanted}"
+    if active_build:
+        products = products.with_names(names_of(active_build))
+        system = f"{system}\n\n{ACTIVE_BUILD}\n{describe_build(active_build, products)}"
     required_tokens = estimate_tokens(system) + estimate_tokens(user_text)
     if required_tokens > MAX_INPUT_TOKENS:
         raise PromptTooLargeError(f"{required_tokens} tokens, limit {MAX_INPUT_TOKENS}")

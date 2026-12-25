@@ -6,7 +6,7 @@ from typing import Any
 import psycopg
 import pytest
 from alembic.config import Config
-from fakes import FakeTools, ScriptedModel, listed
+from fakes import TOKEN, FakeTools, ScriptedModel, listed
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
@@ -41,7 +41,7 @@ async def answer(graph: AgentGraph, conversation: str, turn_id: str, text: str) 
     async for _ in graph.astream(
         new_turn(turn_id),
         thread(conversation),
-        context=TurnContext(model, tools, prompt),
+        context=TurnContext(model, tools, prompt, TOKEN),
         stream_mode="messages",
         durability="exit",
     ):
@@ -51,6 +51,9 @@ async def answer(graph: AgentGraph, conversation: str, turn_id: str, text: str) 
 def run(steps: Any) -> Any:
     # psycopg's async mode needs this loop on Windows; see EVENT_LOOP in main.py.
     return asyncio.run(steps, loop_factory=asyncio.SelectorEventLoop)
+
+
+EMPTY: dict[str, Any] = {"builds": [], "active_build": None, "requirements": {}}
 
 
 def test_persist_01_auth_02_state_survives_a_restart_per_conversation(database_url: str) -> None:
@@ -63,8 +66,8 @@ def test_persist_01_auth_02_state_survives_a_restart_per_conversation(database_u
             return [(await graph.aget_state(thread(name))).values for name in ("a", "b", "c")]
 
     assert run(steps()) == [
-        {"turn_id": "a-2", "answer": "second a", "products": [], "requirements": {}},
-        {"turn_id": "b-1", "answer": "only b", "products": [], "requirements": {}},
+        {"turn_id": "a-2", "answer": "second a", "products": [], **EMPTY},
+        {"turn_id": "b-1", "answer": "only b", "products": [], **EMPTY},
         {},
     ]
 

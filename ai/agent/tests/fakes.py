@@ -4,15 +4,18 @@ import asyncio
 import json
 from collections.abc import AsyncIterator, Mapping
 from typing import Any
-from uuid import uuid4
+from uuid import NAMESPACE_OID, uuid4, uuid5
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessageChunk, BaseMessage, ToolCallChunk
 from langchain_core.outputs import ChatGenerationChunk, ChatResult
 from langchain_core.runnables import Runnable
-from pydantic import Field
+from pydantic import Field, SecretStr
 
 from gearpc_agent.tools.gateway import ToolDefinition, ToolGateway, ToolOutcome, ToolsUnavailableError
+
+TOKEN = SecretStr("customer-token")
+BUILD_ID = str(uuid4())
 
 # Text to say, calls to make as (tool, arguments), or an exception to raise.
 type Reply = str | list[tuple[str, dict[str, Any]]] | Exception
@@ -77,6 +80,41 @@ def listed(name: str, **changes: Any) -> dict[str, Any]:
     }
 
 
+def built(version: int = 1, **changes: Any) -> dict[str, Any]:
+    """A build as the MCP server returns it."""
+    parts = [("cpu", "Ryzen 5 5600X", 4_000_000), ("gpu", "RTX 3080 10GB", 12_000_000)]
+    return {
+        "build_id": BUILD_ID,
+        "version_id": str(uuid4()),
+        "version": version,
+        "kind": "recommended",
+        "budget": 30_000_000,
+        "total_price": 16_000_000,
+        "current_total_price": 16_000_000,
+        "over_budget_by": None,
+        "available": True,
+        "verdict": "verified",
+        "score": 51.0,
+        "parts": [part(*fields) for fields in parts],
+        "checks": [],
+        **changes,
+    }
+
+
+def part(part_type: str, name: str, price: int, **changes: Any) -> dict[str, Any]:
+    return {
+        "part_type": part_type,
+        "product_id": str(uuid5(NAMESPACE_OID, name)),
+        "variant_id": str(uuid4()),
+        "name": name,
+        "quantity": 1,
+        "unit_price": price,
+        "owned": False,
+        "available": True,
+        **changes,
+    }
+
+
 class FakeTools(ToolGateway):
     """Answers each tool with a fixed outcome. Without outcomes the shop counts as unreachable."""
 
@@ -90,10 +128,10 @@ class FakeTools(ToolGateway):
             raise ToolsUnavailableError
         return [ToolDefinition(name, "", {"type": "object"}) for name in self._outcomes]
 
-    async def call(self, name: str, arguments: dict[str, Any]) -> ToolOutcome:
+    async def call(self, name: str, arguments: dict[str, Any], access_token: SecretStr) -> ToolOutcome:
         self.received.append((name, arguments))
         return self._outcomes[name]
 
 
-def _no_connection() -> Any:
+def _no_connection(access_token: SecretStr | None) -> Any:
     raise AssertionError("tests must not connect to an MCP server")

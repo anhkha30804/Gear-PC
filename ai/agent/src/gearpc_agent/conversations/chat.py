@@ -11,7 +11,9 @@ from uuid import UUID
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessageChunk
 from langchain_core.messages.ai import UsageMetadata, add_usage
+from pydantic import SecretStr
 
+from gearpc_agent.context.builds import ActiveBuild, BuildCard
 from gearpc_agent.context.products import ProductCard
 from gearpc_agent.context.prompt import build_prompt
 from gearpc_agent.context.requirements import Requirements
@@ -80,9 +82,15 @@ class ChatService:
         self._tasks: set[asyncio.Task[None]] = set()
 
     async def start(
-        self, conversation_id: UUID, user_id: UUID, request_id: UUID, user_text: str
+        self,
+        conversation_id: UUID,
+        user_id: UUID,
+        request_id: UUID,
+        user_text: str,
+        access_token: SecretStr,
     ) -> AsyncIterator[ChatEvent]:
-        """Starts the turn and returns its events. Refusals are raised here, before the stream."""
+        """Starts the turn and returns its events. Refusals are raised here, before the stream. The token is
+        the user's own; it is only kept while the turn runs."""
         if self._model is None:
             raise ChatUnavailableError
         await self.recover(conversation_id, user_id)
@@ -93,7 +101,7 @@ class ChatService:
             events.put_nowait(Completed(turn))
             events.put_nowait(None)
         else:
-            task = asyncio.create_task(self._run(turn, user_id, user_text, self._model, events))
+            task = asyncio.create_task(self._run(turn, user_id, user_text, self._model, events, access_token))
             self._tasks.add(task)
             task.add_done_callback(self._tasks.discard)
         return _read(events)
@@ -108,7 +116,8 @@ class ChatService:
         logger.warning("Recovered turn %s: %s", turn.id, "answer kept" if answer else "failed")
         if answer:
             products = [ProductCard.model_validate(product) for product in state.get("products", [])]
-            await self._turns.complete(turn, answer, products)
+            builds = [BuildCard.model_validate(build) for build in state.get("builds", [])]
+            await self._turns.complete(turn, answer, products, builds)
         else:
             await self._turns.fail(turn)
 
@@ -120,12 +129,23 @@ class ChatService:
         await asyncio.gather(*tasks, return_exceptions=True)
 
     async def _run(
-        self, turn: RunningTurn, user_id: UUID, user_text: str, model: BaseChatModel, events: EventQueue
+        self,
+        turn: RunningTurn,
+        user_id: UUID,
+        user_text: str,
+        model: BaseChatModel,
+        events: EventQueue,
+        access_token: SecretStr,
     ) -> None:
         try:
             async with asyncio.timeout(TURN_TIMEOUT_SECONDS):
-                answer, products = await self._answer(turn, user_id, user_text, model, events)
-            saved = await self._turns.complete(turn, answer, products)
+                state = await self._answer(turn, user_id, user_text, model, events, access_token)
+            saved = await self._turns.complete(
+                turn,
+                state["answer"] or "",
+                [ProductCard.model_validate(product) for product in state["products"]],
+                [BuildCard.model_validate(build) for build in state.get("builds", [])],
+            )
             events.put_nowait(Completed(saved) if saved else Failed())
         except asyncio.CancelledError:
             await self._fail(turn, events)
@@ -138,13 +158,26 @@ class ChatService:
             events.put_nowait(None)
 
     async def _answer(
-        self, turn: RunningTurn, user_id: UUID, user_text: str, model: BaseChatModel, events: EventQueue
-    ) -> tuple[str, list[ProductCard]]:
+        self,
+        turn: RunningTurn,
+        user_id: UUID,
+        user_text: str,
+        model: BaseChatModel,
+        events: EventQueue,
+        access_token: SecretStr,
+    ) -> AgentState:
         history = await self._conversations.history_before(turn.conversation_id, user_id, turn.turn_no)
         # They outlive the turns in `history`, and are saved by the graph itself.
         remembered = (await self._graph.aget_state(thread_config(turn.conversation_id))).values
         requirements = Requirements.model_validate(remembered.get("requirements", {}))
-        prompt = build_prompt(system_prompt(), history, user_text, requirements)
+        active = remembered.get("active_build")
+        prompt = build_prompt(
+            system_prompt(),
+            history,
+            user_text,
+            requirements,
+            ActiveBuild.model_validate(active) if active else None,
+        )
 
         started_at = time.monotonic()
         first_token_after: float | None = None
@@ -153,7 +186,7 @@ class ChatService:
         async for mode, payload in self._graph.astream(
             state,
             thread_config(turn.conversation_id),
-            context=TurnContext(model, self._tools, prompt),
+            context=TurnContext(model, self._tools, prompt, access_token),
             stream_mode=["messages", "values", "custom"],
             # One checkpoint per turn: nothing in between is worth keeping, see AgentState.work.
             durability="exit",
@@ -185,7 +218,7 @@ class ChatService:
             first_token_after or 0,
             time.monotonic() - started_at,
         )
-        return state["answer"] or "", [ProductCard.model_validate(product) for product in state["products"]]
+        return state
 
     async def _fail(self, turn: RunningTurn, events: EventQueue) -> None:
         try:

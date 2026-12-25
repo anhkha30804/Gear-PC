@@ -7,7 +7,7 @@ from uuid import UUID, uuid4
 import pytest
 from alembic import command
 from alembic.config import Config
-from fakes import FakeTools, ScriptedModel, listed
+from fakes import TOKEN, FakeTools, ScriptedModel, built, listed
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from psycopg import AsyncConnection
 from psycopg.rows import DictRow, dict_row
@@ -113,7 +113,9 @@ async def collect(events: AsyncIterator[ChatEvent]) -> list[ChatEvent]:
 def test_answer_is_streamed_then_saved(run: Run) -> None:
     async def scenario(world: World) -> None:
         chat = world.chat(ScriptedModel(replies=["hello there"]))
-        events = await collect(await chat.start(world.conversation, USER, uuid4(), "  first\nquestion "))
+        events = await collect(
+            await chat.start(world.conversation, USER, uuid4(), "  first\nquestion ", TOKEN)
+        )
 
         started, *deltas, completed = events
         assert isinstance(started, Started) and started.turn_no == 1
@@ -131,7 +133,9 @@ def test_ctx_03_turn_12_is_sent_with_the_nine_turns_before_it(run: Run) -> None:
     async def scenario(world: World) -> None:
         model = ScriptedModel(replies=[f"answer-{no}" for no in range(1, 13)])
         for no in range(1, 13):
-            await collect(await world.chat(model).start(world.conversation, USER, uuid4(), f"question-{no}"))
+            await collect(
+                await world.chat(model).start(world.conversation, USER, uuid4(), f"question-{no}", TOKEN)
+            )
         expected = [text for no in range(3, 12) for text in (f"question-{no}", f"answer-{no}")]
         assert [message.text for message in model.calls[-1][1:]] == [*expected, "question-12"]
 
@@ -142,12 +146,12 @@ def test_conc_01_second_message_is_refused_while_the_first_is_answered(run: Run)
     async def scenario(world: World) -> None:
         gate = asyncio.Event()
         model = ScriptedModel(replies=["one", "two"], gate=gate)
-        first = await world.chat(model).start(world.conversation, USER, uuid4(), "first")
+        first = await world.chat(model).start(world.conversation, USER, uuid4(), "first", TOKEN)
         with pytest.raises(ConversationBusyError):
-            await world.chat(model).start(world.conversation, USER, uuid4(), "second")
+            await world.chat(model).start(world.conversation, USER, uuid4(), "second", TOKEN)
 
         other = await world.conversations.create(USER)
-        elsewhere = await world.chat(model).start(other.id, USER, uuid4(), "another conversation")
+        elsewhere = await world.chat(model).start(other.id, USER, uuid4(), "another conversation", TOKEN)
         gate.set()
         assert isinstance((await collect(first))[-1], Completed)
         assert isinstance((await collect(elsewhere))[-1], Completed)
@@ -172,21 +176,21 @@ def test_conc_02_same_request_is_replayed_not_answered_again(run: Run) -> None:
     async def scenario(world: World) -> None:
         gate, request = asyncio.Event(), uuid4()
         model = ScriptedModel(replies=["only once"], gate=gate)
-        first = await world.chat(model).start(world.conversation, USER, request, "hi")
+        first = await world.chat(model).start(world.conversation, USER, request, "hi", TOKEN)
         with pytest.raises(ConversationBusyError):
-            await world.chat(model).start(world.conversation, USER, request, "hi")
+            await world.chat(model).start(world.conversation, USER, request, "hi", TOKEN)
         gate.set()
         original = (await collect(first))[-1]
 
         started, completed = await collect(
-            await world.chat(model).start(world.conversation, USER, request, "hi")
+            await world.chat(model).start(world.conversation, USER, request, "hi", TOKEN)
         )
         assert isinstance(started, Started)
         assert completed == original
         assert len(model.calls) == 1
         assert len(await world.saved()) == 1
         with pytest.raises(RequestConflictError):
-            await world.chat(model).start(world.conversation, USER, request, "something else")
+            await world.chat(model).start(world.conversation, USER, request, "something else", TOKEN)
 
     run(scenario)
 
@@ -196,12 +200,12 @@ def test_failed_turn_is_retried_by_the_same_request(run: Run) -> None:
         request = uuid4()
         chat = world.chat(ScriptedModel(replies=[RuntimeError("provider down"), "better now", "next"]))
         assert isinstance(
-            (await collect(await chat.start(world.conversation, USER, request, "hi")))[-1], Failed
+            (await collect(await chat.start(world.conversation, USER, request, "hi", TOKEN)))[-1], Failed
         )
         [failed] = await world.saved()
         assert (failed.status, failed.assistant_text) == ("failed", None)
 
-        await collect(await chat.start(world.conversation, USER, request, "hi"))
+        await collect(await chat.start(world.conversation, USER, request, "hi", TOKEN))
         [retried] = await world.saved()
         assert (retried.id, retried.status) == (failed.id, "completed")
 
@@ -212,10 +216,10 @@ def test_failed_turn_is_not_retried_once_the_conversation_moved_on(run: Run) -> 
     async def scenario(world: World) -> None:
         request = uuid4()
         chat = world.chat(ScriptedModel(replies=[RuntimeError("provider down"), "next"]))
-        await collect(await chat.start(world.conversation, USER, request, "hi"))
-        await collect(await chat.start(world.conversation, USER, uuid4(), "never mind"))
+        await collect(await chat.start(world.conversation, USER, request, "hi", TOKEN))
+        await collect(await chat.start(world.conversation, USER, uuid4(), "never mind", TOKEN))
         with pytest.raises(RequestConflictError):
-            await chat.start(world.conversation, USER, request, "hi")
+            await chat.start(world.conversation, USER, request, "hi", TOKEN)
 
     run(scenario)
 
@@ -226,7 +230,7 @@ def test_tool_01_slow_answer_is_cut_off(run: Run, monkeypatch: pytest.MonkeyPatc
     async def scenario(world: World) -> None:
         chat = world.chat(ScriptedModel(replies=["too late"], gate=asyncio.Event()))
         assert isinstance(
-            (await collect(await chat.start(world.conversation, USER, uuid4(), "hi")))[-1], Failed
+            (await collect(await chat.start(world.conversation, USER, uuid4(), "hi", TOKEN)))[-1], Failed
         )
         assert [turn.status for turn in await world.saved()] == ["failed"]
 
@@ -237,7 +241,7 @@ def test_answer_is_saved_even_if_the_client_disconnects(run: Run) -> None:
     async def scenario(world: World) -> None:
         gate = asyncio.Event()
         chat = world.chat(ScriptedModel(replies=["still here"], gate=gate))
-        events = await chat.start(world.conversation, USER, uuid4(), "hi")
+        events = await chat.start(world.conversation, USER, uuid4(), "hi", TOKEN)
         await anext(events)
         await events.aclose()  # type: ignore[attr-defined]  # an async generator underneath
         gate.set()
@@ -250,7 +254,7 @@ def test_answer_is_saved_even_if_the_client_disconnects(run: Run) -> None:
 def test_shutdown_marks_running_turns_failed(run: Run) -> None:
     async def scenario(world: World) -> None:
         chat = world.chat(ScriptedModel(replies=[], gate=asyncio.Event()))
-        events = await chat.start(world.conversation, USER, uuid4(), "hi")
+        events = await chat.start(world.conversation, USER, uuid4(), "hi", TOKEN)
         await anext(events)
         await asyncio.sleep(0)
         await chat.close()
@@ -270,16 +274,16 @@ def test_persist_02_crash_after_the_checkpoint_keeps_the_answer(run: Run) -> Non
         async for _ in world.graph.astream(
             new_turn(str(turn.id)),
             thread_config(world.conversation),
-            context=TurnContext(model, world.tools, build_prompt("rules", [], "hi")),
+            context=TurnContext(model, world.tools, build_prompt("rules", [], "hi"), TOKEN),
             stream_mode=["messages", "custom"],
         ):
             pass
 
         # The process dies here. Until its lease runs out nobody may assume that.
         with pytest.raises(ConversationBusyError):
-            await world.chat(model).start(world.conversation, USER, request, "hi")
+            await world.chat(model).start(world.conversation, USER, request, "hi", TOKEN)
         await world.expire_leases()
-        events = await collect(await world.chat(model).start(world.conversation, USER, request, "hi"))
+        events = await collect(await world.chat(model).start(world.conversation, USER, request, "hi", TOKEN))
 
         assert isinstance(events[-1], Completed)
         assert (events[-1].turn.id, events[-1].turn.assistant_text) == (turn.id, "take the RTX 5060")
@@ -293,17 +297,17 @@ def test_persist_02_crash_after_the_checkpoint_keeps_the_answer(run: Run) -> Non
 def test_persist_02_crash_before_the_answer_runs_the_same_turn_again(run: Run) -> None:
     async def scenario(world: World) -> None:
         model = ScriptedModel(replies=["turn one", "turn two"])
-        await collect(await world.chat(model).start(world.conversation, USER, uuid4(), "one"))
+        await collect(await world.chat(model).start(world.conversation, USER, uuid4(), "one", TOKEN))
         request = uuid4()
         crashed = await world.turns.begin(world.conversation, USER, request, "two")
         assert isinstance(crashed, RunningTurn)
         await world.expire_leases()
 
-        await collect(await world.chat(model).start(world.conversation, USER, request, "two"))
+        await collect(await world.chat(model).start(world.conversation, USER, request, "two", TOKEN))
 
         # In particular, the answer of turn one, still in the checkpoint, was not taken for turn two.
         assert [turn.assistant_text for turn in await world.saved()] == ["turn one", "turn two"]
-        assert await world.turns.complete(crashed, "from the crashed attempt", []) is None
+        assert await world.turns.complete(crashed, "from the crashed attempt", [], []) is None
 
     run(scenario)
 
@@ -326,7 +330,7 @@ def test_auth_01_nobody_chats_in_another_users_conversation(run: Run) -> None:
     async def scenario(world: World) -> None:
         chat = world.chat(ScriptedModel(replies=[]))
         with pytest.raises(ConversationNotFoundError):
-            await chat.start(world.conversation, uuid4(), uuid4(), "hi")
+            await chat.start(world.conversation, uuid4(), uuid4(), "hi", TOKEN)
         assert await world.saved() == []
 
     run(scenario)
@@ -335,7 +339,7 @@ def test_auth_01_nobody_chats_in_another_users_conversation(run: Run) -> None:
 def test_without_a_model_nothing_is_started(run: Run) -> None:
     async def scenario(world: World) -> None:
         with pytest.raises(ChatUnavailableError):
-            await world.chat(None).start(world.conversation, USER, uuid4(), "hi")
+            await world.chat(None).start(world.conversation, USER, uuid4(), "hi", TOKEN)
         assert await world.saved() == []
 
     run(scenario)
@@ -345,7 +349,9 @@ def test_turn_with_tools_saves_only_the_final_answer(run: Run) -> None:
     async def scenario(world: World) -> None:
         world.tools = FakeTools({"search_products": FOUND})
         model = ScriptedModel(replies=[SEARCH, "we have it"])
-        events = await collect(await world.chat(model).start(world.conversation, USER, uuid4(), "rtx?"))
+        events = await collect(
+            await world.chat(model).start(world.conversation, USER, uuid4(), "rtx?", TOKEN)
+        )
         assert isinstance(events[1], Searching)
         assert isinstance(events[-1], Completed)
         [turn] = await world.saved()
@@ -363,8 +369,8 @@ def test_named_products_are_saved_and_known_in_the_next_turn(run: Run) -> None:
             replies=[SEARCH, "we have the RTX 5060", [("get_products", {"product_ids": ["p1"]})], "197 mm"]
         )
         chat = world.chat(model)
-        first = await collect(await chat.start(world.conversation, USER, uuid4(), "rtx?"))
-        await collect(await chat.start(world.conversation, USER, uuid4(), "how long is it?"))
+        first = await collect(await chat.start(world.conversation, USER, uuid4(), "rtx?", TOKEN))
+        await collect(await chat.start(world.conversation, USER, uuid4(), "how long is it?", TOKEN))
 
         assert isinstance(first[-1], Completed)
         [card] = first[-1].turn.products
@@ -383,11 +389,35 @@ def test_state_01_persist_01_budget_outlives_the_window_and_a_restart(run: Run) 
         for no in range(1, 17):
             # A new service each time, as after a restart.
             events = await collect(
-                await world.chat(model).start(world.conversation, USER, uuid4(), f"question-{no}")
+                await world.chat(model).start(world.conversation, USER, uuid4(), f"question-{no}", TOKEN)
             )
             assert isinstance(events[-1], Completed)
         last = model.calls[-1]
         assert "question-1" not in [message.text for message in last]
         assert "at most 20000000 VND for whole PC" in last[0].text
+
+    run(scenario)
+
+
+def test_a_build_is_saved_as_a_card_and_stays_under_discussion(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        world.tools = FakeTools({"build_pc": ToolOutcome({"builds": [built(), built(2)]})})
+        wants = ("update_requirements", {"budget": 30_000_000, "add_main_needs": ["ai"]})
+        model = ScriptedModel(replies=[[wants, ("build_pc", {})], "here it is", "ok"])
+        request = uuid4()
+        events = await collect(await world.chat(model).start(world.conversation, USER, request, "pc", TOKEN))
+        await collect(await world.chat(model).start(world.conversation, USER, uuid4(), "thanks", TOKEN))
+
+        assert isinstance(events[-1], Completed)
+        first, second = await world.saved()
+        assert [build.version for build in first.builds] == [1, 2]
+        assert first.builds == events[-1].turn.builds
+        assert second.builds == []
+        assert "Version 1:" in model.calls[-1][0].text
+        # The customer's token is used, never kept.
+        async with world.pool.connection() as connection:
+            for table in ("checkpoint_blobs", "checkpoint_writes"):
+                rows = await (await connection.execute(f"SELECT blob FROM {table}")).fetchall()  # noqa: S608
+                assert all(TOKEN.get_secret_value().encode() not in (row["blob"] or b"") for row in rows)
 
     run(scenario)
