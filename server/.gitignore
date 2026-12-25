@@ -7,3 +7,6 @@ identity-service/.local/
 
 
 logs/
+
+# Local JWT key pair
+.local/

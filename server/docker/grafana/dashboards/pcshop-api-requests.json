@@ -1,0 +1,142 @@
+{
+  "uid": "pcshop-api-requests",
+  "title": "PC Shopping - API Requests",
+  "tags": ["pcshop"],
+  "schemaVersion": 39,
+  "version": 3,
+  "editable": true,
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "refresh": "15s",
+  "templating": {
+    "list": [
+      {
+        "name": "trace_id",
+        "type": "textbox",
+        "hide": 2,
+        "query": "",
+        "current": {"text": "", "value": ""}
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Recent requests through the API gateway",
+      "description": "Up to 100 requests in the selected time range. Click a request path to open its trace.",
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 22},
+      "datasource": {"type": "tempo", "uid": "tempo"},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {"type": "tempo", "uid": "tempo"},
+          "queryType": "traceql",
+          "query": "{ resource.service.name = \"api-gateway\" && kind = server && span.http.url =~ \".+\" && span.http.url !~ \".*/actuator.*\" } | select(span.http.url, span.method, span.status)",
+          "limit": 100,
+          "tableType": "spans"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "traceService": true,
+              "traceName": true,
+              "spanID": true,
+              "name": true,
+              "kind": true,
+              "service.name": true
+            },
+            "indexByName": {
+              "time": 0,
+              "method": 1,
+              "http.url": 2,
+              "status": 3,
+              "duration": 4,
+              "traceIdHidden": 5
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {"id": "byName", "options": "method"},
+            "properties": [{"id": "displayName", "value": "Method"}]
+          },
+          {
+            "matcher": {"id": "byName", "options": "http.url"},
+            "properties": [
+              {"id": "displayName", "value": "Request path"},
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open request trace",
+                    "url": "/d/pcshop-api-requests/pc-shopping-api-requests?from=${__from}&to=${__to}&var-trace_id=${__data.fields.traceIdHidden}&viewPanel=panel-2"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "status"},
+            "properties": [{"id": "displayName", "value": "HTTP status"}]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [{"displayName": "Start time", "desc": true}]
+      }
+    },
+    {
+      "id": 2,
+      "type": "traces",
+      "title": "Request trace",
+      "description": "Select a request above to view its trace. Turn on Show all spans to include Spring Security spans.",
+      "gridPos": {"x": 0, "y": 22, "w": 24, "h": 20},
+      "datasource": {"type": "tempo", "uid": "tempo"},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {"type": "tempo", "uid": "tempo"},
+          "queryType": "traceId",
+          "query": "${trace_id}"
+        }
+      ],
+      "options": {
+        "spanFilters": {
+          "matchesOnly": true,
+          "adhocFilters": [
+            {
+              "key": "span.name",
+              "operator": "!~",
+              "value": "security filterchain"
+            },
+            {
+              "key": "span.name",
+              "operator": "!~",
+              "value": "authenticate"
+            },
+            {
+              "key": "span.name",
+              "operator": "!~",
+              "value": "authorize"
+            },
+            {
+              "key": "span.name",
+              "operator": "!=",
+              "value": "secured request"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
