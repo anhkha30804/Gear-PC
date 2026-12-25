@@ -94,3 +94,20 @@ Applying it safely:
    the `products` row change reaches `sync-service` through `catalog.changed` and reindexes by itself. If
    no connector is registered, the index only follows through `POST /products/sync` (ADMIN, full rebuild).
    Check `GET /connectors` on Kafka Connect and `pg_replication_slots` before relying on CDC.
+
+## Specs for the PC compatibility rules
+
+`fill-build-specs.sql` adds specs that 159 seed-owned products lack and the compatibility rules need: `m2_slots`,
+`power_connectors`, and three new attributes, `psu_form_factor`, `supported_psu_form_factors` and `psu_included`. It only adds
+absent keys, so a rerun changes nothing. Same steps as above: `fill-build-specs.dryrun.sql` (expect 159 / 0 / 0 / 159), back
+up, apply (expect `159 of 159`), undo with `fill-build-specs.rollback.sql`.
+
+`fix-build-specs.sql` then corrects 46 wrong values of the same kind (34 `m2_slots`, 8 `ram_slots`, 4
+`supported_form_factors`), each guarded by the old value. Dry run: every row must show `seed_owner = t` and
+`guard_matches = t`; apply: `46 of 46`; undo with `fix-build-specs.rollback.sql`.
+
+`seed/catalog_seed.json` carries all of these values, so only a database seeded earlier needs the two scripts.
+
+Most values come from [BuildCores OpenDB](https://github.com/buildcores/buildcores-open-db), licensed under
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): non-commercial use only, the seed file included. The data files name the source
+of every row and what was changed.

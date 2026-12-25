@@ -84832,7 +84832,10 @@
         "card_thickness_mm": 41,
         "boost_clock_mhz": 2617,
         "recommended_psu_w": 850,
-        "tdp_watts": 360
+        "tdp_watts": 360,
+        "power_connectors": [
+          "1x16-pin"
+        ]
       },
       "description": "Sản phẩm Card màn hình INNO3D GeForce RTX 5080 X3 16GB GDDR7. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -86343,7 +86346,10 @@
         "card_thickness_mm": 40,
         "slot_width": 2.0,
         "boost_clock_mhz": 2580,
-        "tdp_watts": 145
+        "tdp_watts": 145,
+        "power_connectors": [
+          "1x8-pin"
+        ]
       },
       "description": "Sản phẩm Card màn hình PNY GEFORCE RTX 5060 8GB ARGB EPIC-X RGB OC TRIPLE FAN. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -88914,7 +88920,10 @@
         "memory_type": "GDDR7",
         "memory_bus_bit": 192,
         "gpu_length_mm": 231.0,
-        "tdp_watts": 250
+        "tdp_watts": 250,
+        "power_connectors": [
+          "1x16-pin"
+        ]
       },
       "description": "Sản phẩm Card màn hình MSI GeForce RTX 5070 12G INSPIRE 3X OC. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -89337,7 +89346,10 @@
         "card_thickness_mm": 50,
         "boost_clock_mhz": 2640,
         "recommended_psu_w": 850,
-        "tdp_watts": 360
+        "tdp_watts": 360,
+        "power_connectors": [
+          "1x16-pin"
+        ]
       },
       "description": "Sản phẩm Card màn hình INNO3D GeForce RTX 5080 X3 OC 16GB GDDR7. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -90151,7 +90163,10 @@
         "slot_width": 3.0,
         "boost_clock_mhz": 2325,
         "recommended_psu_w": 650,
-        "tdp_watts": 250
+        "tdp_watts": 250,
+        "power_connectors": [
+          "1x16-pin"
+        ]
       },
       "description": "Sản phẩm Card màn hình PALIT GeForce RTX 5070 Gaming Pro 12GB GDDR7. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -90847,7 +90862,10 @@
         "card_thickness_mm": 40,
         "slot_width": 2.0,
         "boost_clock_mhz": 2535,
-        "tdp_watts": 145
+        "tdp_watts": 145,
+        "power_connectors": [
+          "1x8-pin"
+        ]
       },
       "description": "Sản phẩm Card màn hình PNY GeForce RTX 5060 Dual Fan OC 8GB. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -91216,7 +91234,10 @@
         "card_thickness_mm": 50.7,
         "recommended_psu_w": 850,
         "boost_clock_mhz": 2640,
-        "tdp_watts": 360
+        "tdp_watts": 360,
+        "power_connectors": [
+          "1x16-pin"
+        ]
       },
       "description": "Sản phẩm Card màn hình GALAX GeForce RTX 5080 1-Click OC 16GB GDDR7. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -91600,7 +91621,10 @@
         "card_height_mm": 120,
         "card_thickness_mm": 50,
         "boost_clock_mhz": 2640,
-        "tdp_watts": 360
+        "tdp_watts": 360,
+        "power_connectors": [
+          "1x16-pin"
+        ]
       },
       "description": "Sản phẩm Card màn hình INNO3D GeForce RTX 5080 X3 OC WHITE 16GB GDDR7. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -91904,7 +91928,10 @@
         "card_height_mm": 137,
         "card_thickness_mm": 60,
         "boost_clock_mhz": 2407,
-        "tdp_watts": 575
+        "tdp_watts": 575,
+        "power_connectors": [
+          "1x16-pin"
+        ]
       },
       "description": "Sản phẩm Card màn hình INNO3D GeForce RTX 5090 X3 32GB GDDR7. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -96252,7 +96279,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard ASRock B760M Pro RS/D4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -96420,7 +96448,7 @@
         "ram_type": "DDR5",
         "wifi": true,
         "ram_slots": 4,
-        "m2_slots": 1
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte B850M AORUS ELITE WIFI 6E ICE. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -96439,7 +96467,7 @@
         "ram_type": "DDR5",
         "wifi": true,
         "ram_slots": 4,
-        "m2_slots": 1
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard GIGABYTE B850M AORUS ELITE WIFI7 ICE-P. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -96474,7 +96502,8 @@
         "socket": "AM4",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard ASUS PRIME B550M-A (AMD B550, Socket AM4,m- ATX, 4 khe RAM DRR4). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -96493,7 +96522,7 @@
         "ram_type": "DDR5",
         "wifi": true,
         "ram_slots": 4,
-        "m2_slots": 1
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte X870M AORUS ELITE WIFI 7. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -96512,7 +96541,7 @@
         "ram_type": "DDR5",
         "wifi": true,
         "ram_slots": 4,
-        "m2_slots": 1
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte X870M AORUS ELITE WIFI7 ICE. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -96549,7 +96578,8 @@
         "form_factor": "mATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm Mainboard GIGABYTE Z890M AORUS ELITE WIFI7 ICE. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -96604,7 +96634,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 4
       },
       "description": "Sản phẩm MAINBOARD ASUS TUF GAMING Z790 PLUS WIFI DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -96714,7 +96745,8 @@
         "form_factor": "mATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Sapphire NITRO+ B850M WIFI DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -96842,7 +96874,7 @@
         "socket": "AM5",
         "ram_type": "DDR5",
         "wifi": true,
-        "m2_slots": 1,
+        "m2_slots": 4,
         "ram_slots": 4,
         "form_factor": "ATX"
       },
@@ -96862,7 +96894,7 @@
         "form_factor": "mATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "m2_slots": 1,
+        "m2_slots": 2,
         "ram_slots": 4
       },
       "description": "Sản phẩm Mainboard Gigabyte B850M AORUS ELITE WIFI 6E DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
@@ -96881,7 +96913,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE Z790 EAGLE AX DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97001,7 +97034,8 @@
         "socket": "LGA1851",
         "form_factor": "ATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 5
       },
       "description": "Sản phẩm Mainboard GIGABYTE Z890 AERO G. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97145,7 +97179,8 @@
         "form_factor": "mATX",
         "ram_type": "DDR4",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte B760M GAMING PLUS WIFI DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97161,8 +97196,9 @@
         "chipset": "B760",
         "socket": "LGA1700",
         "ram_type": "DDR4",
-        "ram_slots": 4,
-        "form_factor": "mATX"
+        "ram_slots": 2,
+        "form_factor": "mATX",
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte B760M D2H DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97252,7 +97288,8 @@
         "form_factor": "mATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm Mainboard GIGABYTE Z890M AORUS ELITE WIFI7. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97307,7 +97344,7 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "m2_slots": 1,
+        "m2_slots": 3,
         "ram_slots": 4
       },
       "description": "Sản phẩm Mainboard Gigabyte B850 AORUS Elite WiFi 7 ICE. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
@@ -97420,7 +97457,8 @@
         "wifi": true,
         "ram_slots": 4,
         "form_factor": "ATX",
-        "ram_type": "DDR5"
+        "ram_type": "DDR5",
+        "m2_slots": 4
       },
       "description": "Sản phẩm Mainboard ASUS ROG STRIX B850-A GAMING WIFI. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97439,7 +97477,7 @@
         "ram_type": "DDR5",
         "wifi": true,
         "ram_slots": 4,
-        "m2_slots": 1
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte B850M GAMING X WIFI 6E. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97476,7 +97514,7 @@
         "form_factor": "mATX",
         "ram_type": "DDR4",
         "m2_slots": 1,
-        "ram_slots": 2
+        "ram_slots": 4
       },
       "description": "Sản phẩm Mainboard Gigabyte A520M AORUS ELITE (AMD A520, Socket 1200, m-ATX, 4 khe RAM DDR4). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97533,7 +97571,7 @@
         "ram_type": "DDR5",
         "wifi": true,
         "ram_slots": 2,
-        "m2_slots": 1
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard MSI B760M GAMING WIFI DDR5 ( 2 Khe RAM). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97551,7 +97589,8 @@
         "form_factor": "mATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE Z790M AORUS ELITE AX DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97569,7 +97608,7 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "ram_slots": 4,
-        "m2_slots": 1
+        "m2_slots": 4
       },
       "description": "Sản phẩm Mainboard ASUS PRIME X870-P-CSM. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97587,7 +97626,8 @@
         "form_factor": "ATX",
         "wifi": true,
         "ram_slots": 4,
-        "ram_type": "DDR5"
+        "ram_type": "DDR5",
+        "m2_slots": 3
       },
       "description": "Sản phẩm Mainboard ASRock X870 Pro RS Wifi. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97605,7 +97645,7 @@
         "form_factor": "mATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "m2_slots": 1,
+        "m2_slots": 2,
         "ram_slots": 4
       },
       "description": "Sản phẩm Mainboard Gigabyte B650M AORUS ELITE AX DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
@@ -97643,7 +97683,7 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "m2_slots": 1,
+        "m2_slots": 4,
         "ram_slots": 4
       },
       "description": "Sản phẩm Mainboard Gigabyte Z890 AORUS ELITE WIFI7 ICE DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
@@ -97662,7 +97702,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 4
       },
       "description": "Sản phẩm Mainboard ASROCK Z890 PRO RS WIFI DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97699,7 +97740,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm Mainboard ASROCK Z890 STEEL LEGEND WIFI DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97829,7 +97871,8 @@
         "socket": "LGA1851",
         "form_factor": "mATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm Mainboard GIGABYTE Z890M GAMING X. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97865,7 +97908,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 4
       },
       "description": "Sản phẩm Mainboard GIGABYTE Z890 AORUS ELITE WIFI7. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97900,7 +97944,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm Mainboard GIGABYTE Z890 UD WIFI6E. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97917,7 +97962,8 @@
         "socket": "LGA1851",
         "form_factor": "ATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 4
       },
       "description": "Sản phẩm Mainboard GIGABYTE Z890 UD. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97954,7 +98000,8 @@
         "form_factor": "ITX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 2,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard GIGABYTE Z890I AORUS ULTRA. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -98235,7 +98282,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 4
       },
       "description": "Sản phẩm Mainboard GIGABYTE Z890 GAMING X WIFI7 DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -98253,7 +98301,7 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "m2_slots": 1,
+        "m2_slots": 4,
         "ram_slots": 4
       },
       "description": "Sản phẩm Mainboard GIGABYTE Z890 EAGLE WIFI7 DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
@@ -98438,7 +98486,7 @@
         "socket": "LGA1851",
         "ram_type": "DDR5",
         "wifi": true,
-        "m2_slots": 1,
+        "m2_slots": 2,
         "ram_slots": 4,
         "form_factor": "mATX"
       },
@@ -98475,8 +98523,8 @@
         "socket": "LGA1851",
         "ram_type": "DDR5",
         "wifi": true,
-        "m2_slots": 1,
-        "ram_slots": 4,
+        "m2_slots": 2,
+        "ram_slots": 2,
         "form_factor": "mATX"
       },
       "description": "Sản phẩm Mainboard Gigabyte B860M EAGLE WIFI6 DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
@@ -98495,7 +98543,7 @@
         "form_factor": "mATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "m2_slots": 1,
+        "m2_slots": 3,
         "ram_slots": 4
       },
       "description": "Sản phẩm Mainboard Gigabyte B860M AORUS ELITE WIFI 6E DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
@@ -98514,7 +98562,7 @@
         "form_factor": "mATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "m2_slots": 1,
+        "m2_slots": 3,
         "ram_slots": 4
       },
       "description": "Sản phẩm Mainboard Gigabyte B860M AORUS PRO WIFI7 DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
@@ -98533,7 +98581,7 @@
         "form_factor": "mATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "m2_slots": 1,
+        "m2_slots": 3,
         "ram_slots": 4
       },
       "description": "Sản phẩm Mainboard Gigabyte B860M AORUS ELITE WIFI 6E ICE DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
@@ -98552,7 +98600,8 @@
         "ram_type": "DDR5",
         "wifi": true,
         "ram_slots": 4,
-        "form_factor": "mATX"
+        "form_factor": "mATX",
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte B860M GAMING X WIFI 6E. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -98569,7 +98618,7 @@
         "socket": "LGA1851",
         "form_factor": "mATX",
         "ram_type": "DDR5",
-        "m2_slots": 1,
+        "m2_slots": 2,
         "ram_slots": 4
       },
       "description": "Sản phẩm Mainboard Gigabyte B860M DS3H DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
@@ -98640,7 +98689,7 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "m2_slots": 1,
+        "m2_slots": 4,
         "ram_slots": 4
       },
       "description": "Sản phẩm Mainboard GIGABYTE X870E AORUS PRO ICE. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
@@ -98731,7 +98780,8 @@
         "socket": "AM5",
         "form_factor": "ATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm Mainboard Asrock X870 Pro RS DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -98806,7 +98856,7 @@
         "form_factor": "mATX",
         "ram_type": "DDR5",
         "ram_slots": 4,
-        "m2_slots": 1
+        "m2_slots": 3
       },
       "description": "Sản phẩm Mainboard ASRock B650M Pro RS DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -98955,7 +99005,8 @@
         "form_factor": "mATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard ASROCK B650M Pro RS WIFI DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99010,7 +99061,8 @@
         "form_factor": "mATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE B650M GAMING X AX DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99027,7 +99079,8 @@
         "socket": "AM5",
         "form_factor": "ATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE B650 GAMING X AX DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99045,7 +99098,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE B650 AORUS ELITE AX DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99063,7 +99117,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE B650 AORUS PRO AX DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99100,7 +99155,7 @@
         "form_factor": "mATX",
         "ram_type": "DDR5",
         "ram_slots": 2,
-        "m2_slots": 1
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard ASROCK B650M-HDV/M.2 DDR5 (AMD B650, Socket AM5, m-ATX). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99153,7 +99208,7 @@
         "form_factor": "E-ATX",
         "ram_type": "DDR5",
         "ram_slots": 4,
-        "m2_slots": 1
+        "m2_slots": 4
       },
       "description": "Sản phẩm Mainboard ASRock X870E Taichi. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99190,7 +99245,7 @@
         "ram_type": "DDR5",
         "wifi": true,
         "ram_slots": 4,
-        "m2_slots": 1
+        "m2_slots": 3
       },
       "description": "Sản phẩm Mainboard ASROCK X870 STEEL LEGEND WIFI. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99284,7 +99339,7 @@
         "form_factor": "mATX",
         "ram_type": "DDR4",
         "ram_slots": 4,
-        "m2_slots": 1
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard ASROCK B550M PRO4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99301,7 +99356,8 @@
         "socket": "LGA1851",
         "form_factor": "ATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 4
       },
       "description": "Sản phẩm Mainboard GIGABYTE Z890 AORUS ELITE WF7 ICE. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99338,7 +99394,7 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "m2_slots": 1,
+        "m2_slots": 4,
         "ram_slots": 4
       },
       "description": "Sản phẩm Mainboard GIGABYTE X870E AORUS PRO. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
@@ -99357,7 +99413,7 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "m2_slots": 1,
+        "m2_slots": 4,
         "ram_slots": 4
       },
       "description": "Sản phẩm Mainboard GIGABYTE X870E AORUS MASTER. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
@@ -99396,7 +99452,7 @@
         "ram_type": "DDR5",
         "wifi": true,
         "ram_slots": 4,
-        "m2_slots": 1
+        "m2_slots": 4
       },
       "description": "Sản phẩm Mainboard GIGABYTE X870 AORUS ELITE WIFI 7. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99414,7 +99470,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 4
       },
       "description": "Sản phẩm Mainboard GIGABYTE X870 AORUS ELITE WIFI7 ICE. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99433,7 +99490,7 @@
         "ram_type": "DDR5",
         "wifi": true,
         "ram_slots": 4,
-        "m2_slots": 1
+        "m2_slots": 3
       },
       "description": "Sản phẩm Mainboard GIGABYTE X870 GAMING WIFI 6. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99451,7 +99508,7 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "m2_slots": 1,
+        "m2_slots": 3,
         "ram_slots": 4
       },
       "description": "Sản phẩm Mainboard GIGABYTE X870 GAMING X WIFI 7. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
@@ -99471,7 +99528,7 @@
         "ram_type": "DDR5",
         "wifi": true,
         "ram_slots": 4,
-        "m2_slots": 1
+        "m2_slots": 3
       },
       "description": "Sản phẩm Mainboard GIGABYTE X870 EAGLE WIFI 7 DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99489,7 +99546,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 4
       },
       "description": "Sản phẩm Mainboard ASUS TUF GAMING X670E-PLUS WIFI. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99507,7 +99565,8 @@
         "form_factor": "mATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 2,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte B760M GAMING WIFI PLUS DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99541,7 +99600,8 @@
         "socket": "LGA1700",
         "form_factor": "ATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm Mainboard Gigabyte B760 Aorus Elite AX DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99575,7 +99635,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte B760M DS3H DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99592,7 +99653,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE B760M AORUS ELITE DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99626,7 +99688,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE B760M AORUS PRO AX DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99643,7 +99706,8 @@
         "socket": "LGA1700",
         "form_factor": "ATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm Mainboard Gigabyte B760 AORUS MASTER DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99660,7 +99724,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 2,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte B760M GAMING DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99677,7 +99742,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte B760M GAMING X DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99694,7 +99760,8 @@
         "socket": "LGA1700",
         "form_factor": "ATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE B760 GAMING X DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99711,7 +99778,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte B760M Gaming X AX DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99728,7 +99796,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE B760M AORUS PRO AX DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99745,7 +99814,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte B760M AORUS ELITE AX DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99780,7 +99850,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte B760M AORUS ELITE AX DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99797,7 +99868,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte B760M AORUS ELITE X AX DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99814,7 +99886,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 2,
+        "m2_slots": 2
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE B760M H DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99832,7 +99905,8 @@
         "form_factor": "mATX",
         "ram_type": "DDR4",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm MAINBOARD ASROCK B760M PRO RS/D4 WIFI. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99850,7 +99924,8 @@
         "form_factor": "mATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm MAINBOARD ASROCK B760M STEEL LEGEND WIFI DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99868,7 +99943,8 @@
         "form_factor": "mATX",
         "wifi": true,
         "ram_slots": 4,
-        "ram_type": "DDR4"
+        "ram_type": "DDR4",
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard  ASUS ROG STRIX B760-G GAMING WIFI D4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99961,7 +100037,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR4",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm Mainboard ASUS ROG STRIX B760-A GAMING WIFI D4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100017,7 +100094,8 @@
         "form_factor": "mATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm Mainboard ASUS ROG STRIX B760-F GAMING WIFI DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100053,7 +100131,8 @@
         "ram_type": "DDR5",
         "wifi": true,
         "ram_slots": 4,
-        "form_factor": "mATX"
+        "form_factor": "mATX",
+        "m2_slots": 2
       },
       "description": "Sản phẩm MAINBOARD ASUS ROG STRIX B760-G GAMING WIFI DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100127,7 +100206,7 @@
         "ram_type": "DDR4",
         "wifi": true,
         "ram_slots": 4,
-        "m2_slots": 1
+        "m2_slots": 2
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE B550M AORUS ELITE AX. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100145,7 +100224,7 @@
         "form_factor": "mATX",
         "ram_type": "DDR4",
         "ram_slots": 4,
-        "m2_slots": 1
+        "m2_slots": 2
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE B550M AORUS ELITE. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100181,7 +100260,7 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "ram_slots": 4,
-        "m2_slots": 1
+        "m2_slots": 4
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE X670 AORUS ELITE AX. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100198,7 +100277,8 @@
         "socket": "AM5",
         "form_factor": "E-ATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 4
       },
       "description": "Sản phẩm Mainboard Gigabyte X670E AORUS MASTER. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100234,7 +100314,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 4
       },
       "description": "Sản phẩm Mainboard Gigabyte X670 GAMING X AX. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100251,7 +100332,8 @@
         "socket": "LGA1200",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 2
+        "ram_slots": 2,
+        "m2_slots": 1
       },
       "description": "Sản phẩm Mainboard Gigabyte H510M K V2. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100338,7 +100420,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm Mainboard Gigabyte Z690M AORUS ELITE (Intel Z690, Socket 1700, ATX, 4 khe Ram DDR4). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100389,7 +100472,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte B760M DS3H DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100406,7 +100490,8 @@
         "socket": "LGA1700",
         "form_factor": "ATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE B760 DS3H AX DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100424,7 +100509,8 @@
         "ram_type": "DDR5",
         "wifi": true,
         "ram_slots": 4,
-        "form_factor": "ATX"
+        "form_factor": "ATX",
+        "m2_slots": 5
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE Z790 AORUS PRO X DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100441,7 +100527,8 @@
         "socket": "LGA1700",
         "ram_type": "DDR5",
         "ram_slots": 4,
-        "form_factor": "ATX"
+        "form_factor": "ATX",
+        "m2_slots": 5
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE Z790 AORUS XTREME X DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100458,7 +100545,8 @@
         "socket": "LGA1700",
         "form_factor": "E-ATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 5
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE Z790 AORUS MASTER DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100475,7 +100563,8 @@
         "socket": "LGA1700",
         "form_factor": "ATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 5
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE Z790 AERO G. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100493,7 +100582,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 4
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE Z790 AORUS ELITE X WIFI 7 DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100510,7 +100600,8 @@
         "socket": "LGA1700",
         "form_factor": "ATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 4
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE Z790 GAMING X DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100528,7 +100619,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 4
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE Z790 AORUS ELITE AX​ DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100545,7 +100637,8 @@
         "socket": "LGA1700",
         "form_factor": "ATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 4
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE Z790 AORUS ELITE​ DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100562,7 +100655,8 @@
         "socket": "LGA1700",
         "form_factor": "ATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE Z790 UD DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100579,7 +100673,8 @@
         "socket": "LGA1700",
         "form_factor": "ATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm Mainboard GIGABYTE Z790 EAGLE DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100596,7 +100691,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE Z790M AORUS ELITE DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100613,7 +100709,8 @@
         "socket": "LGA1700",
         "form_factor": "ATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 4
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE Z790 AORUS ELITE DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100648,7 +100745,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR4",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE Z790 S WIFI DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100665,7 +100763,8 @@
         "socket": "LGA1700",
         "form_factor": "ATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE Z790 S DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100721,7 +100820,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR4",
         "wifi": true,
-        "ram_slots": 2
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm MAINBOARD ASROCK Z690 EXTREME (INTEL Z690, SOCKET 1700, ATX, 4 KHE RAM DDR4). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100739,7 +100839,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 5
       },
       "description": "Sản phẩm MAINBOARD ASROCK Z790 STEEL LEGEND WIFI DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100773,7 +100874,8 @@
         "socket": "LGA1700",
         "form_factor": "ATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 4
       },
       "description": "Sản phẩm Mainboard ASROCK Z790 PRO RS/D4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100865,7 +100967,8 @@
         "socket": "LGA1700",
         "form_factor": "ATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE Z790 D DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100882,7 +100985,8 @@
         "socket": "LGA1700",
         "form_factor": "ATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE Z790 UD AX​ DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -101088,7 +101192,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 5
       },
       "description": "Sản phẩm MAINBOARD ASUS ROG MAXIMUS Z790 FORMULA DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -101105,7 +101210,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm Mainboard Gigabyte Z690M AORUS ELITE AX DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -101160,7 +101266,8 @@
         "form_factor": "mATX",
         "ram_type": "DDR4",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte B760M DS3H AX DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -101283,7 +101390,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard ASROCK B660M PRO RS (Intel B660, Socket 1700, M-ATX, 4 khe RAM DDR4). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -101300,7 +101408,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard ASROCK B660M STEEL LEGEND (Intel B660, Socket 1700, M-ATX, 4 khe RAM DDR4). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -101351,7 +101460,8 @@
         "socket": "LGA1700",
         "form_factor": "ATX",
         "ram_slots": 2,
-        "ram_type": "DDR5"
+        "ram_type": "DDR5",
+        "m2_slots": 4
       },
       "description": "Sản phẩm Mainboard ASUS ROG MAXIMUS Z790 APEX. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103528,7 +103638,8 @@
         "modular": "non",
         "atx30": true,
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn MSI MAG A750BN PCIE5 750W – 80 Plus Bronze. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103669,7 +103780,8 @@
       "specifications": {
         "wattage": 650,
         "efficiency_rating": "bronze",
-        "modular": "non"
+        "modular": "non",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính ANTEC CUPRUM STRIKE CSK650 (650w, 80 Plus Bronze). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103688,7 +103800,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính SuperFlower Leadex VII XG 1300W ATX3.1 80 Plus Gold SF-1300F14XG. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103707,7 +103820,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 200
+        "length_mm": 200,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính SuperFlower LEADEX  2800W ATX 3.1| Cybenetics Titanium (SF-2800F14HP). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103742,7 +103856,8 @@
         "wattage": 1600,
         "efficiency_rating": "platinum",
         "modular": "full",
-        "atx_version": "2.92"
+        "atx_version": "2.92",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Super Flower Leadex Platinum 1600W SF-1600F14HP. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103837,7 +103952,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Super Flower LEADEX VII Platinum PRO 1200W ATX 3.1 WHITE | 80 Plus Platinum (SF-1200F14XP-WH). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103856,7 +103972,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Super Flower LEADEX VII Platinum PRO 1200W ATX 3.1 | 80 Plus Platinum (SF-1200F14XP). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103875,7 +103992,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Super Flower LEADEX VII XG 1000W ATX3.1 WHITE  80 Plus Gold (SF-1000F14XG-WH). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103894,7 +104012,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Super Flower LEADEX VII XG 850W ATX3.1 80 Plus Gold (SF-850F14XG-WH). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103913,7 +104032,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Super Flower LEADEX VII XG 1000W ATX3.1 80 Plus Gold (SF-1000F14XG). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103932,7 +104052,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 125
+        "length_mm": 125,
+        "psu_form_factor": "SFX"
       },
       "description": "Sản phẩm Nguồn máy tính SuperFlower ZILLION SFX 850W ATX 3.1 WHITE 80 Plus Gold (SF-850Z92SFG(WH))). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103951,7 +104072,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 125
+        "length_mm": 125,
+        "psu_form_factor": "SFX"
       },
       "description": "Sản phẩm Nguồn máy tính SuperFlower ZILLION SFX 850W ATX 3.1 80 Plus Gold (SF-850Z92SFG). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103970,7 +104092,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 125
+        "length_mm": 125,
+        "psu_form_factor": "SFX"
       },
       "description": "Sản phẩm Nguồn máy tính SuperFlower ZILLION SFX 750W ATX 3.1 80 Plus Gold (SF-750Z92SFG). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103989,7 +104112,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Super Flower Leadex III Gold 850W ATX 3.1 Black 80 Plus Gold (SF-850F14GE-GL). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104008,7 +104132,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính SuperFlower ZILLION FG GOLD 850W ATX3.1 (SF-850Z12FG). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104129,7 +104254,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Corsair RM850e ATX 3.1 Cybenetics Gold - Full Modul - CP-9020296-NA. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104313,7 +104439,8 @@
         "wattage": 850,
         "efficiency_rating": "bronze",
         "length_mm": 150,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn FSP VITA 850BD -  850W PPA8504502 BRONZE/DÂY LIỀN/EU/ĐEN. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104345,7 +104472,8 @@
         "wattage": 750,
         "efficiency_rating": "bronze",
         "length_mm": 150,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn FSP VITA 750BD - 750W (PPA7508005 BRONZE/DÂY LIỀN/US/ĐEN). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104411,7 +104539,8 @@
         "wattage": 850,
         "efficiency_rating": "gold",
         "length_mm": 150,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn FSP VITA 850GM PPA8504205 GOLD/DÂY RỜI/EU/ĐEN. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104657,7 +104786,8 @@
         "modular": "full",
         "atx30": true,
         "atx_version": "3.0",
-        "has_12v_2x6": true
+        "has_12v_2x6": true,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Antec NeoECO NE1000G M ATX 3.0 1000W (Full Modular , 80 Plus Gold). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104725,7 +104855,8 @@
         "efficiency_rating": "gold",
         "modular": "full",
         "atx_version": "3.1",
-        "has_12v_2x6": true
+        "has_12v_2x6": true,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Corsair RM1000x Shift White 1000W 80 Plus Gold CP-9020275-NA. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104987,7 +105118,8 @@
         "modular": "full",
         "atx30": true,
         "atx_version": "3.0",
-        "has_12v_2x6": true
+        "has_12v_2x6": true,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Antec NeoECO NE1300G M ATX 3.0 1300W (Full Modular , 80 Plus Gold). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105006,7 +105138,8 @@
         "atx_version": "3.0",
         "has_12v_2x6": true,
         "length_mm": 150,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính MSI MPG A850G PCIE 5.0 (850W, 80 PLUS GOLD, ATX 3.0). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105039,7 +105172,8 @@
       "specifications": {
         "wattage": 750,
         "efficiency_rating": "platinum",
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "SFX"
       },
       "description": "Sản phẩm Nguồn máy tính Corsair SF750 750W (80 Plus Platinum - SFX Factor - Full Modular ). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105165,7 +105299,8 @@
         "wattage": 1000,
         "efficiency_rating": "gold",
         "modular": "full",
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn GIGABYTE GP-UD1000GM PG5 1000W (80 Plus Gold/Full Modular ). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105181,7 +105316,8 @@
         "wattage": 1000,
         "efficiency_rating": "platinum",
         "modular": "full",
-        "length_mm": 125
+        "length_mm": 125,
+        "psu_form_factor": "SFX-L"
       },
       "description": "Sản phẩm Nguồn SFX-L ASUS ROG LOKI 1000P 1000W PLATINUM ( PCI GEN 5.0 - Full Modular ). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105228,7 +105364,8 @@
       "specifications": {
         "wattage": 650,
         "efficiency_rating": "bronze",
-        "modular": "non"
+        "modular": "non",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính MSI MAG A650BN 650W - 80 Plus Bronze. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105243,7 +105380,8 @@
       "specifications": {
         "wattage": 550,
         "efficiency_rating": "bronze",
-        "modular": "non"
+        "modular": "non",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính MSI MAG A550BN 550W - 80 Plus Bronze. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105259,7 +105397,8 @@
         "wattage": 1200,
         "efficiency_rating": "gold",
         "modular": "full",
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn ASUS TUF Gaming 1200W GOLD PCI GEN 5.0 - 80 Plus Gold. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105352,7 +105491,8 @@
       "specifications": {
         "wattage": 650,
         "efficiency_rating": "bronze",
-        "modular": "non"
+        "modular": "non",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn ASUS TUF Gaming 650B PSU – 650W, 80 Plus Bronze, Sleeved Cable. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105367,7 +105507,8 @@
       "specifications": {
         "wattage": 550,
         "efficiency_rating": "bronze",
-        "modular": "non"
+        "modular": "non",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn ASUS TUF Gaming 550B PSU – 550W, 80 Plus Bronze, Sleeved Cable. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105396,7 +105537,8 @@
       "specifications": {
         "wattage": 550,
         "efficiency_rating": "bronze",
-        "modular": "non"
+        "modular": "non",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính GIGABYTE GP-P550B- 550W (80 PLus Bronze/Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105472,6 +105614,8 @@
       "category_id": "01a119fe-8dd1-72dd-b4bc-dabcb9cd3e1d",
       "specifications": {
         "supported_form_factors": [
+          "ATX",
+          "mATX",
           "ITX"
         ],
         "case_type": "Mid Tower",
@@ -105480,7 +105624,10 @@
         "max_gpu_length_mm": 425,
         "max_cooler_height_mm": 175,
         "max_psu_length_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Gamdias ATLAS M4 - 4 FAN ARGB (Mid Tower/ Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105546,7 +105693,10 @@
         "max_gpu_length_mm": 368,
         "max_cooler_height_mm": 190,
         "max_psu_length_mm": 190,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Asus ROG GR20 Edition 20 (Mid Tower/ Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105938,7 +106088,10 @@
         "max_gpu_length_mm": 410,
         "max_cooler_height_mm": 162,
         "case_type": "Mid Tower",
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Lian Li O11 Vision M Black. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105974,6 +106127,7 @@
       "category_id": "01a119fe-8dd1-72dd-b4bc-dabcb9cd3e1d",
       "specifications": {
         "supported_form_factors": [
+          "mATX",
           "ITX"
         ],
         "color": "đen",
@@ -105982,7 +106136,10 @@
         "max_cooler_height_mm": 175,
         "max_psu_length_mm": 150,
         "case_type": "Micro Tower",
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm CASE MÁY TÍNH GAMDIAS ATHENA M4M BLACK ARGB. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106004,7 +106161,10 @@
         "max_gpu_length_mm": 410,
         "max_cooler_height_mm": 162,
         "case_type": "Mid Tower",
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Lian Li O11 Vision M White. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106377,7 +106537,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 450,
         "max_cooler_height_mm": 190,
-        "max_radiator_mm": 420
+        "max_radiator_mm": 420,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Asus ROG Strix Helios II Hatsune Miku Edition. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106412,6 +106575,7 @@
       "category_id": "01a119fe-8dd1-72dd-b4bc-dabcb9cd3e1d",
       "specifications": {
         "supported_form_factors": [
+          "mATX",
           "ITX"
         ],
         "color": "trắng",
@@ -106420,7 +106584,11 @@
         "max_cooler_height_mm": 140,
         "max_psu_length_mm": 140,
         "case_type": "Micro Tower",
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX",
+          "SFX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case máy tính DeepCool CH160 PLUS WHITE. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106459,6 +106627,7 @@
       "category_id": "01a119fe-8dd1-72dd-b4bc-dabcb9cd3e1d",
       "specifications": {
         "supported_form_factors": [
+          "mATX",
           "ITX"
         ],
         "color": "đen",
@@ -106467,7 +106636,11 @@
         "max_cooler_height_mm": 140,
         "max_psu_length_mm": 140,
         "case_type": "Micro Tower",
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX",
+          "SFX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case máy tính DeepCool CH160 PLUS Black. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106601,7 +106774,10 @@
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 200,
         "max_psu_length_mm": 200,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Darkflash Floatron F1 Black (M-ATX / Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107366,7 +107542,8 @@
         "color": "trắng",
         "max_gpu_length_mm": 334,
         "max_cooler_height_mm": 140,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "psu_included": true
       },
       "description": "Sản phẩm Vỏ Case Cooler Master SHARK X - White (Phiên bản giới hạn, kèm nguồn SFX, tản nhiệt nước AIO). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107745,7 +107922,10 @@
         "max_gpu_length_mm": 420,
         "side_glass": true,
         "max_cooler_height_mm": 175,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE MONTECH KING 95 RED (ATX/MID TOWER/MÀU ĐỎ). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107768,7 +107948,10 @@
         "max_gpu_length_mm": 420,
         "side_glass": true,
         "max_cooler_height_mm": 175,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE MONTECH KING 95 WHITE (ATX/MID TOWER/MÀU TRẮNG). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107791,7 +107974,10 @@
         "max_gpu_length_mm": 420,
         "side_glass": true,
         "max_cooler_height_mm": 175,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE MONTECH KING 95 BLACK (ATX/MID TOWER/MÀU ĐEN). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107814,7 +108000,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 420,
         "max_cooler_height_mm": 175,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Montech KING 95 PRO Blue ARGB (ATX/MID TOWER/MÀU XANH/6 FAN ARGB). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107837,7 +108026,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 420,
         "max_cooler_height_mm": 175,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE MONTECH KING 95 PRO RED (ATX/MID TOWER/MÀU ĐỎ/6 FAN ARGB). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107860,7 +108052,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 420,
         "max_cooler_height_mm": 175,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE MONTECH KING 95 PRO BLACK (ATX/MID TOWER/MÀU ĐEN/6 FAN ARGB). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107883,7 +108078,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 420,
         "max_cooler_height_mm": 175,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE MONTECH KING 95 PRO WHITE (ATX/MID TOWER/MÀU TRẮNG /6 FAN ARGB). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108197,7 +108395,11 @@
           "ITX"
         ],
         "max_cooler_height_mm": 55,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "SFX",
+          "SFX-L"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Lian-Li A4 H2O Black. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108316,7 +108518,10 @@
         "case_type": "Mid Tower",
         "max_gpu_length_mm": 400,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Corsair 5000D Airflow TG Black. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108601,7 +108806,8 @@
         "side_glass": true,
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 120
+        "max_radiator_mm": 120,
+        "psu_included": true
       },
       "description": "Sản phẩm Vỏ Case Inwin A1 Prime Black ( Mini Tower / Màu Đen/ Gắn sẵn bộ nguồn INWIN 750W 80plus GOLD và 2 Fan). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108622,7 +108828,8 @@
         "side_glass": true,
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 120
+        "max_radiator_mm": 120,
+        "psu_included": true
       },
       "description": "Sản phẩm Vỏ Case Inwin A1 Prime White ( Mini Tower / Màu Trắng/ Gắn sẵn bộ nguồn INWIN 750W 80plus GOLD và 2 Fan). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108900,7 +109107,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 338,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Asus AP201 Asus Prime CASE TG Black (Mini Tower / Màu Đen ). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108968,7 +109178,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 338,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Asus AP201 Asus Prime CASE TG White (Mini Tower / Màu Trắng ). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109789,7 +110002,11 @@
         "side_glass": false,
         "max_gpu_length_mm": 330,
         "max_cooler_height_mm": 155,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "SFX",
+          "SFX-L"
+        ]
       },
       "description": "Sản phẩm Vỏ case Cooler Master MasterBox NR200 Black (Mini ITX Tower/Màu đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109810,7 +110027,11 @@
         "side_glass": false,
         "max_gpu_length_mm": 330,
         "max_cooler_height_mm": 155,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "SFX",
+          "SFX-L"
+        ]
       },
       "description": "Sản phẩm Vỏ case Cooler Master MasterBox NR200 White (Mini ITX Tower/Màu trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109831,7 +110052,11 @@
         "side_glass": true,
         "max_gpu_length_mm": 330,
         "max_cooler_height_mm": 153,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "SFX",
+          "SFX-L"
+        ]
       },
       "description": "Sản phẩm Vỏ case Cooler Master MasterBox NR200P Black (Mini ITX Tower/Màu đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109852,7 +110077,11 @@
         "side_glass": true,
         "max_gpu_length_mm": 330,
         "max_cooler_height_mm": 153,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "SFX",
+          "SFX-L"
+        ]
       },
       "description": "Sản phẩm Vỏ case Cooler Master MasterBox NR200P White (Mini ITX Tower/Màu trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110227,7 +110456,11 @@
         "side_glass": true,
         "max_gpu_length_mm": 325,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX",
+          "SFX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case NZXT H210 (Mini Tower/Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110271,7 +110504,11 @@
         ],
         "max_gpu_length_mm": 325,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX",
+          "SFX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case NZXT H210 (Mini Tower/Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110453,7 +110690,8 @@
         ],
         "max_gpu_length_mm": 305,
         "max_cooler_height_mm": 140,
-        "max_radiator_mm": 140
+        "max_radiator_mm": 140,
+        "psu_included": true
       },
       "description": "Sản phẩm Vỏ case NZXT H1 (Mini Tower/Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110543,7 +110781,8 @@
         ],
         "max_gpu_length_mm": 305,
         "max_cooler_height_mm": 140,
-        "max_radiator_mm": 140
+        "max_radiator_mm": 140,
+        "psu_included": true
       },
       "description": "Sản phẩm Vỏ case NZXT H1 (Mini Tower/Màu Trắng Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110608,7 +110847,11 @@
         "side_glass": true,
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 130,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX",
+          "SFX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Asus ROG Z11 ITX (Mini ITX Tower/Màu đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110877,7 +111120,8 @@
         "side_glass": true,
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 120
+        "max_radiator_mm": 120,
+        "psu_included": true
       },
       "description": "Sản phẩm Vỏ case InWin A1 Plus Pink QI Charger - Full Side Tempered Glass Mini ITX ( Mini Tower/Màu Hồng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110898,7 +111142,8 @@
         "side_glass": true,
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 120
+        "max_radiator_mm": 120,
+        "psu_included": true
       },
       "description": "Sản phẩm Vỏ case InWin A1 Plus White QI Charger - Full Side Tempered Glass Mini ITX ( Mini Tower/Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110919,7 +111164,8 @@
         "side_glass": true,
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 120
+        "max_radiator_mm": 120,
+        "psu_included": true
       },
       "description": "Sản phẩm Vỏ case InWin A1 Plus Black QI Charger - Full Side Tempered Glass Mini ITX ( Mini Tower/Màu Đen/Kèm nguồn 650 Plus Gold). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -192899,6 +193145,41 @@
       "allowed_values": null,
       "filterable": true,
       "comparable": true
+    },
+    {
+      "key": "psu_form_factor",
+      "display_name": "Kích thước nguồn",
+      "data_type": "ENUM",
+      "unit": null,
+      "allowed_values": [
+        "ATX",
+        "SFX",
+        "SFX-L"
+      ],
+      "filterable": false,
+      "comparable": true
+    },
+    {
+      "key": "supported_psu_form_factors",
+      "display_name": "Chuẩn nguồn hỗ trợ",
+      "data_type": "LIST",
+      "unit": null,
+      "allowed_values": [
+        "ATX",
+        "SFX",
+        "SFX-L"
+      ],
+      "filterable": false,
+      "comparable": true
+    },
+    {
+      "key": "psu_included",
+      "display_name": "Kèm sẵn nguồn",
+      "data_type": "BOOLEAN",
+      "unit": null,
+      "allowed_values": null,
+      "filterable": false,
+      "comparable": true
     }
   ],
   "category_attributes": [
@@ -193399,6 +193680,24 @@
       "attribute_key": "radiator_mm",
       "required": true,
       "display_order": 0
+    },
+    {
+      "category_seo_name": "psu",
+      "attribute_key": "psu_form_factor",
+      "required": false,
+      "display_order": 7
+    },
+    {
+      "category_seo_name": "case",
+      "attribute_key": "supported_psu_form_factors",
+      "required": false,
+      "display_order": 8
+    },
+    {
+      "category_seo_name": "case",
+      "attribute_key": "psu_included",
+      "required": false,
+      "display_order": 9
     }
   ]
 }
