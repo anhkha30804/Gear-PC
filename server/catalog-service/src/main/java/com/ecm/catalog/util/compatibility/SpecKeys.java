@@ -1,6 +1,6 @@
 package com.ecm.catalog.util.compatibility;
 
-/** Keys of {@code products.specifications} that the compatibility rules read. */
+/** Keys of {@code products.specifications} that the compatibility rules and the performance scores read. */
 public final class SpecKeys {
 
     public static final String SOCKET = "socket";
@@ -14,6 +14,8 @@ public final class SpecKeys {
     public static final String INTEGRATED_GRAPHICS = "has_integrated_graphics";
     public static final String RAM_FORM = "form";
     public static final String KIT_MODULES = "kit_modules";
+    public static final String GPU_CHIP = "gpu_chip";
+    public static final String VRAM = "vram_gb";
     public static final String GPU_LENGTH = "gpu_length_mm";
     public static final String POWER_CONNECTORS = "power_connectors";
     public static final String RECOMMENDED_PSU = "recommended_psu_w";
