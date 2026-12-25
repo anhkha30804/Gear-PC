@@ -106,7 +106,19 @@ up, apply (expect `159 of 159`), undo with `fill-build-specs.rollback.sql`.
 `supported_form_factors`), each guarded by the old value. Dry run: every row must show `seed_owner = t` and
 `guard_matches = t`; apply: `46 of 46`; undo with `fix-build-specs.rollback.sql`.
 
-`seed/catalog_seed.json` carries all of these values, so only a database seeded earlier needs the two scripts.
+`assume-atx-psu-size.sql` last fills an **assumed** `"ATX"` where no source gave the size: `psu_form_factor` of 81 power
+supplies whose name does not say SFX, and `supported_psu_form_factors` of 139 cases that take an ATX mainboard. Dry run: expect
+81 / 81 / 0 and 139 / 139 / 0; apply: `220 of 220`; undo with `assume-atx-psu-size.rollback.sql`. The other 94 cases (mATX and
+ITX only) are left out because many of those need an SFX supply.
+
+`fill-searched-specs.sql` then fills 129 values looked up one model at a time (34 `m2_slots`, 65 `supported_psu_form_factors`, 30
+`max_psu_length_mm`); its data file names the page of every value. Dry run: expect 34, 30 and 65, all to fill; apply: `129 of 129`;
+undo with `fill-searched-specs.rollback.sql`.
+
+`fix-case-specs.sql` corrects 12 wrong sizes of 5 cases, each guarded by the old value. Dry run: every row must show
+`seed_owner = t` and `guard_matches = t`; apply: `12 of 12`; undo with `fix-case-specs.rollback.sql`.
+
+`seed/catalog_seed.json` carries all of these values, so only a database seeded earlier needs the five scripts.
 
 Most values come from [BuildCores OpenDB](https://github.com/buildcores/buildcores-open-db), licensed under
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): non-commercial use only, the seed file included. The data files name the source

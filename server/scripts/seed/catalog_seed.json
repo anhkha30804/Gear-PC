@@ -96690,7 +96690,8 @@
         "form_factor": "mATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Sapphire PURE B850M WIFI (M-ATX, DDR5, AM5, Lan 2.5G, WIFI 6, BT 5.3). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -96708,7 +96709,8 @@
         "form_factor": "mATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Sapphire PULSE B850M WIFI DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -96801,7 +96803,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 4
       },
       "description": "Sản phẩm Mainboard Gigabyte Z890 AORUS ELITE WIFI7 Plus DDR5 (Wifi+Bluetooth+Thunderbolt 4). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97000,7 +97003,8 @@
         "socket": "LGA1851",
         "form_factor": "ATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 5
       },
       "description": "Sản phẩm Mainboard GIGABYTE Z890 AORUS PRO ICE DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97052,7 +97056,8 @@
         "socket": "AM5",
         "form_factor": "mATX",
         "ram_type": "DDR5",
-        "ram_slots": 2
+        "ram_slots": 2,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard ASRock A620AM - HVS (Chipset AMD A620A, Socket AM5, 2xDDR5, Micro-ATX). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97125,7 +97130,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 2
+        "ram_slots": 2,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte B760M D DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97233,7 +97239,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 2
+        "ram_slots": 2,
+        "m2_slots": 1
       },
       "description": "Sản phẩm Mainboard DarkFlash H610M-VGD-V1. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97890,7 +97897,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 5
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE Z890 AORUS MASTER DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -97926,7 +97934,8 @@
         "socket": "LGA1851",
         "form_factor": "ATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 5
       },
       "description": "Sản phẩm Mainboard GIGABYTE Z890 AORUS ELITE X ICE. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -98636,7 +98645,8 @@
         "socket": "AM4",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 2
+        "ram_slots": 2,
+        "m2_slots": 1
       },
       "description": "Sản phẩm Mainboard Asrock B450M-HDV R4.0. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -98671,7 +98681,8 @@
         "socket": "AM5",
         "ram_type": "DDR5",
         "ram_slots": 4,
-        "form_factor": "mATX"
+        "form_factor": "mATX",
+        "m2_slots": 1
       },
       "description": "Sản phẩm Mainboard ASUS A620M-K DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -98707,7 +98718,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 2
+        "ram_slots": 2,
+        "m2_slots": 1
       },
       "description": "Sản phẩm Mainboard Asrock H610M-H2/M.2. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -98968,7 +98980,8 @@
         "wifi": true,
         "ram_slots": 4,
         "form_factor": "ATX",
-        "ram_type": "DDR5"
+        "ram_type": "DDR5",
+        "m2_slots": 4
       },
       "description": "Sản phẩm Mainboard ASUS ROG B650E-E GAMING WIFI. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99024,7 +99037,8 @@
         "form_factor": "mATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard MSI B650M-A WIFI DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99172,7 +99186,8 @@
         "socket": "LGA1851",
         "form_factor": "ATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 6
       },
       "description": "Sản phẩm Mainboard ASROCK Z890 TAICHI DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99190,7 +99205,8 @@
         "form_factor": "ATX",
         "wifi": true,
         "ram_slots": 4,
-        "ram_type": "DDR5"
+        "ram_type": "DDR5",
+        "m2_slots": 3
       },
       "description": "Sản phẩm Mainboard ASRock X870 Riptide Wifi. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99583,7 +99599,8 @@
         "socket": "LGA1700",
         "form_factor": "ATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 3
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE B760 AORUS ELITE DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99618,7 +99635,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE B760M GAMING DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99671,7 +99689,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE B760M AORUS PRO DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -99832,7 +99851,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte B760M AORUS ELITE DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100169,7 +100189,8 @@
         "form_factor": "ITX",
         "wifi": true,
         "ram_slots": 2,
-        "ram_type": "DDR5"
+        "ram_type": "DDR5",
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard ASUS ROG B650E-I GAMING WIFI. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100386,7 +100407,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 2
+        "ram_slots": 2,
+        "m2_slots": 1
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE H610M S2 V2 DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100403,7 +100425,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 2
+        "ram_slots": 2,
+        "m2_slots": 1
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE H610M S2H V2 DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100438,7 +100461,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 2
+        "ram_slots": 2,
+        "m2_slots": 1
       },
       "description": "Sản phẩm Mainboard Gigabyte H610M H V2 DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100455,7 +100479,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 2
+        "ram_slots": 2,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Gigabyte B760M K DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100727,7 +100752,8 @@
         "socket": "LGA1700",
         "ram_type": "DDR4",
         "ram_slots": 4,
-        "form_factor": "ATX"
+        "form_factor": "ATX",
+        "m2_slots": 4
       },
       "description": "Sản phẩm MAINBOARD GIGABYTE Z790 AORUS ELITE AX DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -100857,7 +100883,8 @@
         "socket": "LGA1700",
         "form_factor": "ATX",
         "ram_type": "DDR5",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 5
       },
       "description": "Sản phẩm Mainboard ASROCK Z790 Taichi DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -101136,7 +101163,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 5
       },
       "description": "Sản phẩm MAINBOARD ASUS ROG MAXIMUS Z790 DARK HERO. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -101284,7 +101312,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 2
+        "ram_slots": 2,
+        "m2_slots": 1
       },
       "description": "Sản phẩm MAINBOARD MSI PRO H610M-E DDR4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -101319,7 +101348,8 @@
         "socket": "LGA1200",
         "ram_slots": 2,
         "form_factor": "mATX",
-        "ram_type": "DDR4"
+        "ram_type": "DDR4",
+        "m2_slots": 1
       },
       "description": "Sản phẩm Mainboard MSI H510M Plus. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -101337,7 +101367,8 @@
         "form_factor": "mATX",
         "wifi": true,
         "ram_slots": 4,
-        "ram_type": "DDR4"
+        "ram_type": "DDR4",
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Asus TUF GAMING B660M-PLUS WIFI D4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -101355,7 +101386,8 @@
         "form_factor": "ATX",
         "ram_type": "DDR5",
         "wifi": true,
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 4
       },
       "description": "Sản phẩm Mainboard Asrock Z790 PG Lightning Wifi DDR5. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -101426,7 +101458,8 @@
         "socket": "LGA1700",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 4
+        "ram_slots": 4,
+        "m2_slots": 2
       },
       "description": "Sản phẩm Mainboard Asus TUF GAMING B660M-PLUS D4. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -101478,7 +101511,8 @@
         "socket": "AM4",
         "form_factor": "mATX",
         "ram_type": "DDR4",
-        "ram_slots": 2
+        "ram_slots": 2,
+        "m2_slots": 1
       },
       "description": "Sản phẩm Mainboard ASUS PRIME A520M-K. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103654,7 +103688,8 @@
       "specifications": {
         "wattage": 750,
         "efficiency_rating": "bronze",
-        "modular": "semi"
+        "modular": "semi",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính ANTEC CUPRUM STRIKE CSK750 (750w, 80 Plus Bronze). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103668,7 +103703,8 @@
       "category_id": "01a119fe-8dd1-7410-a4e1-824752b08191",
       "specifications": {
         "wattage": 750,
-        "efficiency_rating": "bronze"
+        "efficiency_rating": "bronze",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính MIK C750B 750W PLUS BRONZE. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103684,7 +103720,8 @@
         "wattage": 850,
         "efficiency_rating": "silver",
         "modular": "non",
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Gamdias Helious M2-850B 850W Black - 80 Plus Silver (PSUHELIM2850GA). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103700,7 +103737,8 @@
         "wattage": 700,
         "modular": "non",
         "length_mm": 150,
-        "efficiency_rating": "white"
+        "efficiency_rating": "white",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Antec Zen 700-Non Modular. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103719,7 +103757,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Cooler Master Elite Gold 850W | Full Modular, 80 Plus Gold, ATX 3.1, PCIe 5.1. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103735,7 +103774,8 @@
         "wattage": 550,
         "efficiency_rating": "white",
         "modular": "non",
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Gamdias AURA GP550 550W - 80 PLUS White. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103749,7 +103789,8 @@
       "category_id": "01a119fe-8dd1-7410-a4e1-824752b08191",
       "specifications": {
         "wattage": 650,
-        "efficiency_rating": "bronze"
+        "efficiency_rating": "bronze",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm NGUỒN MIK C650B - 650W 80PLUS BRONZE. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103765,7 +103806,8 @@
         "wattage": 750,
         "efficiency_rating": "white",
         "modular": "non",
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Gamdias AURA GP750 750W - 80 PLUS White. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103840,7 +103882,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 200
+        "length_mm": 200,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Super Flower Leadex Titanium 2200W ATX 3.1 Black | Cybenetics Titanium (SF-2200F14HP). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103876,7 +103919,8 @@
         "atx30": true,
         "atx_version": "3.0",
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Super Flower LEADEX VIII Platinum PRO 1200W ATX 3.1 BLACK | Cybenetics Platinum (SF-1200F14SP(T)). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103895,7 +103939,8 @@
         "atx30": true,
         "atx_version": "3.0",
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Super Flower LEADEX VIII Platinum PRO 1200W ATX 3.1 WHITE | Cybenetics Platinum (SF-1200F14SP(T) - WH). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103914,7 +103959,8 @@
         "atx30": true,
         "atx_version": "3.0",
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Super Flower LEADEX VIII Platinum PRO 1000W ATX 3.1 BLACK | Cybenetics Platinum (SF-1000F14SP(T)). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -103933,7 +103979,8 @@
         "atx30": true,
         "atx_version": "3.0",
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Super Flower LEADEX VIII Platinum PRO 1000W ATX 3.1 WHITE | Cybenetics Platinum (SF-1000F14SP(T) - WH). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104148,7 +104195,8 @@
       "specifications": {
         "wattage": 750,
         "efficiency_rating": "bronze",
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính Super Flower Zillion DB 750W 80Plus Bronze. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104167,7 +104215,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Super Flower ZILLION DB Bronze 750W ATX 3.1 (80 PLUS BRONZE ,SF-750Z12DB-DA). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104182,7 +104231,8 @@
       "specifications": {
         "wattage": 650,
         "efficiency_rating": "bronze",
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính Super Flower Zillion DB 650W 80Plus Bronze. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104201,7 +104251,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 190
+        "length_mm": 190,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Asus Rog Thor 3000W Titanium III Edition 20 (ATX 3.1/ PCIe 5.1/ 80Plus Titanium/ Full Modular) - ROG-THOR-3000T3-GAMING-EDITION-20. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104219,7 +104270,8 @@
         "modular": "full",
         "atx30": true,
         "atx_version": "3.1",
-        "has_12v_2x6": true
+        "has_12v_2x6": true,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Antec GSK850 850W (80 Plus Gold / Full-Modular / ATX 3.1 - PCIE 5.1). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104235,7 +104287,8 @@
         "wattage": 650,
         "efficiency_rating": "bronze",
         "modular": "semi",
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Einarex AXIS MASTER L1 650W 80 Plus Bronze Semi-Modular. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104271,7 +104324,8 @@
         "wattage": 850,
         "efficiency_rating": "gold",
         "modular": "full",
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Thermalright TR-KG850 850W 80 Plus Gold. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104286,7 +104340,8 @@
       "specifications": {
         "wattage": 550,
         "efficiency_rating": "white",
-        "modular": "non"
+        "modular": "non",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm NGUỒN MÁY TÍNH SSTC 550F 550W. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104302,7 +104357,8 @@
         "wattage": 750,
         "efficiency_rating": "bronze",
         "length_mm": 150,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính FSP VIC BD 750 750W 80 Plus Bronze. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104318,7 +104374,8 @@
         "wattage": 650,
         "efficiency_rating": "white",
         "length_mm": 150,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính FSP VIC WD 650 650W 80 Plus White. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104337,7 +104394,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 160
+        "length_mm": 160,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính ASUS ROG STRIX GAMING 1200P (1200W, ATX 3.1, PCIe 5.0, 80 Plus Plantinum, Full Modular, 10 năm bảo hành). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104354,7 +104412,8 @@
         "efficiency_rating": "gold",
         "atx30": true,
         "has_12v_2x6": true,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Corsair RM1000e PCIe 5.0 1000w 80 Plus Gold. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104373,7 +104432,8 @@
         "atx_version": "3.0",
         "has_12v_2x6": true,
         "length_mm": 150,
-        "modular": "non"
+        "modular": "non",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn GIGABYTE P650SS 650w (80 plus Silver, ATX 3.0). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104388,7 +104448,8 @@
       "specifications": {
         "wattage": 750,
         "efficiency_rating": "bronze",
-        "modular": "non"
+        "modular": "non",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Antec CSK750DC 750W 80 Plus Bronze. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104407,7 +104468,8 @@
         "atx_version": "3.1",
         "has_12v_2x6": true,
         "length_mm": 150,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn FSP HV PRO 85+ 650W WHITE (80 Plus Bronze/ATX 3.1/EU/TRẮNG). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104423,7 +104485,8 @@
         "wattage": 650,
         "efficiency_rating": "bronze",
         "modular": "non",
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính AIGO GB650 - 650W (80 Plus Bronze/Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104456,7 +104519,8 @@
         "wattage": 650,
         "efficiency_rating": "bronze",
         "length_mm": 150,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn FSP HV PRO 650W  (80 Plus Bronze/DÂY LIỀN/EU/ĐEN (PPA6505403)). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104491,7 +104555,8 @@
         "atx_version": "3.1",
         "has_12v_2x6": true,
         "length_mm": 190,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính ASUS ROG Thor 1200W Platinum III Hatsune Miku Edition. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104507,7 +104572,8 @@
         "wattage": 850,
         "efficiency_rating": "gold",
         "length_mm": 150,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn FSP VITA 850GD PPA8504703 GOLD/DÂY LIỀN/US/ĐEN. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104523,7 +104589,8 @@
         "wattage": 650,
         "efficiency_rating": "bronze",
         "modular": "non",
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính ASUS PRIME 650B (650W, 80 Plus Bronze, Non-modular, 6 năm bảo hành). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104556,7 +104623,8 @@
         "wattage": 750,
         "efficiency_rating": "bronze",
         "modular": "non",
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính ASUS PRIME 750B (750W, 80 Plus Bronze, Non-modular, 6 năm bảo hành). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104575,7 +104643,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Thermaltake TOUGHPOWER GT 1200W (80 Plus Gold | ATX 3.1 | PCIe 5.1 | Full Modular). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104593,7 +104662,8 @@
         "atx30": true,
         "atx_version": "3.0",
         "has_12v_2x6": true,
-        "efficiency_rating": "gold"
+        "efficiency_rating": "gold",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính MSI MAG A850GL - 850w ( ATX 3.0, PCIe 5.0, Full Modullar). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104611,7 +104681,8 @@
         "modular": "non",
         "atx30": true,
         "atx_version": "3.1",
-        "has_12v_2x6": true
+        "has_12v_2x6": true,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Segotep GN850W ATX 3.1 (80 Plus Gold/ Non Modular/ PCIE 5.1). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104627,7 +104698,8 @@
         "wattage": 750,
         "efficiency_rating": "bronze",
         "modular": "non",
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính AIGO GB750 - 750W (80 Plus Bronze/Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104646,7 +104718,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính DARKFLASH PMT1050 GOLD - 1050W (80 Plus Gold /ATX3.1/PCI-e 5.1/Full Modular). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104664,7 +104737,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn ANTEC 1000W CSK PRO EC (ATX 3.1, PCIE 5.1). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104683,7 +104757,8 @@
         "atx30": true,
         "atx_version": "3.1",
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Darkflash PMT850 850W ( ATX3.1 & PCIe 5.1,  80 Plus Gold, Full Modular ). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104700,7 +104775,8 @@
         "efficiency_rating": "gold",
         "atx30": true,
         "has_12v_2x6": true,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Corsair RM850e PCIe 5.0 850w 80 Plus Gold. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104716,7 +104792,8 @@
         "wattage": 750,
         "efficiency_rating": "bronze",
         "length_mm": 150,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Gigabyte P750BS 750W (80 Plus Bronze, GP-P750BS). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104734,7 +104811,8 @@
         "atx_version": "3.1",
         "has_12v_2x6": true,
         "length_mm": 190,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Asus ROG THOR 1200W Platinum III. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104750,7 +104828,8 @@
         "wattage": 1600,
         "efficiency_rating": "platinum",
         "modular": "full",
-        "length_mm": 190
+        "length_mm": 190,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm NGUỒN  ASUS ROG THOR - 1600T GAMING TITANIUM - 1600W ( 80 PLUS Titanium / Full Modular). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104768,7 +104847,8 @@
         "modular": "full",
         "atx30": true,
         "has_12v_2x6": true,
-        "length_mm": 165
+        "length_mm": 165,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn  máy tính ACER AC1000 PCIe 5.0 1000W Full Modular (80 Plus Gold). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104803,7 +104883,8 @@
         "wattage": 750,
         "efficiency_rating": "white",
         "modular": "non",
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính AIGO VK750 - 750W (85 Plus/ Active PFC/ Single Rail). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104819,7 +104900,8 @@
         "wattage": 750,
         "length_mm": 150,
         "efficiency_rating": "bronze",
-        "modular": "non"
+        "modular": "non",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm BỘ NGUỒN MÁY TÍNH AIGO MODEL DK750 750W, APFC, 85+ EFICIENCY. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104838,7 +104920,8 @@
         "atx30": true,
         "atx_version": "3.0",
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Thermalright TB-850S 850W (80 Plus Bronze, ATX 3.0, PCIE 5.0 ,Full Modular). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104875,7 +104958,8 @@
         "atx30": true,
         "atx_version": "3.0",
         "has_12v_2x6": true,
-        "length_mm": 180
+        "length_mm": 180,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn SEGOTEP KL1250W White - 1250W - 80 Plus Gold - Full Modular - ATX3.0+PCIE5.0 (JP CAP). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104891,7 +104975,8 @@
         "wattage": 650,
         "efficiency_rating": "white",
         "modular": "non",
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm NGUỒN MÁY TÍNH AIGO VK650 - 650W (80 PLUS/ ACTIVE PFC/ SINGLE RAIL). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104906,7 +104991,8 @@
       "specifications": {
         "wattage": 650,
         "efficiency_rating": "white",
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm NGUỒN MÁY TÍNH AIGO CK650 PRO 80+ EFICIENCY - 650W (CÁP DẸT). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104921,7 +105007,8 @@
       "specifications": {
         "wattage": 750,
         "length_mm": 150,
-        "efficiency_rating": "white"
+        "efficiency_rating": "white",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Jetek MaxWatt MW750 750W. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104936,7 +105023,8 @@
       "specifications": {
         "wattage": 550,
         "length_mm": 150,
-        "efficiency_rating": "white"
+        "efficiency_rating": "white",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm NGUỒN JETEK  550 ELITE V2 550W. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104951,7 +105039,8 @@
       "specifications": {
         "wattage": 650,
         "length_mm": 150,
-        "efficiency_rating": "white"
+        "efficiency_rating": "white",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Jetek MaxWatt MW650 650W. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104967,7 +105056,8 @@
         "wattage": 500,
         "modular": "non",
         "length_mm": 150,
-        "efficiency_rating": "white"
+        "efficiency_rating": "white",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn ANTEC ZEN 500 (500W / 230v / Non-Modular). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -104984,7 +105074,8 @@
         "efficiency_rating": "platinum",
         "atx30": true,
         "has_12v_2x6": true,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính Super Flower Leadex Platinum 1200W PCIe 5.0 ( 80 Plus Platium). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105001,7 +105092,8 @@
         "efficiency_rating": "platinum",
         "atx30": true,
         "has_12v_2x6": true,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính Super Flower VI Platinum Pro 1000W PCIe 5.0 WHITE (80 Plus Platinum). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105018,7 +105110,8 @@
         "efficiency_rating": "platinum",
         "atx30": true,
         "has_12v_2x6": true,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính Super Flower Leadex VI Platinum Pro 850W PCIe 5.0 Black (80 Plus Platinum). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105033,7 +105126,8 @@
       "specifications": {
         "wattage": 850,
         "efficiency_rating": "gold",
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính 850W Super Flower Leadex III Gold ARGB Black (80 Plus Gold). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105048,7 +105142,8 @@
       "specifications": {
         "wattage": 750,
         "efficiency_rating": "gold",
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính 750W Super Flower Leadex III Gold ARGB Black (80 Plus Gold). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105065,7 +105160,8 @@
         "efficiency_rating": "gold",
         "atx30": true,
         "has_12v_2x6": true,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính Super Flower LEADEX III GOLD 850W PCIe 5.0 WHITE. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105082,7 +105178,8 @@
         "efficiency_rating": "gold",
         "atx30": true,
         "has_12v_2x6": true,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính Super Flower Leadex III Gold 850W PCIe 5.0. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105100,7 +105197,8 @@
         "atx30": true,
         "has_12v_2x6": true,
         "length_mm": 180,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính ASUS ROG STRIX 1000W Gold Aura White Edition Gaming (1000W- 80Plus Gold – Aura Sync, PCIe 5.0 support ). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105157,7 +105255,8 @@
         "modular": "full",
         "atx30": true,
         "has_12v_2x6": true,
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính MSI A1000G 1000W PCIE 5.0 ( 80 PLUS GOLD / FULL Modular). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105189,7 +105288,8 @@
         "wattage": 1000,
         "efficiency_rating": "platinum",
         "modular": "full",
-        "length_mm": 190
+        "length_mm": 190,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm NGUỒN ASUS ROG THOR 1200P2 GAMING ( 80 PLUS PALTINUM/MÀU ĐEN BẠC/FULL MODULAR). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105204,7 +105304,8 @@
       "specifications": {
         "wattage": 850,
         "efficiency_rating": "gold",
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính ANTEC NeoECO NE850G (850w, 80 Plus Gold, modular). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105220,7 +105321,8 @@
         "wattage": 600,
         "efficiency_rating": "white",
         "length_mm": 150,
-        "modular": "non"
+        "modular": "non",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính Xigmatek X-POWER III 650 - 600W. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105236,7 +105338,8 @@
         "wattage": 550,
         "modular": "non",
         "length_mm": 150,
-        "efficiency_rating": "bronze"
+        "efficiency_rating": "bronze",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn máy tính ANTEC Meta V550 (550W | Non-Modular). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105252,7 +105355,8 @@
         "wattage": 600,
         "modular": "non",
         "length_mm": 150,
-        "efficiency_rating": "white"
+        "efficiency_rating": "white",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Antec Zen 600–Non Modular. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105267,7 +105371,8 @@
       "specifications": {
         "wattage": 1000,
         "efficiency_rating": "platinum",
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Máy Tính 1000W Super Flower Leadex Platinum (80 Plus Platinum). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105283,7 +105388,8 @@
         "wattage": 850,
         "efficiency_rating": "gold",
         "modular": "full",
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Gigabyte UD850GM 850W (80 PLUS GOLD/ Full Modular ). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105333,7 +105439,8 @@
         "wattage": 1000,
         "efficiency_rating": "platinum",
         "modular": "full",
-        "length_mm": 190
+        "length_mm": 190,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn  ASUS ROG THOR - 1000P2 GAMING Platinum - 1000W ( 80 Plus Platinum / Full Modular ). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105349,7 +105456,8 @@
         "wattage": 750,
         "efficiency_rating": "gold",
         "modular": "full",
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Gigabyte UD750GM 750W (80 PLUS GOLD/ Full Modular). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105413,7 +105521,8 @@
       "specifications": {
         "wattage": 850,
         "efficiency_rating": "gold",
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn ASUS TUF Gaming 850W GOLD PCI GEN 5.0 - 80 Plus Gold. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105429,7 +105538,8 @@
         "wattage": 1000,
         "efficiency_rating": "gold",
         "modular": "full",
-        "length_mm": 150
+        "length_mm": 150,
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn ASUS TUF Gaming 1000W GOLD PCI GEN 5.0 - 80 Plus Gold. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105446,7 +105556,8 @@
         "efficiency_rating": "gold",
         "atx30": true,
         "has_12v_2x6": true,
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Corsair RM750e PCIe 5.0 750w 80 Plus Gold. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105461,7 +105572,8 @@
       "specifications": {
         "wattage": 550,
         "efficiency_rating": "bronze",
-        "modular": "non"
+        "modular": "non",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Antec CUPRUM STRIKE CSK 550W 80 Plus Bronze. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105476,7 +105588,8 @@
       "specifications": {
         "wattage": 750,
         "efficiency_rating": "bronze",
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn  ASUS TUF GAMING 750W Bronze  ( Màu Đen/80 Plus Bronze ). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105522,7 +105635,8 @@
       "category_id": "01a119fe-8dd1-7410-a4e1-824752b08191",
       "specifications": {
         "wattage": 400,
-        "efficiency_rating": "white"
+        "efficiency_rating": "white",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm XIGMATEK X-POWER X-350. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105553,7 +105667,8 @@
       "specifications": {
         "wattage": 750,
         "efficiency_rating": "gold",
-        "modular": "full"
+        "modular": "full",
+        "psu_form_factor": "ATX"
       },
       "description": "Sản phẩm Nguồn Asus ROG Strix 750W Gold - 750W 80 Plus Gold Full Modular. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105577,7 +105692,10 @@
         "max_cooler_height_mm": 165,
         "max_psu_length_mm": 200,
         "side_glass": true,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Máy Tính GAMDIAS ATLAS P6 CG ARGB (Mid-Tower, Black). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105650,7 +105768,10 @@
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 160,
         "max_psu_length_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Copy VỎ CASE GAMDIAS AURA GC15 ARGB CAAURAGC15WHGA (MID TOWER, WHITE). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105671,7 +105792,10 @@
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 165,
         "max_psu_length_mm": 220,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case XIGMATEK DYNAMIC ML - EN91134. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105719,7 +105843,10 @@
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 160,
         "max_psu_length_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE GAMDIAS AURA GC15 ARGB CAAURAGC15BLGA (MID TOWER, BLACK). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105740,7 +105867,10 @@
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 165,
         "max_psu_length_mm": 220,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case XIGMATEK DYNAMIC ML ARCTIC - EN91141. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105760,7 +105890,10 @@
         ],
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 175,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Xigmatek Moon ML DGT 3AF. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105804,7 +105937,10 @@
         "color": "đen",
         "max_gpu_length_mm": 355,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ máy tính JONSBO D34 BLACK (Mini Tower/ M-ATX/ Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105825,7 +105961,10 @@
         "color": "trắng",
         "max_gpu_length_mm": 355,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ máy tính JONSBO D34 WHITE (Mini Tower/ M-ATX/ Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105845,7 +105984,10 @@
         ],
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 175,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Xigmatek Moon ML DGT Arctic. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105866,7 +106008,11 @@
         "max_cooler_height_mm": 180,
         "case_type": "Mid Tower",
         "side_glass": false,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 180
       },
       "description": "Sản phẩm Vỏ máy tính Xigmatek WIND M Arctic. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105887,7 +106033,11 @@
         "max_cooler_height_mm": 180,
         "case_type": "Mid Tower",
         "side_glass": false,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 180
       },
       "description": "Sản phẩm Vỏ máy tính Xigmatek WIND M. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105909,7 +106059,10 @@
         "max_gpu_length_mm": 360,
         "max_cooler_height_mm": 185,
         "side_glass": true,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Thermalright TL-M10 Vision White ( M-ATX có màn hình 9.2 inch ). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105931,7 +106084,10 @@
         "max_gpu_length_mm": 360,
         "max_cooler_height_mm": 185,
         "side_glass": true,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Thermalright TL-M10 Vision BLACK ( M-ATX có màn hình 9.2 inch ). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105954,7 +106110,11 @@
         "max_gpu_length_mm": 355,
         "max_cooler_height_mm": 172,
         "max_psu_length_mm": 160,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX",
+          "SFX"
+        ]
       },
       "description": "Sản phẩm Vỏ máy tính JONSBO D33 WHITE (Mini Tower/ M-ATX/ Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -105977,7 +106137,11 @@
         "max_gpu_length_mm": 355,
         "max_cooler_height_mm": 172,
         "max_psu_length_mm": 160,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX",
+          "SFX"
+        ]
       },
       "description": "Sản phẩm Vỏ máy tính JONSBO D33 BLACK (Mini Tower/ M-ATX/ Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106000,7 +106164,10 @@
         "color": "đen",
         "max_gpu_length_mm": 400,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Xigmatek Heaven E-ATX (Black). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106066,7 +106233,11 @@
         "max_gpu_length_mm": 410,
         "max_cooler_height_mm": 162,
         "case_type": "Mid Tower",
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 182
       },
       "description": "Sản phẩm Case máy tính Lian Li O11D Vision-M Digital White. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106113,7 +106284,11 @@
         "max_gpu_length_mm": 410,
         "max_cooler_height_mm": 162,
         "case_type": "Mid Tower",
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 182
       },
       "description": "Sản phẩm Case máy tính Lian Li O11D Vision-M Digital Black. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106187,7 +106362,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 355,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Fractal Design North Chalk White TG Clear Tint (ATX/Mid Tower/Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106210,7 +106388,10 @@
         "max_cooler_height_mm": 175,
         "case_type": "Mid Tower",
         "side_glass": true,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE PC JONSBO TK-4 BLACK. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106233,7 +106414,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 355,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Fractal Design North Charcoal Black TG Dark (ATX/Mid Tower/Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106256,7 +106440,10 @@
         "max_cooler_height_mm": 175,
         "case_type": "Mid Tower",
         "side_glass": true,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE PC JONSBO TK-4 WHITE. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106278,7 +106465,10 @@
         ],
         "max_gpu_length_mm": 360,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm CASE XIGMATEK AQUA ML Arctic. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106301,7 +106491,10 @@
         ],
         "max_gpu_length_mm": 360,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm CASE XIGMATEK AQUA ML BLACK. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106322,7 +106515,10 @@
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 170,
         "max_psu_length_mm": 180,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE ZOTAC GAMING ALLOY  WHITE mATX. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106343,7 +106539,10 @@
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 170,
         "max_psu_length_mm": 180,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE ZOTAC GAMING ALLOY  BLACK mATX. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106366,7 +106565,10 @@
         "max_gpu_length_mm": 310,
         "max_psu_length_mm": 220,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Case Xigmatek Cloud M DGT Black (EN49859) - No Fan. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106387,7 +106589,10 @@
         "color": "trắng",
         "max_gpu_length_mm": 370,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE JUNGLE LEOPARD AS-01 WHITE- No Fan (ATX/ Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106410,7 +106615,10 @@
         "max_gpu_length_mm": 310,
         "max_psu_length_mm": 220,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Case Xigmatek Cloud M DGT Arctic (EN49866) - No Fan. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106431,7 +106639,10 @@
         "color": "đen",
         "max_gpu_length_mm": 370,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE JUNGLE LEOPARD AS-01 BLACK - No Fan (ATX/ Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106453,7 +106664,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 380,
         "max_cooler_height_mm": 168,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case ES Gaming Aircraft 007 Ultra-Cool Display Black (Sẵn 3 Fan + Hub ARGB). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106474,7 +106688,10 @@
         "max_gpu_length_mm": 360,
         "max_cooler_height_mm": 165,
         "max_psu_length_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE XIGMATEK PANO II ARCTIC. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106513,7 +106730,10 @@
         ],
         "max_gpu_length_mm": 360,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ CASE MAGIC GA-02 PRO CURVED (ATX). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106561,7 +106781,10 @@
         "max_gpu_length_mm": 360,
         "max_cooler_height_mm": 165,
         "max_psu_length_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE XIGMATEK PANO II. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106613,7 +106836,10 @@
         "max_gpu_length_mm": 408,
         "max_cooler_height_mm": 164,
         "max_psu_length_mm": 220,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Lian Li O11 VISION Compact - White (ATX/Mid Tower/Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106660,7 +106886,11 @@
         "color": "đen",
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 171,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 170
       },
       "description": "Sản phẩm VỎ CASE PC JONSBO M-ATX D200 BLACK. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106685,7 +106915,10 @@
         "max_gpu_length_mm": 408,
         "max_cooler_height_mm": 164,
         "max_psu_length_mm": 220,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Lian Li O11 VISION Compact - Black (ATX/Mid Tower/Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106709,7 +106942,10 @@
           "mATX",
           "ITX"
         ],
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Lian Li O11D mini V2 Flow Black. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106729,7 +106965,11 @@
         "color": "trắng",
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 171,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 170
       },
       "description": "Sản phẩm VỎ CASE PC JONSBO M-ATX D200 WHITE. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106753,7 +106993,10 @@
           "mATX",
           "ITX"
         ],
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Lian Li O11D mini V2 Flow White. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106817,8 +107060,12 @@
         ],
         "case_type": "Mini Itx",
         "max_gpu_length_mm": 330,
-        "max_cooler_height_mm": 70,
-        "max_radiator_mm": 240
+        "max_cooler_height_mm": 67,
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "SFX",
+          "SFX-L"
+        ]
       },
       "description": "Sản phẩm Vỏ case máy tính Mini ITX XiKii Industry FF07 ROG. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106840,7 +107087,10 @@
           "ITX"
         ],
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Montech Heritage PRO White. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106863,7 +107113,10 @@
         "case_type": "Mid Tower",
         "max_gpu_length_mm": 415,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case ANTEC C3 Basic (ATX/Màu đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106885,7 +107138,10 @@
           "ITX"
         ],
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Montech Heritage PRO Black. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106907,7 +107163,10 @@
         "case_type": "Full Tower",
         "side_glass": true,
         "max_cooler_height_mm": 155,
-        "max_radiator_mm": 0
+        "max_radiator_mm": 0,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case XIGMATEK XA-20 (ATX). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106927,7 +107186,10 @@
         ],
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 155,
-        "max_radiator_mm": 0
+        "max_radiator_mm": 0,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case XIGMATEK XA-22 (ATX). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106948,7 +107210,11 @@
         "color": "đen",
         "max_gpu_length_mm": 310,
         "max_cooler_height_mm": 150,
-        "max_radiator_mm": 0
+        "max_radiator_mm": 0,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 250
       },
       "description": "Sản phẩm VỎ CASE AIGO Q15 MATX USB 3.0. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106970,7 +107236,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 345,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE JONSBO V12 WHITE (MATX, Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -106992,7 +107261,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 345,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE JONSBO V12 BLACK (MATX, Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107014,7 +107286,11 @@
         "side_glass": true,
         "max_gpu_length_mm": 430,
         "max_cooler_height_mm": 180,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 200
       },
       "description": "Sản phẩm Vỏ case JONSBO D300 BLACK (mATX/Mid Tower/Màu ĐEN /Kính Cong). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107036,7 +107312,11 @@
         "side_glass": true,
         "max_gpu_length_mm": 430,
         "max_cooler_height_mm": 180,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 200
       },
       "description": "Sản phẩm Vỏ case JONSBO D300 WHITE (mATX/Mid Tower/Màu Trắng/Kính Cong). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107050,16 +107330,18 @@
       "category_id": "01a119fe-8dd1-72dd-b4bc-dabcb9cd3e1d",
       "specifications": {
         "supported_form_factors": [
-          "ATX",
           "mATX",
           "ITX"
         ],
         "color": "bạc",
-        "max_gpu_length_mm": 350,
+        "max_gpu_length_mm": 280,
         "case_type": "Mid Tower",
         "side_glass": true,
-        "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_cooler_height_mm": 165,
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE JONSBO T7 SILVER. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107073,16 +107355,18 @@
       "category_id": "01a119fe-8dd1-72dd-b4bc-dabcb9cd3e1d",
       "specifications": {
         "supported_form_factors": [
-          "ATX",
           "mATX",
           "ITX"
         ],
         "color": "đen",
-        "max_gpu_length_mm": 350,
+        "max_gpu_length_mm": 280,
         "case_type": "Mid Tower",
         "side_glass": true,
-        "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_cooler_height_mm": 165,
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE JONSBO T7 BLACK. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107103,7 +107387,11 @@
         "side_glass": true,
         "max_gpu_length_mm": 330,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 220
       },
       "description": "Sản phẩm Vỏ Case XIGMATEK ALPHA - PANO M BLACK ( MATX, Màu Đen, Case Bể Cá). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107123,7 +107411,11 @@
         "color": "trắng",
         "max_gpu_length_mm": 330,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 220
       },
       "description": "Sản phẩm Vỏ Case XIGMATEK ALPHA - PANO M ARTIC WHITE ( MATX, Màu Trắng, Case Bể Cá). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107144,7 +107436,11 @@
         "side_glass": true,
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 160
       },
       "description": "Sản phẩm Vỏ Case QC.Art ULTRA HM1 White (ATX). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107165,7 +107461,11 @@
         "side_glass": true,
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 160
       },
       "description": "Sản phẩm Vỏ Case QC.Art ULTRA HM1 White (MATX). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107188,7 +107488,10 @@
           "ITX"
         ],
         "max_gpu_length_mm": 335,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Jonsbo C6 MAX WHITE (Mini Tower/Màu Trắng)/Không Kèm Quạt). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107211,7 +107514,10 @@
           "ITX"
         ],
         "max_gpu_length_mm": 335,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Jonsbo C6 MAX BLACK (Mini Tower/Màu Đen)/Không Kèm Quạt). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107236,7 +107542,10 @@
         "max_gpu_length_mm": 430,
         "max_cooler_height_mm": 168,
         "max_psu_length_mm": 220,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Jonsbo D400 WHITE. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107261,7 +107570,10 @@
         "max_gpu_length_mm": 430,
         "max_cooler_height_mm": 168,
         "max_psu_length_mm": 220,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Jonsbo D400 Black. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107285,7 +107597,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 380,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Phanteks Evolv X2 Tempered Glass, DRGB, Matte White (ATX/Mid Tower). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107306,7 +107621,12 @@
         "color": "trắng",
         "max_cooler_height_mm": 165,
         "max_gpu_length_mm": 280,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX",
+          "SFX",
+          "SFX-L"
+        ]
       },
       "description": "Sản phẩm Vỏ case Jonsbo TK-1 White ( Mid Tower/Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107327,7 +107647,12 @@
         "color": "đen",
         "max_cooler_height_mm": 165,
         "max_gpu_length_mm": 280,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX",
+          "SFX",
+          "SFX-L"
+        ]
       },
       "description": "Sản phẩm Vỏ case Jonsbo TK-1 Black ( Mid Tower/Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107351,7 +107676,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 380,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Phanteks Evolv X2 Tempered Glass, DRGB, Satin Black (ATX/Mid Tower). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107371,7 +107699,10 @@
         "color": "trắng",
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case AIGO C218M WHITE (mATX/màu trắng/không fan). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107391,7 +107722,10 @@
         "color": "đen",
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE AIGO C218M BLACK ( MATX, Màu Đen, Case Bể Cá). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107413,7 +107747,12 @@
         "case_type": "Micro Tower",
         "side_glass": true,
         "max_cooler_height_mm": 164,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX",
+          "SFX",
+          "SFX-L"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Jonsbo D32 STD White (MINI Matx, Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107455,7 +107794,12 @@
         "case_type": "Micro Tower",
         "side_glass": true,
         "max_cooler_height_mm": 164,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX",
+          "SFX",
+          "SFX-L"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Jonsbo D32 STD Black (MINI Matx, Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107477,7 +107821,12 @@
         "case_type": "Micro Tower",
         "side_glass": true,
         "max_cooler_height_mm": 164,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX",
+          "SFX",
+          "SFX-L"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Jonsbo D32 Pro Black (MINI Matx, Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107499,7 +107848,12 @@
         "case_type": "Micro Tower",
         "side_glass": true,
         "max_cooler_height_mm": 164,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX",
+          "SFX",
+          "SFX-L"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Jonsbo D32 Pro White (MINI Matx, Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107523,7 +107877,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 420,
         "max_cooler_height_mm": 180,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case XIGMATEK CUBI II ARTIC (eATX/Màu Trắng/không fan). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107567,7 +107924,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 420,
         "max_cooler_height_mm": 180,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case XIGMATEK CUBI II BLACK  (eATX/Màu Đen/không fan). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107591,7 +107951,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 390,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case XIGMATEK META (eATX/Màu Đen/không fan). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107615,7 +107978,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 390,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case XIGMATEK META ARTIC (eATX/Màu Trắng/không fan). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107636,7 +108002,11 @@
         "color": "đen",
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 180
       },
       "description": "Sản phẩm Vỏ Case Xigmatek Alphard M 3GF ( (MATX/MID TOWER/MÀU ĐEN/3 FAN VÔ CỰC). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107657,7 +108027,11 @@
         "color": "trắng",
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 180
       },
       "description": "Sản phẩm VỎ CASE XIGMATEK ALPHARD M ARTIC 3GF (MATX/MID TOWER/MÀU TRẮNG/3 FAN VÔ CỰC). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107679,7 +108053,11 @@
         "side_glass": false,
         "max_gpu_length_mm": 255,
         "max_cooler_height_mm": 75,
-        "max_radiator_mm": 0
+        "max_radiator_mm": 0,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 185
       },
       "description": "Sản phẩm VỎ CASE JONSBO C6 HANDLE WHITE ( MINI TOWER/MÀU TRẮNG). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107701,7 +108079,11 @@
         "side_glass": false,
         "max_gpu_length_mm": 255,
         "max_cooler_height_mm": 75,
-        "max_radiator_mm": 0
+        "max_radiator_mm": 0,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 185
       },
       "description": "Sản phẩm VỎ CASE JONSBO C6 HANDLE BLACK ( MINI TOWER/MÀU ĐEN). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107724,7 +108106,10 @@
         "max_psu_length_mm": 185,
         "side_glass": false,
         "max_cooler_height_mm": 75,
-        "max_radiator_mm": 0
+        "max_radiator_mm": 0,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE JONSBO C6 WHITE ( MINI TOWER/MÀU TRẮNG). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107747,7 +108132,10 @@
         "max_psu_length_mm": 185,
         "side_glass": false,
         "max_cooler_height_mm": 75,
-        "max_radiator_mm": 0
+        "max_radiator_mm": 0,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE JONSBO C6 BLACK ( MINI TOWER/MÀU ĐEN). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107769,7 +108157,12 @@
         "side_glass": true,
         "max_gpu_length_mm": 363,
         "max_cooler_height_mm": 164,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX",
+          "SFX",
+          "SFX-L"
+        ]
       },
       "description": "Sản phẩm VỎ CASE JONSBO Z20 WHITE (MATX/MID TOWER/MÀU TRẮNG). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107791,7 +108184,11 @@
         "case_type": "Mid Tower",
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 165
       },
       "description": "Sản phẩm VỎ CASE XIGMATEK  AQUA M LITE ARTIC 3GF GAMING (M-ATX, KÈM 03 FAN XIGMATEK G20F). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107812,7 +108209,11 @@
         "side_glass": true,
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 165
       },
       "description": "Sản phẩm VỎ CASE XIGMATEK  AQUA M LITE 3GF GAMING (M-ATX, KÈM 03 FAN XIGMATEK G20F). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107834,7 +108235,12 @@
         "side_glass": true,
         "max_gpu_length_mm": 363,
         "max_cooler_height_mm": 164,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX",
+          "SFX",
+          "SFX-L"
+        ]
       },
       "description": "Sản phẩm VỎ CASE JONSBO Z20 BLACK (MATX/MID TOWER/MÀU ĐEN). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -107899,7 +108305,10 @@
         "max_gpu_length_mm": 420,
         "side_glass": true,
         "max_cooler_height_mm": 175,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE MONTECH KING 95 BLUE (ATX/MID TOWER/MÀU XANH). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108104,7 +108513,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 405,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE JONSBO TK-2 WHITE (ATX/MID TOWER/TRẮNG). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108127,7 +108539,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 405,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE JONSBO TK-2 BLACK (ATX/MID TOWER/MÀU ĐEN). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108150,7 +108565,10 @@
           "ITX"
         ],
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Jonsbo TK-3 Black. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108173,7 +108591,10 @@
           "ITX"
         ],
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Jonsbo TK-3 WHITE. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108195,7 +108616,10 @@
         "color": "đen",
         "max_gpu_length_mm": 350,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE XIGMATEK SKY 3F (ATX/MID TOWER/MÀU ĐEN). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108219,7 +108643,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 420,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Xigmatek ENDORPHIN AIR Black (EATX/MID TOWER/MÀU ĐEN). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108241,7 +108668,10 @@
         "max_gpu_length_mm": 360,
         "max_cooler_height_mm": 165,
         "max_psu_length_mm": 180,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE XIGMATEK ENDORPHIN M II ARCTIC 3F(MATX/MID TOWER/MÀU TRẮNG). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108263,7 +108693,10 @@
         "max_gpu_length_mm": 360,
         "max_cooler_height_mm": 165,
         "max_psu_length_mm": 180,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Xigmatek Endorphin M II 3F(MATX/MID TOWER/MÀU ĐEN). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108286,7 +108719,10 @@
         "color": "trắng",
         "max_gpu_length_mm": 420,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE XIGMATEK ENDORPHIN AIR ARTIC(EATX/MID TOWER/MÀU TRẮNG). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108308,7 +108744,11 @@
         "max_cooler_height_mm": 165,
         "case_type": "Mid Tower",
         "side_glass": true,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 200
       },
       "description": "Sản phẩm VỎ CASE XIGMATEK ALPHA - CUBI M ARTIC (PREMIUM GAMING M-ATX/MÀU TRẮNG). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108330,7 +108770,11 @@
         "max_cooler_height_mm": 165,
         "case_type": "Mid Tower",
         "side_glass": true,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 200
       },
       "description": "Sản phẩm Vỏ Case XIGMATEK ALPHA - CUBI M (PREMIUM GAMING M-ATX-Black). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108350,7 +108794,10 @@
         ],
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Xigmatek Anubis Pro 4FX - Kèm 4 FAN LED RGB. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108374,7 +108821,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 422,
         "max_cooler_height_mm": 180,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE HYTE Y70 - WHITE WHITE (ATX/MID TOWER/MÀU TRẮNG). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108423,7 +108873,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 422,
         "max_cooler_height_mm": 180,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE HYTE Y70 - BLACK (ATX/MID TOWER/MÀU ĐEN). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108447,7 +108900,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 375,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case HYTE Y60 Mid-Tower (White). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108471,7 +108927,10 @@
         "case_type": "Full Tower",
         "max_gpu_length_mm": 400,
         "max_cooler_height_mm": 175,
-        "max_radiator_mm": 420
+        "max_radiator_mm": 420,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case ANTEC 1FT Performance. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108495,7 +108954,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 375,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case HYTE Y60 Mid-Tower (Black). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108544,7 +109006,11 @@
         "side_glass": true,
         "max_gpu_length_mm": 422,
         "max_cooler_height_mm": 183,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 224
       },
       "description": "Sản phẩm Vỏ Case HYTE Y40 Black White (ATX, 2 Fan, Cable PCIe 4.0). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108558,15 +109024,20 @@
       "category_id": "01a119fe-8dd1-72dd-b4bc-dabcb9cd3e1d",
       "specifications": {
         "supported_form_factors": [
+          "ATX",
           "mATX",
           "ITX"
         ],
         "color": "đen",
         "side_glass": true,
         "case_type": "Mid Tower",
-        "max_gpu_length_mm": 330,
-        "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_gpu_length_mm": 422,
+        "max_cooler_height_mm": 183,
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 224
       },
       "description": "Sản phẩm Vỏ Case HYTE Y40 Snow White (ATX, 2 Fan, Cable PCIe 4.0). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108588,7 +109059,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 385,
         "max_cooler_height_mm": 140,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Techware VXR TG. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108611,7 +109085,11 @@
         "case_type": "Mid Tower",
         "max_gpu_length_mm": 422,
         "max_cooler_height_mm": 183,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 224
       },
       "description": "Sản phẩm Vỏ Case HYTE Y40 Black (ATX, 2 Fan, Cable PCIe 4.0). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108655,7 +109133,10 @@
         "case_type": "Mid Tower",
         "max_gpu_length_mm": 270,
         "max_cooler_height_mm": 155,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Antec AX20. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108677,7 +109158,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 155,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Antec NX291. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108720,7 +109204,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case SAMA 3708 - 3 Fan RGB. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108742,7 +109229,11 @@
         "side_glass": true,
         "max_gpu_length_mm": 330,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 165
       },
       "description": "Sản phẩm Vỏ Case Xigmatek LUX M Arctic 3FR (Mini Tower/Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108761,9 +109252,12 @@
         "case_type": "Mini Tower",
         "color": "bạc",
         "side_glass": true,
-        "max_gpu_length_mm": 310,
-        "max_cooler_height_mm": 130,
-        "max_radiator_mm": 240
+        "max_gpu_length_mm": 200,
+        "max_cooler_height_mm": 122,
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "SFX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Segotep Slath Mini ITX (Mini Tower/Màu Bạc). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108785,7 +109279,11 @@
         "side_glass": true,
         "max_gpu_length_mm": 330,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 165
       },
       "description": "Sản phẩm Vỏ Case Xigmatek LUX M 3FR (Mini Tower/Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108851,7 +109349,11 @@
         "side_glass": true,
         "max_gpu_length_mm": 345,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 160
       },
       "description": "Sản phẩm Vỏ Case MIK LV12 mini ELITE- WHITE (Mini Tower/ Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108873,7 +109375,11 @@
         "side_glass": true,
         "max_gpu_length_mm": 345,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 160
       },
       "description": "Sản phẩm Vỏ Case MIK LV12 mini ELITE- BLACK (Mini Tower/ Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108897,7 +109403,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 460,
         "max_cooler_height_mm": 190,
-        "max_radiator_mm": 420
+        "max_radiator_mm": 420,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Asus ROG Hyperion GR701  (Full Tower / Màu Đen ). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108920,7 +109429,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 360,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Corsair 4000D Airflow TG White (Mid Tower/Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108943,7 +109455,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 360,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Corsair 4000D Airflow TG Black (Mid Tower/Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108967,7 +109482,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 400,
         "max_cooler_height_mm": 185,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ máy tính NZXT H7 Elite White  (Mid Tower/Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -108991,7 +109509,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 400,
         "max_cooler_height_mm": 185,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ máy tính NZXT H7 Elite Black  (Mid Tower/Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109015,7 +109536,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 400,
         "max_cooler_height_mm": 185,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ máy tính NZXT H7 Flow Black  (Mid Tower/Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109039,7 +109563,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 400,
         "max_cooler_height_mm": 185,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ máy tính NZXT H7 Flow White  (Mid Tower/Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109062,7 +109589,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 365,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ máy tính NZXT H5 Elite White   (Mid Tower/Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109085,7 +109615,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 365,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ máy tính NZXT H5 Elite Black   (Mid Tower/Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109133,7 +109666,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 365,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ máy tính NZXT H5 Flow White   (Mid Tower/Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109156,7 +109692,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 365,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ máy tính NZXT H5 Flow Black   (Mid Tower/Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109203,7 +109742,11 @@
         "side_glass": true,
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 165
       },
       "description": "Sản phẩm Vỏ case XIGMATEK AQUA M ARTIC - PREMIUM GAMING M-ATX CASE (Mini Tower/Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109226,7 +109769,10 @@
           "ITX"
         ],
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Case NZXT H9 Flow White. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109249,7 +109795,10 @@
           "ITX"
         ],
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Case NZXT H9 Elite Black (3 fan RGB). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109272,7 +109821,10 @@
           "ITX"
         ],
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Case NZXT H9 Flow Black. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109294,7 +109846,11 @@
         "side_glass": true,
         "max_gpu_length_mm": 400,
         "max_cooler_height_mm": 168,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX",
+          "SFX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Jonsbo D31 STD SC Black ( Mini Tower/Màu Đen/Màn Hình Phụ 8''). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109317,7 +109873,10 @@
           "ITX"
         ],
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Case NZXT H9 Elite White (3 fan RGB). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109339,7 +109898,11 @@
         "side_glass": true,
         "max_gpu_length_mm": 400,
         "max_cooler_height_mm": 168,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX",
+          "SFX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Jonsbo D31 STD SC White ( Mini Tower/Màu Trắng/Màn Hình Phụ 8''). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109362,7 +109925,10 @@
         "max_cooler_height_mm": 160,
         "case_type": "Mid Tower",
         "side_glass": true,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case XIGMATEK AQUA III BLACK. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109384,7 +109950,11 @@
         "max_cooler_height_mm": 165,
         "case_type": "Micro Tower",
         "side_glass": true,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "ATX"
+        ],
+        "max_psu_length_mm": 160
       },
       "description": "Sản phẩm Vỏ case DEEPCOOL MATREXX 40 3FS (Matx/ Màu Đen/ 3 fan led). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109407,7 +109977,10 @@
         "max_cooler_height_mm": 160,
         "case_type": "Mid Tower",
         "side_glass": true,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case XIGMATEK AQUA III ARTIC WHITE. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109430,7 +110003,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 400,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case MIK LV07 – BLACK (Mid Tower/ Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109474,7 +110050,10 @@
         "case_type": "Mid Tower",
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm XIGMATEK AQUARIUS S - ARTIC. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109497,7 +110076,10 @@
         "case_type": "Mid Tower",
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm XIGMATEK AQUARIUS S - BLACK (EN46508). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109521,7 +110103,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 400,
         "max_cooler_height_mm": 185,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case NZXT H7 Elite (Mid Tower / Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109545,7 +110130,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 400,
         "max_cooler_height_mm": 185,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case NZXT H7 Elite (Mid Tower / Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109567,7 +110155,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case XIGMATEK GAMING X 3FX. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109589,7 +110180,10 @@
         "max_gpu_length_mm": 280,
         "max_cooler_height_mm": 160,
         "case_type": "Full Tower",
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm XIGMATEK NYA 3F (EN49516) - ATX, 2 SIDE TEMPERED GLASS, KÈM 03 FAN XIGMATEK X22F. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109608,7 +110202,10 @@
         ],
         "max_gpu_length_mm": 280,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 0
+        "max_radiator_mm": 0,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Xigmatek NYX 3F RGB EN43057. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109630,7 +110227,10 @@
         "color": "đen",
         "max_gpu_length_mm": 400,
         "max_cooler_height_mm": 190,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm XIGMATEK X7 BLACK (EN46218) - PREMIUM GAMING E-ATX. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109653,7 +110253,10 @@
         "color": "đen",
         "max_gpu_length_mm": 400,
         "max_cooler_height_mm": 190,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm XIGMATEK VERA (EN45730) - PREMIUM GAMING E-ATX. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109675,7 +110278,10 @@
         "color": "trắng",
         "max_gpu_length_mm": 400,
         "max_cooler_height_mm": 190,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm XIGMATEK X7 WHITE (EN46225) - PREMIUM GAMING E-ATX. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109697,7 +110303,10 @@
         "color": "trắng",
         "max_gpu_length_mm": 360,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm XIGMATEK X BATTLESHIP (EN47635) - PREMIUM GAMING ATX, ARGB LIGHTING. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109758,7 +110367,10 @@
         ],
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Asus TUF Gaming GT301 (Mid Tower/ Màu Đen/ Led ARGB). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109780,7 +110392,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case XIGMATEK DUKE 3F (EN49080) - ATX, 2 SIDE TEMPERED GLASS. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109801,7 +110416,10 @@
         "color": "đen",
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 155,
-        "max_radiator_mm": 0
+        "max_radiator_mm": 0,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case XIGMATEK XA-24 - ATX. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109843,7 +110461,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 310,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case KENOO ESPORT K300 3F - Màu Đen ( 3 fan led RGB rainbow). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109866,7 +110487,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 330,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case MIK TN10 Mid Tower. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109890,7 +110514,10 @@
         "max_psu_length_mm": 160,
         "case_type": "Mini Tower",
         "max_gpu_length_mm": 400,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Cooler Master MasterBox MB600L V2. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109912,7 +110539,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 344,
         "max_cooler_height_mm": 166,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Cooler Master MasterBox MB320L ARGB controller (Mini Tower/Màu đen/Led ARGB/Mặt Mica). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109935,7 +110565,10 @@
         ],
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case MSI MPG SEKIRA 100P. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109958,7 +110591,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Thùng máy Case Galax Revolution-01W Mid-Tower White ATX. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -109981,7 +110617,10 @@
         ],
         "max_gpu_length_mm": 300,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case MSI MAG SHIELD 110R (Mid Tower/Màu Đen/ Kèm 2 Fan ). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110227,7 +110866,10 @@
         ],
         "max_gpu_length_mm": 330,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Xigmatek AERO ARTIC 2 - 2 Fan RGB. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110251,7 +110893,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 440,
         "max_cooler_height_mm": 195,
-        "max_radiator_mm": 420
+        "max_radiator_mm": 420,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Thermaltake AH T600  (Full Tower/Màu Đen ). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110275,7 +110920,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 440,
         "max_cooler_height_mm": 195,
-        "max_radiator_mm": 420
+        "max_radiator_mm": 420,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Thermaltake AH T600 Snow  (Full Tower/Màu Trắng ). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110298,7 +110946,10 @@
         ],
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Thermaltake V250 Black ARGB Tempered Glass (Mid +4 Fan). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110321,7 +110972,10 @@
         ],
         "max_gpu_length_mm": 410,
         "max_cooler_height_mm": 200,
-        "max_radiator_mm": 420
+        "max_radiator_mm": 420,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case Thermaltake A700 Aluminum Tempered Glass Edition  (Full Tower). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110343,7 +110997,10 @@
         ],
         "max_gpu_length_mm": 330,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case MSI MAG Forge 100R. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110367,7 +111024,10 @@
           "mATX",
           "ITX"
         ],
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ máy tính Corsair iCUE 4000X RGB TG Black. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110391,7 +111051,10 @@
           "mATX",
           "ITX"
         ],
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ máy tính Corsair iCUE 4000X RGB TG White. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110415,7 +111078,10 @@
         "case_type": "Full Tower",
         "max_gpu_length_mm": 490,
         "max_cooler_height_mm": 198,
-        "max_radiator_mm": 420
+        "max_radiator_mm": 420,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ CASE GIGABYTE AORUS C700 GLASS. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110435,7 +111101,10 @@
         ],
         "max_gpu_length_mm": 330,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Case Vitra X1 Pro V2. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110483,7 +111152,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 381,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case NZXT H510 Elite (Mid Tower/Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110531,7 +111203,10 @@
         "case_type": "Mid Tower",
         "max_gpu_length_mm": 381,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Case NZXT H500I SMART MATX CASE (MATTE WHITE/ BLACK). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110554,7 +111229,10 @@
         ],
         "max_gpu_length_mm": 381,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case NZXT H510 Elite (Mid Tower/Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110577,7 +111255,10 @@
         ],
         "max_gpu_length_mm": 381,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case NZXT H510i (Mid Tower/Màu Đen/Đỏ). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110600,7 +111281,10 @@
         ],
         "max_gpu_length_mm": 381,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case NZXT H510i (Mid Tower/Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110623,7 +111307,10 @@
         ],
         "max_gpu_length_mm": 381,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case NZXT H510i (Mid Tower/Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110646,7 +111333,10 @@
         ],
         "max_gpu_length_mm": 381,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case NZXT H510 MATTE (Mid Tower/Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110670,7 +111360,10 @@
         ],
         "max_gpu_length_mm": 413,
         "max_cooler_height_mm": 185,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case NZXT H710i SMART Case (Mid Tower/Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110715,7 +111408,10 @@
         ],
         "max_gpu_length_mm": 413,
         "max_cooler_height_mm": 185,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case NZXT H710 MATTE (Mid Tower/Màu Trắng). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110738,7 +111434,10 @@
         ],
         "max_gpu_length_mm": 381,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case NZXT H510 MATTE (Mid Tower/Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110761,7 +111460,10 @@
         "case_type": "Mid Tower",
         "max_gpu_length_mm": 330,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 280
+        "max_radiator_mm": 280,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ GIGABYTE C200 GLASS Gaming Case. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110804,7 +111506,10 @@
         ],
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case MSI MPG GUNGNIR 110M. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110826,7 +111531,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 300,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case MSI MAG VAMPIRIC 100L (ATX) RGB STRIP. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110874,7 +111582,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 310,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 0
+        "max_radiator_mm": 0,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Jonsbo U4 Black Edition (Mid Tower/Màu Đen). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110896,7 +111607,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 400,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Xigmatek Perseus. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110919,7 +111633,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 310,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 0
+        "max_radiator_mm": 0,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Jonsbo U4 Silver Edition (Mid Tower/Màu Bạc). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110942,7 +111659,10 @@
         "max_gpu_length_mm": 360,
         "case_type": "Mid Tower",
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Antec NX300. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110964,7 +111684,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 380,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Case Xigmatek Venom X (NO FAN). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -110985,7 +111708,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 280,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 0
+        "max_radiator_mm": 0,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ Case máy tính Xigmatek NYX. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -111007,7 +111733,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 380,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm VỎ CASE XIGMATEK VENOM R. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -111029,7 +111758,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case SAMA 3301. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -111053,7 +111785,10 @@
         "case_type": "Mid Tower",
         "max_gpu_length_mm": 420,
         "max_cooler_height_mm": 155,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Case LIAN-LI PC-O11 DYNAMIC Black. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -111075,7 +111810,10 @@
         "max_gpu_length_mm": 400,
         "max_cooler_height_mm": 170,
         "side_glass": true,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Case LIAN-LI Alpha PC-A550W. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -111099,7 +111837,10 @@
         "case_type": "Full Tower",
         "max_gpu_length_mm": 490,
         "max_cooler_height_mm": 198,
-        "max_radiator_mm": 420
+        "max_radiator_mm": 420,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Case Cooler Master COSMOS C700P. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -111189,7 +111930,10 @@
         "case_type": "Mid Tower",
         "max_gpu_length_mm": 412,
         "max_cooler_height_mm": 190,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Case Cooler Master MASTERCASE H500P. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -111211,7 +111955,10 @@
         ],
         "max_gpu_length_mm": 400,
         "max_cooler_height_mm": 170,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Gigabyte Aorus C300 Glass. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -111233,7 +111980,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 350,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case SAMA W03. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -111255,7 +112005,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 320,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 240
+        "max_radiator_mm": 240,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case SAMA 3305. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -111279,7 +112032,10 @@
         "case_type": "Mid Tower",
         "max_gpu_length_mm": 410,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case CoolerMaster MASTERBOX TD500 TG MESH BLACK ARGB. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -111302,7 +112058,10 @@
         "case_type": "Micro Tower",
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Xigmatek Nemesis White. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -111324,7 +112083,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 330,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Xigmatek TRIPLE X. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -111348,7 +112110,10 @@
         "case_type": "Mid Tower",
         "max_gpu_length_mm": 410,
         "max_cooler_height_mm": 165,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case CoolerMaster MASTERBOX TD500 TG MESH WHITE ARGB. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -111371,7 +112136,10 @@
         "case_type": "Mid Tower",
         "max_gpu_length_mm": 360,
         "max_cooler_height_mm": 158,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case xigmatek AQUARIUS PLUS - BLACK- EN43330. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -111393,7 +112161,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case E-DRA Da Vinci LED RGB. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -111415,7 +112186,10 @@
         "side_glass": true,
         "max_gpu_length_mm": 380,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm XIGMATEK VENOM (EN41497). Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
@@ -111438,7 +112212,10 @@
         "case_type": "Micro Tower",
         "max_gpu_length_mm": 340,
         "max_cooler_height_mm": 160,
-        "max_radiator_mm": 360
+        "max_radiator_mm": 360,
+        "supported_psu_form_factors": [
+          "ATX"
+        ]
       },
       "description": "Sản phẩm Vỏ case Xigmatek Nemesis Black. Tham khảo chi tiết thông số kỹ thuật bên dưới.",
       "status": "ACTIVE",
