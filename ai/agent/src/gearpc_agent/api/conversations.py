@@ -5,11 +5,14 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request, status
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from pydantic import BaseModel, ConfigDict
 
 from gearpc_agent.api.auth import CurrentUser
 from gearpc_agent.api.envelope import ApiResponse
 from gearpc_agent.api.errors import ApiError, ErrorCode
+from gearpc_agent.conversations.chat import ChatService
+from gearpc_agent.conversations.deletion import delete_conversation
 from gearpc_agent.conversations.repository import ConversationRepository, TurnStatus
 
 DEFAULT_PAGE_SIZE = 20
@@ -51,7 +54,19 @@ def get_repository(request: Request) -> ConversationRepository:
     return repository
 
 
+def get_chat(request: Request) -> ChatService:
+    chat: ChatService = request.app.state.chat
+    return chat
+
+
+def get_checkpointer(request: Request) -> BaseCheckpointSaver[str]:
+    checkpointer: BaseCheckpointSaver[str] = request.app.state.checkpointer
+    return checkpointer
+
+
 Repository = Annotated[ConversationRepository, Depends(get_repository)]
+Chat = Annotated[ChatService, Depends(get_chat)]
+Checkpointer = Annotated[BaseCheckpointSaver[str], Depends(get_checkpointer)]
 PageSize = Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE)]
 
 
@@ -78,10 +93,13 @@ async def list_turns(
     conversation_id: UUID,
     user_id: CurrentUser,
     repository: Repository,
+    chat: Chat,
     before_turn_no: Annotated[int | None, Query(ge=1, le=MAX_BIGINT)] = None,
     size: PageSize = DEFAULT_PAGE_SIZE,
 ) -> ApiResponse[Page[TurnView]]:
     """The latest turns, oldest first. For older ones, send the first `turn_no` as `before_turn_no`."""
+    # So that a turn cut off by a crash does not look like it is still being answered.
+    await chat.recover(conversation_id, user_id)
     found = await repository.latest_turns(
         conversation_id, user_id, before_turn_no=before_turn_no, limit=size + 1
     )
@@ -92,6 +110,7 @@ async def list_turns(
 
 
 @router.delete("/{conversation_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_conversation(conversation_id: UUID, user_id: CurrentUser, repository: Repository) -> None:
-    if not await repository.delete(conversation_id, user_id):
-        raise ApiError(ErrorCode.NOT_FOUND)
+async def delete(
+    conversation_id: UUID, user_id: CurrentUser, repository: Repository, checkpointer: Checkpointer
+) -> None:
+    await delete_conversation(repository, checkpointer, conversation_id, user_id)

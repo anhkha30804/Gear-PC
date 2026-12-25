@@ -1,0 +1,326 @@
+import asyncio
+from collections.abc import AsyncIterator, Awaitable, Callable
+from dataclasses import dataclass
+from typing import Any
+from uuid import UUID, uuid4
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from fakes import ScriptedModel
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from psycopg import AsyncConnection
+from psycopg.rows import DictRow, dict_row
+from psycopg_pool import AsyncConnectionPool
+
+from gearpc_agent.context.prompt import build_prompt
+from gearpc_agent.conversations import chat as chat_module
+from gearpc_agent.conversations.chat import ChatEvent, ChatService, Completed, Delta, Failed, Started
+from gearpc_agent.conversations.deletion import delete_conversation
+from gearpc_agent.conversations.errors import (
+    ChatUnavailableError,
+    ConversationBusyError,
+    ConversationNotFoundError,
+    RequestConflictError,
+)
+from gearpc_agent.conversations.repository import ConversationRepository, Turn
+from gearpc_agent.conversations.turns import RunningTurn, TurnRepository
+from gearpc_agent.graph.builder import AgentGraph, build_graph, thread_config
+from gearpc_agent.graph.state import TurnContext
+
+USER = uuid4()
+
+
+@dataclass
+class World:
+    pool: Any
+    checkpointer: AsyncPostgresSaver
+    conversations: ConversationRepository
+    turns: TurnRepository
+    graph: AgentGraph
+    conversation: UUID
+
+    def chat(self, model: ScriptedModel | None) -> ChatService:
+        """A separate service each time, as in another process."""
+        return ChatService(self.conversations, self.turns, self.graph, model)
+
+    async def saved(self) -> list[Turn]:
+        found = await self.conversations.latest_turns(self.conversation, USER, before_turn_no=None, limit=50)
+        assert found is not None
+        return found[::-1]
+
+    async def expire_leases(self) -> None:
+        async with self.pool.connection() as connection:
+            await connection.execute(
+                "UPDATE conversation_turns SET lease_expires_at = now() - interval '1 second'"
+                " WHERE status = 'running'"
+            )
+
+
+type Scenario = Callable[[World], Awaitable[None]]
+type Run = Callable[[Scenario], None]
+
+
+@pytest.fixture
+def run(alembic_config: Config) -> Run:
+    command.upgrade(alembic_config, "head")
+
+    async def with_world(scenario: Scenario) -> None:
+        pool: AsyncConnectionPool[AsyncConnection[DictRow]] = AsyncConnectionPool(
+            alembic_config.attributes["database_url"],
+            kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row},
+            open=False,
+        )
+        async with pool:
+            checkpointer = AsyncPostgresSaver(pool)
+            await checkpointer.setup()
+            conversations = ConversationRepository(pool)
+            created = await conversations.create(USER)
+            await scenario(
+                World(
+                    pool,
+                    checkpointer,
+                    conversations,
+                    TurnRepository(pool),
+                    build_graph(checkpointer),
+                    created.id,
+                )
+            )
+
+    # psycopg's async mode needs this loop on Windows; see EVENT_LOOP in main.py.
+    return lambda scenario: asyncio.run(
+        asyncio.wait_for(with_world(scenario), 30), loop_factory=asyncio.SelectorEventLoop
+    )
+
+
+async def collect(events: AsyncIterator[ChatEvent]) -> list[ChatEvent]:
+    return [event async for event in events]
+
+
+def test_answer_is_streamed_then_saved(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        chat = world.chat(ScriptedModel(replies=["hello there"]))
+        events = await collect(await chat.start(world.conversation, USER, uuid4(), "  first\nquestion "))
+
+        started, *deltas, completed = events
+        assert isinstance(started, Started) and started.turn_no == 1
+        assert [event.text for event in deltas if isinstance(event, Delta)] == ["hello ", "there "]
+        assert isinstance(completed, Completed)
+        assert (completed.turn.status, completed.turn.assistant_text) == ("completed", "hello there")
+        assert await world.saved() == [completed.turn]
+        listed = await world.conversations.list_for_user(USER, offset=0, limit=1)
+        assert listed[0].title == "first question"
+
+    run(scenario)
+
+
+def test_ctx_03_turn_12_is_sent_with_the_nine_turns_before_it(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        model = ScriptedModel(replies=[f"answer-{no}" for no in range(1, 13)])
+        for no in range(1, 13):
+            await collect(await world.chat(model).start(world.conversation, USER, uuid4(), f"question-{no}"))
+        expected = [text for no in range(3, 12) for text in (f"question-{no}", f"answer-{no}")]
+        assert [message.text for message in model.calls[-1][1:]] == [*expected, "question-12"]
+
+    run(scenario)
+
+
+def test_conc_01_second_message_is_refused_while_the_first_is_answered(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        gate = asyncio.Event()
+        model = ScriptedModel(replies=["one", "two"], gate=gate)
+        first = await world.chat(model).start(world.conversation, USER, uuid4(), "first")
+        with pytest.raises(ConversationBusyError):
+            await world.chat(model).start(world.conversation, USER, uuid4(), "second")
+
+        other = await world.conversations.create(USER)
+        elsewhere = await world.chat(model).start(other.id, USER, uuid4(), "another conversation")
+        gate.set()
+        assert isinstance((await collect(first))[-1], Completed)
+        assert isinstance((await collect(elsewhere))[-1], Completed)
+        assert [turn.user_text for turn in await world.saved()] == ["first"]
+
+    run(scenario)
+
+
+def test_conc_01_simultaneous_messages_start_exactly_one_turn(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        results = await asyncio.gather(
+            *(world.turns.begin(world.conversation, USER, uuid4(), f"message {no}") for no in range(4)),
+            return_exceptions=True,
+        )
+        assert sum(isinstance(result, RunningTurn) for result in results) == 1
+        assert sum(isinstance(result, ConversationBusyError) for result in results) == 3
+
+    run(scenario)
+
+
+def test_conc_02_same_request_is_replayed_not_answered_again(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        gate, request = asyncio.Event(), uuid4()
+        model = ScriptedModel(replies=["only once"], gate=gate)
+        first = await world.chat(model).start(world.conversation, USER, request, "hi")
+        with pytest.raises(ConversationBusyError):
+            await world.chat(model).start(world.conversation, USER, request, "hi")
+        gate.set()
+        original = (await collect(first))[-1]
+
+        started, completed = await collect(
+            await world.chat(model).start(world.conversation, USER, request, "hi")
+        )
+        assert isinstance(started, Started)
+        assert completed == original
+        assert len(model.calls) == 1
+        assert len(await world.saved()) == 1
+        with pytest.raises(RequestConflictError):
+            await world.chat(model).start(world.conversation, USER, request, "something else")
+
+    run(scenario)
+
+
+def test_failed_turn_is_retried_by_the_same_request(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        request = uuid4()
+        chat = world.chat(ScriptedModel(replies=[RuntimeError("provider down"), "better now", "next"]))
+        assert isinstance(
+            (await collect(await chat.start(world.conversation, USER, request, "hi")))[-1], Failed
+        )
+        [failed] = await world.saved()
+        assert (failed.status, failed.assistant_text) == ("failed", None)
+
+        await collect(await chat.start(world.conversation, USER, request, "hi"))
+        [retried] = await world.saved()
+        assert (retried.id, retried.status) == (failed.id, "completed")
+
+    run(scenario)
+
+
+def test_failed_turn_is_not_retried_once_the_conversation_moved_on(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        request = uuid4()
+        chat = world.chat(ScriptedModel(replies=[RuntimeError("provider down"), "next"]))
+        await collect(await chat.start(world.conversation, USER, request, "hi"))
+        await collect(await chat.start(world.conversation, USER, uuid4(), "never mind"))
+        with pytest.raises(RequestConflictError):
+            await chat.start(world.conversation, USER, request, "hi")
+
+    run(scenario)
+
+
+def test_tool_01_slow_answer_is_cut_off(run: Run, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(chat_module, "TURN_TIMEOUT_SECONDS", 0.2)
+
+    async def scenario(world: World) -> None:
+        chat = world.chat(ScriptedModel(replies=["too late"], gate=asyncio.Event()))
+        assert isinstance(
+            (await collect(await chat.start(world.conversation, USER, uuid4(), "hi")))[-1], Failed
+        )
+        assert [turn.status for turn in await world.saved()] == ["failed"]
+
+    run(scenario)
+
+
+def test_answer_is_saved_even_if_the_client_disconnects(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        gate = asyncio.Event()
+        chat = world.chat(ScriptedModel(replies=["still here"], gate=gate))
+        events = await chat.start(world.conversation, USER, uuid4(), "hi")
+        await anext(events)
+        await events.aclose()  # type: ignore[attr-defined]  # an async generator underneath
+        gate.set()
+        await asyncio.gather(*chat._tasks)
+        assert [turn.assistant_text for turn in await world.saved()] == ["still here"]
+
+    run(scenario)
+
+
+def test_shutdown_marks_running_turns_failed(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        chat = world.chat(ScriptedModel(replies=[], gate=asyncio.Event()))
+        events = await chat.start(world.conversation, USER, uuid4(), "hi")
+        await anext(events)
+        await asyncio.sleep(0)
+        await chat.close()
+        assert isinstance((await collect(events))[-1], Failed)
+        assert [turn.status for turn in await world.saved()] == ["failed"]
+
+    run(scenario)
+
+
+def test_persist_02_crash_after_the_checkpoint_keeps_the_answer(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        request = uuid4()
+        turn = await world.turns.begin(world.conversation, USER, request, "hi")
+        assert isinstance(turn, RunningTurn)
+        model = ScriptedModel(replies=["already answered"])
+        async for _ in world.graph.astream(
+            {"turn_id": str(turn.id), "answer": None},
+            thread_config(world.conversation),
+            context=TurnContext(model, build_prompt("rules", [], "hi")),
+            stream_mode="messages",
+        ):
+            pass
+
+        # The process dies here. Until its lease runs out nobody may assume that.
+        with pytest.raises(ConversationBusyError):
+            await world.chat(model).start(world.conversation, USER, request, "hi")
+        await world.expire_leases()
+        events = await collect(await world.chat(model).start(world.conversation, USER, request, "hi"))
+
+        assert isinstance(events[-1], Completed)
+        assert (events[-1].turn.id, events[-1].turn.assistant_text) == (turn.id, "already answered")
+        assert len(model.calls) == 1
+        assert len(await world.saved()) == 1
+
+    run(scenario)
+
+
+def test_persist_02_crash_before_the_answer_runs_the_same_turn_again(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        model = ScriptedModel(replies=["turn one", "turn two"])
+        await collect(await world.chat(model).start(world.conversation, USER, uuid4(), "one"))
+        request = uuid4()
+        crashed = await world.turns.begin(world.conversation, USER, request, "two")
+        assert isinstance(crashed, RunningTurn)
+        await world.expire_leases()
+
+        await collect(await world.chat(model).start(world.conversation, USER, request, "two"))
+
+        # In particular, the answer of turn one, still in the checkpoint, was not taken for turn two.
+        assert [turn.assistant_text for turn in await world.saved()] == ["turn one", "turn two"]
+        assert await world.turns.complete(crashed, "from the crashed attempt") is None
+
+    run(scenario)
+
+
+def test_conversation_cannot_be_deleted_while_answering(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        await world.turns.begin(world.conversation, USER, uuid4(), "hi")
+        with pytest.raises(ConversationBusyError):
+            await delete_conversation(world.conversations, world.checkpointer, world.conversation, USER)
+        assert not await world.conversations.delete(world.conversation, USER)
+
+        await world.expire_leases()
+        await delete_conversation(world.conversations, world.checkpointer, world.conversation, USER)
+        assert not await world.conversations.exists(world.conversation, USER)
+
+    run(scenario)
+
+
+def test_auth_01_nobody_chats_in_another_users_conversation(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        chat = world.chat(ScriptedModel(replies=[]))
+        with pytest.raises(ConversationNotFoundError):
+            await chat.start(world.conversation, uuid4(), uuid4(), "hi")
+        assert await world.saved() == []
+
+    run(scenario)
+
+
+def test_without_a_model_nothing_is_started(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        with pytest.raises(ChatUnavailableError):
+            await world.chat(None).start(world.conversation, USER, uuid4(), "hi")
+        assert await world.saved() == []
+
+    run(scenario)

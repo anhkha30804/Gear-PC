@@ -13,7 +13,9 @@ _ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
 class Settings(BaseSettings):
     """Defaults are the local Compose stack. URLs that may hold a password are secret, to stay out of logs."""
 
-    model_config = SettingsConfigDict(env_prefix="AGENT_", env_file=_ENV_FILE, extra="ignore")
+    model_config = SettingsConfigDict(
+        env_prefix="AGENT_", env_file=_ENV_FILE, env_ignore_empty=True, extra="ignore"
+    )
 
     host: str = "127.0.0.1"
     port: int = Field(default=8000, ge=1, le=65535)
@@ -23,3 +25,7 @@ class Settings(BaseSettings):
     redis_url: SecretStr = SecretStr("redis://localhost:6379/0")
     jwks_uri: str = "http://localhost:8081/.well-known/jwks.json"
     jwt_issuer: str = "http://identity-service"
+    llm_model: str = "gemini-3.5-flash-lite"
+    llm_api_key: SecretStr | None = None
+    # Only for a gateway in front of Gemini; empty means Google's own API.
+    llm_base_url: str | None = None

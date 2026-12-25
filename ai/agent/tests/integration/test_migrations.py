@@ -31,8 +31,9 @@ def add_turn(
     request_id: UUID | None = None,
 ) -> None:
     db.execute(
-        "INSERT INTO conversation_turns (id, conversation_id, request_id, turn_no, status, user_text)"
-        " VALUES (%s, %s, %s, %s, %s, 'hi')",
+        "INSERT INTO conversation_turns"
+        " (id, conversation_id, request_id, turn_no, status, user_text, lease_expires_at)"
+        " VALUES (%s, %s, %s, %s, %s, 'hi', now())",
         (uuid4(), conversation_id, request_id or uuid4(), turn_no, status),
     )
 

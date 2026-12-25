@@ -32,8 +32,9 @@ strict = true
 files = ["agent/src", "agent/tests", "agent/migrations"]
 plugins = ["pydantic.mypy"]
 explicit_package_bases = true
-mypy_path = ["agent/src"]
+mypy_path = ["agent/src", "agent/tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["agent/tests"]
+pythonpath = ["agent/tests"]
 addopts = "--import-mode=importlib"

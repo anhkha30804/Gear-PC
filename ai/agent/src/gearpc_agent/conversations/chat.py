@@ -1,0 +1,180 @@
+"""Answers a turn. The work runs on its own, so a client that disconnects still finds the answer saved."""
+
+import asyncio
+import logging
+import time
+from collections.abc import AsyncIterator
+from dataclasses import dataclass
+from uuid import UUID
+
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import AIMessageChunk
+from langchain_core.messages.ai import UsageMetadata, add_usage
+
+from gearpc_agent.context.prompt import build_prompt
+from gearpc_agent.conversations.errors import ChatUnavailableError
+from gearpc_agent.conversations.repository import ConversationRepository, Turn
+from gearpc_agent.conversations.turns import RunningTurn, TurnRepository
+from gearpc_agent.graph.builder import AgentGraph, thread_config
+from gearpc_agent.graph.state import TurnContext
+from gearpc_agent.prompts import system_prompt
+
+logger = logging.getLogger(__name__)
+
+# Must stay below turns.LEASE_SECONDS, with room to save the answer.
+TURN_TIMEOUT_SECONDS = 45
+
+
+@dataclass(frozen=True)
+class Started:
+    turn_id: UUID
+    turn_no: int
+
+
+@dataclass(frozen=True)
+class Delta:
+    """A piece of the answer, for display only. The text in `Completed` is the final one."""
+
+    text: str
+
+
+@dataclass(frozen=True)
+class Completed:
+    turn: Turn
+
+
+@dataclass(frozen=True)
+class Failed:
+    """Sending the same request again retries the turn."""
+
+
+type ChatEvent = Started | Delta | Completed | Failed
+# None marks the end of the stream.
+type EventQueue = asyncio.Queue[ChatEvent | None]
+
+
+class ChatService:
+    def __init__(
+        self,
+        conversations: ConversationRepository,
+        turns: TurnRepository,
+        graph: AgentGraph,
+        model: BaseChatModel | None,
+    ) -> None:
+        self._conversations = conversations
+        self._turns = turns
+        self._graph = graph
+        self._model = model
+        # asyncio keeps only weak references to tasks; without this set a running turn could vanish.
+        self._tasks: set[asyncio.Task[None]] = set()
+
+    async def start(
+        self, conversation_id: UUID, user_id: UUID, request_id: UUID, user_text: str
+    ) -> AsyncIterator[ChatEvent]:
+        """Starts the turn and returns its events. Refusals are raised here, before the stream."""
+        if self._model is None:
+            raise ChatUnavailableError
+        await self.recover(conversation_id, user_id)
+        turn = await self._turns.begin(conversation_id, user_id, request_id, user_text)
+        events: EventQueue = asyncio.Queue()
+        events.put_nowait(Started(turn.id, turn.turn_no))
+        if isinstance(turn, Turn):
+            events.put_nowait(Completed(turn))
+            events.put_nowait(None)
+        else:
+            task = asyncio.create_task(self._run(turn, user_id, user_text, self._model, events))
+            self._tasks.add(task)
+            task.add_done_callback(self._tasks.discard)
+        return _read(events)
+
+    async def recover(self, conversation_id: UUID, user_id: UUID) -> None:
+        """Settles a turn whose process died: keeps the answer if the graph saved it, else fails it."""
+        turn = await self._turns.find_abandoned(conversation_id, user_id)
+        if turn is None:
+            return
+        state = (await self._graph.aget_state(thread_config(conversation_id))).values
+        answer = state.get("answer") if state.get("turn_id") == str(turn.id) else None
+        logger.warning("Recovered turn %s: %s", turn.id, "answer kept" if answer else "failed")
+        if answer:
+            await self._turns.complete(turn, answer)
+        else:
+            await self._turns.fail(turn)
+
+    async def close(self) -> None:
+        """Stops the turns still running and marks them failed."""
+        tasks = list(self._tasks)
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+    async def _run(
+        self, turn: RunningTurn, user_id: UUID, user_text: str, model: BaseChatModel, events: EventQueue
+    ) -> None:
+        try:
+            async with asyncio.timeout(TURN_TIMEOUT_SECONDS):
+                answer = await self._answer(turn, user_id, user_text, model, events)
+            saved = await self._turns.complete(turn, answer)
+            events.put_nowait(Completed(saved) if saved else Failed())
+        except asyncio.CancelledError:
+            await self._fail(turn, events)
+            raise
+        except Exception:
+            # Whatever went wrong, the turn must not stay running and the client must be told.
+            logger.exception("Turn %s failed", turn.id)
+            await self._fail(turn, events)
+        finally:
+            events.put_nowait(None)
+
+    async def _answer(
+        self, turn: RunningTurn, user_id: UUID, user_text: str, model: BaseChatModel, events: EventQueue
+    ) -> str:
+        history = await self._conversations.history_before(turn.conversation_id, user_id, turn.turn_no)
+        prompt = build_prompt(system_prompt(), history, user_text)
+
+        started_at = time.monotonic()
+        first_token_after: float | None = None
+        usage: UsageMetadata | None = None
+        answer = ""
+        async for _, payload in self._graph.astream(
+            {"turn_id": str(turn.id), "answer": None},
+            thread_config(turn.conversation_id),
+            context=TurnContext(model, prompt),
+            stream_mode=["messages", "values"],
+        ):
+            if isinstance(payload, dict):  # "values": the state after a step
+                answer = payload["answer"] or ""
+                continue
+            chunk = payload[0]
+            if not isinstance(chunk, AIMessageChunk):
+                continue
+            usage = add_usage(usage, chunk.usage_metadata)
+            if chunk.text:
+                first_token_after = first_token_after or time.monotonic() - started_at
+                events.put_nowait(Delta(chunk.text))
+
+        # Sizes and times only: what the user and the assistant said stays out of the log.
+        logger.info(
+            "Turn %s answered: history_turns=%d estimated_input=%d input=%s output=%s"
+            " first_token=%.1fs total=%.1fs",
+            turn.id,
+            prompt.history_turns,
+            prompt.estimated_tokens,
+            usage["input_tokens"] if usage else None,
+            usage["output_tokens"] if usage else None,
+            first_token_after or 0,
+            time.monotonic() - started_at,
+        )
+        return answer
+
+    async def _fail(self, turn: RunningTurn, events: EventQueue) -> None:
+        try:
+            await self._turns.fail(turn)
+        except Exception:
+            # The database is unreachable: `recover` settles the turn once its lease runs out.
+            logger.exception("Turn %s could not be marked failed", turn.id)
+        events.put_nowait(Failed())
+
+
+async def _read(events: EventQueue) -> AsyncIterator[ChatEvent]:
+    while (event := await events.get()) is not None:
+        yield event

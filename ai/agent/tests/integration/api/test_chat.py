@@ -1,0 +1,121 @@
+import asyncio
+import json
+from collections.abc import Iterator
+from typing import Annotated, Any
+from uuid import UUID, uuid4
+
+import psycopg
+import pytest
+from alembic import command
+from alembic.config import Config
+from fakes import ScriptedModel
+from fastapi import Header
+from fastapi.testclient import TestClient
+from pydantic import SecretStr
+
+from gearpc_agent.api.auth import current_user
+from gearpc_agent.config import Settings
+from gearpc_agent.main import create_app
+
+URL = "/api/v1/conversations"
+USER = {"X-User": str(uuid4())}
+
+
+def user_from_header(x_user: Annotated[UUID, Header()]) -> UUID:
+    return x_user
+
+
+@pytest.fixture
+def database_url(alembic_config: Config) -> str:
+    command.upgrade(alembic_config, "head")
+    return str(alembic_config.attributes["database_url"])
+
+
+def make_client(database_url: str, key: str | None, *replies: str | Exception) -> TestClient:
+    settings = Settings(
+        database_url=SecretStr(database_url), llm_api_key=SecretStr(key) if key else None, llm_base_url=None
+    )
+    app = create_app(settings, create_model=lambda _: ScriptedModel(replies=list(replies)))
+    app.dependency_overrides[current_user] = user_from_header
+    return TestClient(app, backend_options={"loop_factory": asyncio.SelectorEventLoop})
+
+
+@pytest.fixture
+def client(database_url: str) -> Iterator[TestClient]:
+    with make_client(database_url, "unused", "xin chào", RuntimeError("secret provider detail")) as client:
+        yield client
+
+
+def new_conversation(client: TestClient) -> str:
+    return str(client.post(URL, headers=USER).json()["data"]["id"])
+
+
+def send(client: TestClient, conversation_id: str, **body: Any) -> Any:
+    body = {"request_id": str(uuid4()), "message": "hi", **body}
+    return client.post(f"{URL}/{conversation_id}/chat", headers=USER, json=body)
+
+
+def parse(text: str) -> list[tuple[str, dict[str, Any]]]:
+    frames = [frame.split("\n") for frame in text.strip().split("\n\n")]
+    return [(name.removeprefix("event: "), json.loads(data.removeprefix("data: "))) for name, data in frames]
+
+
+def test_stream_format(client: TestClient) -> None:
+    response = send(client, new_conversation(client))
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    events = parse(response.text)
+    assert [name for name, _ in events] == ["start", "delta", "delta", "completed"]
+    assert all(set(body) == {"data", "message", "errors"} for _, body in events)
+    assert events[0][1]["data"]["turn_no"] == 1
+    assert events[1][1]["data"] == {"text": "xin "}
+    assert events[-1][1]["data"]["assistant_text"] == "xin chào"
+
+
+def test_failure_is_an_event_without_internal_details(client: TestClient) -> None:
+    conversation_id = new_conversation(client)
+    send(client, conversation_id)
+    response = send(client, conversation_id)
+    name, body = parse(response.text)[-1]
+    assert (name, body["data"], body["message"]) == ("error", None, "AI_RUN_FAILED")
+    assert "secret" not in response.text
+
+
+@pytest.mark.parametrize("message", ["", "   ", "a" * 4_001, "a\x00b"])
+def test_unusable_message_is_refused(client: TestClient, message: str) -> None:
+    response = send(client, new_conversation(client), message=message)
+    assert (response.status_code, response.json()["message"]) == (400, "VALIDATION_ERROR")
+    assert response.json()["errors"][0]["field"] == "message"
+
+
+def test_unknown_conversation(client: TestClient) -> None:
+    response = send(client, str(uuid4()))
+    assert (response.status_code, response.json()["message"]) == (404, "NOT_FOUND")
+
+
+def test_busy_conversation_and_recovery_when_reading(client: TestClient, database_url: str) -> None:
+    conversation_id = new_conversation(client)
+    with psycopg.connect(database_url, autocommit=True) as db:
+        db.execute(
+            "INSERT INTO conversation_turns"
+            " (id, conversation_id, request_id, turn_no, status, user_text, lease_expires_at)"
+            " VALUES (%s, %s, %s, 1, 'running', 'hi', now() + interval '1 minute')",
+            (uuid4(), conversation_id, uuid4()),
+        )
+        response = send(client, conversation_id)
+        assert (response.status_code, response.json()["message"]) == (409, "AI_CONVERSATION_BUSY")
+        assert client.delete(f"{URL}/{conversation_id}", headers=USER).status_code == 409
+
+        def statuses() -> list[str]:
+            turns = client.get(f"{URL}/{conversation_id}/turns", headers=USER).json()["data"]["items"]
+            return [turn["status"] for turn in turns]
+
+        assert statuses() == ["running"]
+        db.execute("UPDATE conversation_turns SET lease_expires_at = now() - interval '1 second'")
+        assert statuses() == ["failed"]
+
+
+def test_missing_key_disables_only_the_chat(database_url: str) -> None:
+    with make_client(database_url, None) as client:
+        response = send(client, new_conversation(client))
+    assert (response.status_code, response.json()["message"]) == (503, "SERVICE_UNAVAILABLE")

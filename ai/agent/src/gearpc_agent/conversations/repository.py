@@ -1,14 +1,20 @@
-"""SQL for conversations and turns. Every method is limited to the owner's data."""
+"""SQL for conversations and for reading their turns. Every method is limited to the owner's data."""
 
 from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
+from typing import Any
 from uuid import UUID, uuid4
 
+from psycopg import AsyncConnection
 from psycopg.rows import class_row
 from psycopg_pool import AsyncConnectionPool
 
 from gearpc_agent.context.window import MAX_HISTORY_TURNS, CompletedTurn
+
+TURN_COLUMNS = "id, turn_no, status, user_text, assistant_text, created_at, completed_at"
+# A running turn whose lease ran out belongs to a process that is gone.
+_ANSWERING = "status = 'running' AND lease_expires_at >= now()"
 
 
 class TurnStatus(StrEnum):
@@ -38,7 +44,7 @@ class Turn:
 
 
 class ConversationRepository:
-    def __init__(self, pool: AsyncConnectionPool) -> None:
+    def __init__(self, pool: AsyncConnectionPool[AsyncConnection[Any]]) -> None:
         self._pool = pool
 
     async def create(self, user_id: UUID) -> Conversation:
@@ -66,19 +72,20 @@ class ConversationRepository:
             )
             return await cursor.fetchall()
 
+    async def exists(self, conversation_id: UUID, user_id: UUID) -> bool:
+        async with self._pool.connection() as connection:
+            return await self._owns(connection, conversation_id, user_id)
+
     async def latest_turns(
         self, conversation_id: UUID, user_id: UUID, *, before_turn_no: int | None, limit: int
     ) -> list[Turn] | None:
         """Newest first. None when the user has no such conversation."""
         async with self._pool.connection() as connection:
-            owned = await connection.execute(
-                "SELECT 1 FROM conversations WHERE id = %s AND user_id = %s", (conversation_id, user_id)
-            )
-            if await owned.fetchone() is None:
+            if not await self._owns(connection, conversation_id, user_id):
                 return None
             async with connection.cursor(row_factory=class_row(Turn)) as cursor:
                 await cursor.execute(
-                    "SELECT id, turn_no, status, user_text, assistant_text, created_at, completed_at"
+                    f"SELECT {TURN_COLUMNS}"  # noqa: S608
                     " FROM conversation_turns WHERE conversation_id = %(conversation_id)s"
                     " AND (%(before)s::bigint IS NULL OR turn_no < %(before)s)"
                     " ORDER BY turn_no DESC LIMIT %(limit)s",
@@ -101,10 +108,28 @@ class ConversationRepository:
             )
             return (await cursor.fetchall())[::-1]
 
+    async def is_answering(self, conversation_id: UUID) -> bool:
+        async with self._pool.connection() as connection:
+            found = await connection.execute(
+                f"SELECT 1 FROM conversation_turns WHERE conversation_id = %s AND {_ANSWERING}",  # noqa: S608
+                (conversation_id,),
+            )
+            return await found.fetchone() is not None
+
     async def delete(self, conversation_id: UUID, user_id: UUID) -> bool:
-        """Deletes the conversation and its turns. False when the user has no such conversation."""
+        """Deletes the conversation and its turns. False when there is none, or a turn is being answered."""
         async with self._pool.connection() as connection:
             deleted = await connection.execute(
-                "DELETE FROM conversations WHERE id = %s AND user_id = %s", (conversation_id, user_id)
+                "DELETE FROM conversations WHERE id = %s AND user_id = %s AND NOT EXISTS ("  # noqa: S608
+                " SELECT 1 FROM conversation_turns"
+                f" WHERE conversation_id = conversations.id AND {_ANSWERING})",
+                (conversation_id, user_id),
             )
             return deleted.rowcount == 1
+
+    @staticmethod
+    async def _owns(connection: AsyncConnection[Any], conversation_id: UUID, user_id: UUID) -> bool:
+        found = await connection.execute(
+            "SELECT 1 FROM conversations WHERE id = %s AND user_id = %s", (conversation_id, user_id)
+        )
+        return await found.fetchone() is not None

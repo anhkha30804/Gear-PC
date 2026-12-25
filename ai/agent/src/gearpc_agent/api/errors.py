@@ -10,6 +10,12 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from gearpc_agent.api.envelope import ApiResponse, ErrorDetail
+from gearpc_agent.conversations.errors import (
+    ChatUnavailableError,
+    ConversationBusyError,
+    ConversationNotFoundError,
+    RequestConflictError,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -20,6 +26,9 @@ class ErrorCode(Enum):
     UNAUTHORIZED = (HTTPStatus.UNAUTHORIZED, "Unauthorized")
     NOT_FOUND = (HTTPStatus.NOT_FOUND, "Resource not found")
     METHOD_NOT_ALLOWED = (HTTPStatus.METHOD_NOT_ALLOWED, "Method not allowed")
+    CONFLICT = (HTTPStatus.CONFLICT, "Resource conflict")
+    AI_CONVERSATION_BUSY = (HTTPStatus.CONFLICT, "The previous message is still being answered")
+    AI_RUN_FAILED = (HTTPStatus.BAD_GATEWAY, "The assistant could not answer")
     INTERNAL_ERROR = (HTTPStatus.INTERNAL_SERVER_ERROR, "Internal server error")
     SERVICE_UNAVAILABLE = (HTTPStatus.SERVICE_UNAVAILABLE, "Downstream service unavailable")
 
@@ -40,6 +49,13 @@ class ApiError(Exception):
         self.code = code
 
 
+_CODE_BY_REFUSAL: dict[type[Exception], ErrorCode] = {
+    ConversationNotFoundError: ErrorCode.NOT_FOUND,
+    ConversationBusyError: ErrorCode.AI_CONVERSATION_BUSY,
+    RequestConflictError: ErrorCode.CONFLICT,
+    ChatUnavailableError: ErrorCode.SERVICE_UNAVAILABLE,
+}
+
 _CODE_BY_STATUS = {
     code.status: code for code in (ErrorCode.BAD_REQUEST, ErrorCode.NOT_FOUND, ErrorCode.METHOD_NOT_ALLOWED)
 }
@@ -57,6 +73,12 @@ def register_error_handlers(app: FastAPI) -> None:
     async def handle_api_error(_: Request, exc: ApiError) -> JSONResponse:
         headers = {"WWW-Authenticate": "Bearer"} if exc.code is ErrorCode.UNAUTHORIZED else None
         return error_response(exc.code, headers=headers)
+
+    async def handle_refusal(_: Request, exc: Exception) -> JSONResponse:
+        return error_response(_CODE_BY_REFUSAL[type(exc)])
+
+    for refusal in _CODE_BY_REFUSAL:
+        app.add_exception_handler(refusal, handle_refusal)
 
     @app.exception_handler(HTTPException)
     async def handle_http(_: Request, exc: HTTPException) -> JSONResponse:

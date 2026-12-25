@@ -127,13 +127,27 @@ def test_auth_02_conversations_of_one_user_do_not_mix(client: TestClient, databa
     assert get_turns(client, user_id, second) == ([], False)
 
 
-def test_delete_removes_the_conversation(client: TestClient) -> None:
+def test_delete_removes_the_conversation_and_its_checkpoints(client: TestClient, database_url: str) -> None:
     user_id = uuid4()
-    conversation_id = create(client, user_id)
+    conversation_id, other = create(client, user_id), create(client, uuid4())
+    with psycopg.connect(database_url) as db:
+        for thread_id in (conversation_id, other):
+            db.execute(
+                "INSERT INTO checkpoints (thread_id, checkpoint_id, checkpoint) VALUES (%s, '1', '{}')",
+                (thread_id,),
+            )
+
+    # A stranger's attempt must not wipe the checkpoints either.
+    assert client.delete(f"{URL}/{conversation_id}", headers=as_user(uuid4())).status_code == 404
+    with psycopg.connect(database_url) as db:
+        assert db.execute("SELECT count(*) FROM checkpoints").fetchone() == (2,)
+
     deleted = client.delete(f"{URL}/{conversation_id}", headers=as_user(user_id))
     assert (deleted.status_code, deleted.content) == (204, b"")
     assert client.delete(f"{URL}/{conversation_id}", headers=as_user(user_id)).status_code == 404
     assert client.get(URL, headers=as_user(user_id)).json()["data"]["items"] == []
+    with psycopg.connect(database_url) as db:
+        assert db.execute("SELECT thread_id FROM checkpoints").fetchall() == [(other,)]
 
 
 @pytest.mark.parametrize("params", [{"size": 0}, {"size": 51}, {"page": -1}, {"page": 10_001}])

@@ -2,20 +2,31 @@
 
 import logging
 import sys
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 
 import uvicorn
 from fastapi import FastAPI
 from jwt import PyJWKClient
+from langchain_core.language_models import BaseChatModel
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from psycopg import AsyncConnection
+from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool
 from redis.asyncio import Redis
 
+from gearpc_agent.api import chat as chat_api
 from gearpc_agent.api import conversations, health
 from gearpc_agent.api.auth import TokenVerifier
 from gearpc_agent.api.errors import register_error_handlers
 from gearpc_agent.config import Settings
+from gearpc_agent.conversations.chat import ChatService
 from gearpc_agent.conversations.repository import ConversationRepository
+from gearpc_agent.conversations.turns import TurnRepository
+from gearpc_agent.graph.builder import build_graph
+from gearpc_agent.llm.gemini import create_chat_model
+
+logger = logging.getLogger(__name__)
 
 API_PREFIX = "/api/v1"
 STARTUP_TIMEOUT_SECONDS = 10
@@ -24,10 +35,17 @@ AUTH_TIMEOUT_SECONDS = 3
 EVENT_LOOP = "asyncio:SelectorEventLoop" if sys.platform == "win32" else "auto"
 
 
-def create_app(settings: Settings) -> FastAPI:
+def create_app(
+    settings: Settings, create_model: Callable[[Settings], BaseChatModel] = create_chat_model
+) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        pool = AsyncConnectionPool(settings.database_url.get_secret_value(), open=False)
+        # LangGraph's checkpointer requires these connection settings.
+        pool: AsyncConnectionPool[AsyncConnection[DictRow]] = AsyncConnectionPool(
+            settings.database_url.get_secret_value(),
+            kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row},
+            open=False,
+        )
         redis = Redis.from_url(
             settings.redis_url.get_secret_value(),
             decode_responses=True,
@@ -36,11 +54,27 @@ def create_app(settings: Settings) -> FastAPI:
         )
         try:
             await pool.open(wait=True, timeout=STARTUP_TIMEOUT_SECONDS)
+            checkpointer = AsyncPostgresSaver(pool)
+            # Creates or updates LangGraph's own tables; Alembic does not manage them.
+            await checkpointer.setup()
+            app.state.checkpointer = checkpointer
             app.state.conversations = ConversationRepository(pool)
+            if settings.llm_api_key is None:
+                logger.warning("AGENT_LLM_API_KEY is not set: chat answers 503, everything else works")
+            chat = ChatService(
+                app.state.conversations,
+                TurnRepository(pool),
+                build_graph(checkpointer),
+                create_model(settings) if settings.llm_api_key else None,
+            )
+            app.state.chat = chat
             app.state.token_verifier = TokenVerifier(
                 PyJWKClient(settings.jwks_uri, timeout=AUTH_TIMEOUT_SECONDS), settings.jwt_issuer, redis
             )
-            yield
+            try:
+                yield
+            finally:
+                await chat.close()
         finally:
             await redis.aclose()
             await pool.close()
@@ -49,6 +83,7 @@ def create_app(settings: Settings) -> FastAPI:
     register_error_handlers(app)
     app.include_router(health.router)
     app.include_router(conversations.router, prefix=API_PREFIX)
+    app.include_router(chat_api.router, prefix=API_PREFIX)
     return app
 
 
