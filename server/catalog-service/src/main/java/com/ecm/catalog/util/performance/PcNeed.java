@@ -8,7 +8,7 @@ public enum PcNeed {
     OFFICE("Văn phòng, học tập", CardMinimum.INTEGRATED, 4, 8, 256,
             new Weights(0, 60, 25, 15), GpuScore.NONE, CpuScore.FAST_CORE),
     CODING("Lập trình", CardMinimum.INTEGRATED, 6, 16, 512,
-            new Weights(5, 55, 30, 10), GpuScore.GAME, CpuScore.MULTI_CORE),
+            new Weights(0, 60, 30, 10), GpuScore.NONE, CpuScore.MULTI_CORE),
     DATA_VM("Docker, máy ảo, xử lý dữ liệu", CardMinimum.INTEGRATED, 8, 32, 1000,
             new Weights(5, 50, 35, 10), GpuScore.COMPUTE, CpuScore.MULTI_CORE),
     GAMING_ESPORTS("Game nhẹ (Valorant, CS2, LoL)", CardMinimum.vram(4), 6, 16, 512,

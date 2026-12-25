@@ -15,10 +15,10 @@ public final class BuildProposals {
 
     private static final double CHEAPER_PRICE = 0.9;
     private static final double CHEAPER_MIN_SCORE = 0.9;
-    private static final double LEANING_MIN_GAIN = 1.05;
+    private static final double LEANING_MIN_GAIN = 1.1;
     // The least served need is listed this many more times, so the build leans towards it without forgetting the others
     private static final int LEANING_WEIGHT = 2;
-    private static final double NEWER_PLATFORM_MIN_SCORE = 0.85;
+    private static final double NEWER_PLATFORM_MIN_SCORE = 0.9;
     // Sockets that take DDR5 and still get new CPUs
     private static final Set<String> NEWER_SOCKETS = Set.of("AM5", "LGA1851");
 

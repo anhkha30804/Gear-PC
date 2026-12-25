@@ -34,6 +34,10 @@ final class BuildScorer {
     private static final int CURRENT_PCIE_GENERATION = 4;
     // An i5-12400 is all an office PC can use
     private static final double ENOUGH_FOR_OFFICE = 58;
+    // An i5-14600K compiles fast enough for nearly every programmer: it earns 90 points, and the many cores beyond it share
+    // the last 10. Counted in full, they once paired an i9 with a GTX 1660 SUPER for light games and programming.
+    private static final double ENOUGH_FOR_CODING = 45.7;
+    private static final double ENOUGH_FOR_CODING_POINTS = 90;
     // CPU score a card needs at 1080p: 40 + 0.4 x the score of the card
     private static final double CPU_BASE = 40;
     private static final double CPU_PER_GPU_POINT = 0.4;
@@ -130,7 +134,18 @@ final class BuildScorer {
         if (score == null) {
             return null;
         }
-        return need == PcNeed.OFFICE ? Math.min(FULL, score.doubleValue() / ENOUGH_FOR_OFFICE * FULL) : score.doubleValue();
+        return switch (need) {
+            case OFFICE -> Math.min(FULL, score.doubleValue() / ENOUGH_FOR_OFFICE * FULL);
+            case CODING -> codingPoints(score.doubleValue());
+            default -> score.doubleValue();
+        };
+    }
+
+    private static double codingPoints(double score) {
+        if (score <= ENOUGH_FOR_CODING) {
+            return score / ENOUGH_FOR_CODING * ENOUGH_FOR_CODING_POINTS;
+        }
+        return ENOUGH_FOR_CODING_POINTS + (score - ENOUGH_FOR_CODING) / (FULL - ENOUGH_FOR_CODING) * (FULL - ENOUGH_FOR_CODING_POINTS);
     }
 
     private static Double gpuPoints(PcNeed need, GpuPerformance gpu) {
