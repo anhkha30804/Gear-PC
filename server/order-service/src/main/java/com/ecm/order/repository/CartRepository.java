@@ -23,4 +23,12 @@ public interface CartRepository extends JpaRepository<Cart, UUID> {
     @Modifying
     @Query(value = "INSERT INTO carts (customer_id) VALUES (:customerId) ON CONFLICT (customer_id) DO NOTHING", nativeQuery = true)
     void insertIfAbsent(@Param("customerId") UUID customerId);
+
+    /** Returns 0 when the customer confirmed this addition before. */
+    @Modifying
+    @Query(value = """
+            INSERT INTO cart_additions (customer_id, idempotency_key) VALUES (:customerId, :key)
+            ON CONFLICT (customer_id, idempotency_key) DO NOTHING
+            """, nativeQuery = true)
+    int recordAddition(@Param("customerId") UUID customerId, @Param("key") UUID key);
 }

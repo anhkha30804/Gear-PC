@@ -2,6 +2,8 @@ package com.ecm.catalog.repository;
 
 import com.ecm.catalog.entity.PcBuildEntity;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
@@ -29,6 +31,10 @@ public interface PcBuildRepository extends JpaRepository<PcBuildEntity, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT b FROM PcBuildEntity b WHERE b.id = :id")
     Optional<PcBuildEntity> findByIdForUpdate(@Param("id") UUID id);
+
+    long countByCustomerIdAndSavedAtIsNotNull(UUID customerId);
+
+    Page<PcBuildEntity> findByCustomerIdAndSavedAtIsNotNullOrderBySavedAtDesc(UUID customerId, Pageable pageable);
 
     /** The versions and items go with their build, by the foreign keys. */
     @Modifying

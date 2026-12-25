@@ -4,6 +4,7 @@ import com.ecm.common.exception.BusinessException;
 import com.ecm.common.exception.ExternalServiceException;
 import com.ecm.common.response.ApiResponse;
 import com.ecm.order.client.CatalogServiceClient;
+import com.ecm.order.dto.request.AddAllToCartRequest;
 import com.ecm.order.dto.request.AddToCartRequest;
 import com.ecm.order.dto.request.UpdateCartItemRequest;
 import com.ecm.order.dto.response.CartItemResponse;
@@ -147,6 +148,57 @@ class CartServiceTest {
         when(catalogClient.getCartVariantDetails(anyList())).thenThrow(mock(FeignException.class));
 
         assertThrows(ExternalServiceException.class, () -> service.addItem(CUSTOMER, new AddToCartRequest(VARIANT, 1)));
+    }
+
+    // ---- add several, confirmed together ----
+
+    private static AddAllToCartRequest several(long expectedTotal) {
+        return new AddAllToCartRequest(UUID.randomUUID(), List.of(new AddToCartRequest(VARIANT, 1), new AddToCartRequest(OTHER_VARIANT, 2)),
+                expectedTotal);
+    }
+
+    private OrderErrorCode refusalOf(AddAllToCartRequest request) {
+        BusinessException ex = assertThrows(BusinessException.class, () -> service.addAll(CUSTOMER, request));
+        verify(cartItemRepository, never()).saveAll(any());
+        return (OrderErrorCode) ex.getErrorCode();
+    }
+
+    @Test
+    void addAllAddsToWhatTheCartHolds() {
+        when(cartRepository.recordAddition(any(), any())).thenReturn(1);
+        catalogReturns(variant(VARIANT, 1000, 10, true), variant(OTHER_VARIANT, 500, 10, true));
+        CartItem existing = line(VARIANT, 3);
+        when(cartItemRepository.findByCartId(CART_ID)).thenReturn(List.of(existing));
+
+        service.addAll(CUSTOMER, several(2000));
+
+        assertEquals(4, existing.getQuantity());
+        verify(cartItemRepository).saveAll(any());
+    }
+
+    @Test
+    void addAllChangesNothingTheSecondTime() {
+        when(cartRepository.recordAddition(any(), any())).thenReturn(0);
+
+        service.addAll(CUSTOMER, several(2000));
+
+        verify(cartItemRepository, never()).saveAll(any());
+    }
+
+    @Test
+    void addAllTakesAllOrNothingAndNamesWhatIsWrong() {
+        when(cartRepository.recordAddition(any(), any())).thenReturn(1);
+        catalogReturns(variant(VARIANT, 1000, 10, true), variant(OTHER_VARIANT, 500, 1, true));
+        assertEquals(OrderErrorCode.INSUFFICIENT_STOCK, refusalOf(several(2000)));
+        assertEquals(OrderErrorCode.CART_PRICE_CHANGED, refusalOf(several(1999)));
+
+        catalogReturns(variant(VARIANT, 1000, 10, true), variant(OTHER_VARIANT, 0, 10, true));
+        assertEquals(OrderErrorCode.VARIANT_NOT_AVAILABLE, refusalOf(several(1000)));
+        catalogReturns(variant(VARIANT, 1000, 10, true));
+        assertEquals(OrderErrorCode.VARIANT_NOT_AVAILABLE, refusalOf(several(1000)));
+        catalogReturns(variant(VARIANT, 1000, 10, true), variant(OTHER_VARIANT, 500, 10, false));
+        BusinessException ex = assertThrows(BusinessException.class, () -> service.addAll(CUSTOMER, several(2000)));
+        assertTrue(ex.getMessage().endsWith(": Product"));
     }
 
     // ---- UC-CART-002 update ----

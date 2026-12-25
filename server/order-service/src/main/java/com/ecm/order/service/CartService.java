@@ -1,6 +1,7 @@
 package com.ecm.order.service;
 
 import com.ecm.common.exception.BusinessException;
+import com.ecm.order.dto.request.AddAllToCartRequest;
 import com.ecm.order.dto.request.AddToCartRequest;
 import com.ecm.order.dto.request.UpdateCartItemRequest;
 import com.ecm.order.dto.response.CartResponse;
@@ -16,10 +17,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /** The shopping cart of a customer: UC-CART-001..003. A customer has exactly one cart, created on first use. */
@@ -54,6 +58,40 @@ public class CartService {
         requireQuantity(variant, quantity);
         item.setQuantity((int) quantity);
         cartItemRepository.save(item);
+        return toResponse(cart);
+    }
+
+    /** Adds everything or nothing, at the price the customer confirmed, and once per confirmation. */
+    @Transactional
+    public CartResponse addAll(UUID customerId, AddAllToCartRequest request) {
+        // 1. A confirmation sent again only shows the cart; the lock makes a concurrent one wait for the first
+        Cart cart = lockOrCreateCart(customerId);
+        if (cartRepository.recordAddition(customerId, request.idempotencyKey()) == 0) {
+            return toResponse(cart);
+        }
+
+        // 2. Every product must be on sale, at the total the customer saw
+        Map<UUID, Integer> wanted = new LinkedHashMap<>();
+        request.items().forEach(item -> wanted.merge(item.productVariantId(), item.quantity(), Integer::sum));
+        Map<UUID, CartVariantDetailsResponse> variants = byId(wanted.keySet().stream().toList());
+        requireAll(wanted, variants, OrderErrorCode.VARIANT_NOT_AVAILABLE, id -> isOnSale(variants.get(id)));
+        long total = wanted.entrySet().stream().mapToLong(entry -> variants.get(entry.getKey()).price() * entry.getValue()).sum();
+        if (total != request.expectedTotal()) {
+            throw new BusinessException(OrderErrorCode.CART_PRICE_CHANGED, "These items now cost " + total + " VND");
+        }
+
+        // 3. Together with what the cart holds, they must not exceed the stock
+        Map<UUID, CartItem> lines = cartItemRepository.findByCartId(cart.getId()).stream()
+                .collect(Collectors.toMap(CartItem::getVariantId, Function.identity()));
+        wanted.forEach((id, quantity) -> lines.computeIfAbsent(id, variantId -> CartItem.builder().cartId(cart.getId()).variantId(variantId).build()));
+        requireAll(wanted, variants, OrderErrorCode.INSUFFICIENT_STOCK, id -> {
+            long quantity = (long) lines.get(id).getQuantity() + wanted.get(id);
+            return variants.get(id).quantity() != null && quantity <= Math.min(variants.get(id).quantity(), MAX_LINE_QUANTITY);
+        });
+
+        // 4. Add them
+        wanted.forEach((id, quantity) -> lines.get(id).setQuantity(lines.get(id).getQuantity() + quantity));
+        cartItemRepository.saveAll(wanted.keySet().stream().map(lines::get).toList());
         return toResponse(cart);
     }
 
@@ -106,6 +144,26 @@ public class CartService {
         return variant;
     }
 
+    private static boolean isOnSale(CartVariantDetailsResponse variant) {
+        // The catalog stores a price that is not published as 0
+        return variant != null && variant.sellable() && variant.price() != null && variant.price() > 0;
+    }
+
+    /** Names every product that fails, so the customer hears of all of them at once. */
+    private static void requireAll(Map<UUID, Integer> wanted, Map<UUID, CartVariantDetailsResponse> variants, OrderErrorCode error,
+                                   Predicate<UUID> passes) {
+        List<UUID> failing = wanted.keySet().stream().filter(passes.negate()).toList();
+        if (!failing.isEmpty()) {
+            String names = failing.stream().map(variants::get).filter(Objects::nonNull).map(CartVariantDetailsResponse::productName)
+                    .collect(Collectors.joining("; "));
+            throw new BusinessException(error, names.isEmpty() ? error.getDefaultMessage() : error.getDefaultMessage() + ": " + names);
+        }
+    }
+
+    private Map<UUID, CartVariantDetailsResponse> byId(List<UUID> variantIds) {
+        return variantLookup.details(variantIds).stream().collect(Collectors.toMap(CartVariantDetailsResponse::id, Function.identity()));
+    }
+
     private static void requireQuantity(CartVariantDetailsResponse variant, long quantity) {
         if (quantity > MAX_LINE_QUANTITY) {
             throw new BusinessException(OrderErrorCode.CART_QUANTITY_TOO_LARGE);
@@ -122,8 +180,7 @@ public class CartService {
         if (cartItems.isEmpty()) {
             return CartResponses.empty(cart.getId());
         }
-        Map<UUID, CartVariantDetailsResponse> variants = variantLookup.details(cartItems.stream().map(CartItem::getVariantId).toList()).stream()
-                .collect(Collectors.toMap(CartVariantDetailsResponse::id, Function.identity()));
+        Map<UUID, CartVariantDetailsResponse> variants = byId(cartItems.stream().map(CartItem::getVariantId).toList());
 
         // 2. Build the lines; only the lines on sale count towards the totals
         return CartResponses.of(cart.getId(), cartItems, variants);

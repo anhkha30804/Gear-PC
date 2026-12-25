@@ -6,7 +6,9 @@ import com.ecm.catalog.dto.request.CreateBuildRequest;
 import com.ecm.catalog.dto.request.EditBuildRequest;
 import com.ecm.catalog.dto.request.EditBuildRequest.PartChange;
 import com.ecm.catalog.dto.request.RestoreBuildRequest;
+import com.ecm.catalog.dto.request.SaveBuildRequest;
 import com.ecm.catalog.dto.response.BuildVersionResponse;
+import com.ecm.catalog.dto.response.KeptBuildResponse;
 import com.ecm.catalog.dto.response.SavedBuildsResponse;
 import com.ecm.catalog.entity.BuildOrigin;
 import com.ecm.catalog.exception.CatalogErrorCode;
@@ -15,6 +17,7 @@ import com.ecm.catalog.helper.BuildPlanner;
 import com.ecm.catalog.helper.BuildVersionAssembler;
 import com.ecm.catalog.helper.BuildVersionWriter;
 import com.ecm.catalog.helper.PartOfferLoader;
+import com.ecm.catalog.service.KeptBuildService;
 import com.ecm.catalog.service.PcBuildService;
 import com.ecm.catalog.service.UnsavedBuildExpiry;
 import com.ecm.catalog.util.builder.PartOffer.Use;
@@ -70,7 +73,7 @@ import static org.mockito.Mockito.when;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
-@Import({PcBuildService.class, UnsavedBuildExpiry.class, BuildPlanner.class, BuildPartsEditor.class, BuildVersionWriter.class,
+@Import({PcBuildService.class, KeptBuildService.class, UnsavedBuildExpiry.class, BuildPlanner.class, BuildPartsEditor.class, BuildVersionWriter.class,
         BuildVersionAssembler.class})
 @EnabledIfEnvironmentVariable(named = "SEED_TEST_JDBC_URL", matches = "jdbc:postgresql:.*")
 class PcBuildDatabaseTest {
@@ -86,6 +89,8 @@ class PcBuildDatabaseTest {
 
     @Autowired
     private PcBuildService service;
+    @Autowired
+    private KeptBuildService kept;
     @Autowired
     private UnsavedBuildExpiry expiry;
     @Autowired
@@ -237,18 +242,72 @@ class PcBuildDatabaseTest {
     void deletesOnlyOldBuildsNobodySaved() {
         UUID recent = service.create(request(20_000), customer).buildId();
         UUID old = service.create(request(20_000), customer).buildId();
-        UUID kept = service.create(request(20_000), customer).buildId();
+        UUID keptBuild = service.create(request(20_000), customer).buildId();
+        kept.keep(keptBuild,
+                new SaveBuildRequest(service.getVersions(keptBuild, 0, 1, customer).getContent().getFirst().id(), null), customer);
         UUID oldVersion = service.getVersions(old, 0, 1, customer).getContent().getFirst().id();
         service.edit(oldVersion, edit(PartSlot.GPU, TestParts.RTX_3060), customer);
-        jdbc.update("UPDATE pc_builds SET updated_at = now() - interval '31 days' WHERE id IN (?, ?)", old, kept);
-        jdbc.update("UPDATE pc_builds SET saved_at = now() WHERE id = ?", kept);
+        jdbc.update("UPDATE pc_builds SET updated_at = now() - interval '31 days' WHERE id IN (?, ?)", old, keptBuild);
 
         expiry.deleteExpired();
 
         assertEquals(0, service.getVersions(old, 0, 10, customer).getTotalElements());
         assertTrue(service.getVersions(recent, 0, 10, customer).getTotalElements() > 0);
-        assertTrue(service.getVersions(kept, 0, 10, customer).getTotalElements() > 0);
+        assertTrue(service.getVersions(keptBuild, 0, 10, customer).getTotalElements() > 0);
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM pc_build_items WHERE version_id = ?", Integer.class, oldVersion));
+    }
+
+    @Test
+    void keepsTheVersionTheCustomerChoseUntilTheyLetItGo() throws Exception {
+        SavedBuildsResponse build = service.create(request(20_000), customer);
+        UUID version = build.versions().getFirst().version().id();
+
+        assertEquals(1, atOnce(() -> kept.keep(build.buildId(), new SaveBuildRequest(version, "  Máy của Minh "), customer).version().id()).size());
+        service.edit(version, edit(PartSlot.GPU, TestParts.RTX_3060), customer);
+
+        List<KeptBuildResponse> list = kept.list(0, 20, customer).getContent();
+        assertEquals(1, list.size());
+        assertEquals("Máy của Minh", list.getFirst().name());
+        assertEquals(version, list.getFirst().version().id());
+
+        kept.release(build.buildId(), customer);
+        kept.release(build.buildId(), customer);
+        assertEquals(0, kept.list(0, 20, customer).getTotalElements());
+        assertTrue(service.getVersions(build.buildId(), 0, 10, customer).getTotalElements() > 0);
+    }
+
+    @Test
+    void nobodyElseKeepsOrReleasesABuild() {
+        SavedBuildsResponse mine = service.create(request(20_000), customer);
+        SavedBuildsResponse other = service.create(request(20_000), customer);
+        SaveBuildRequest request = new SaveBuildRequest(mine.versions().getFirst().version().id(), null);
+        UUID stranger = UUID.randomUUID();
+        kept.keep(mine.buildId(), request, customer);
+
+        assertThrows(ResourceNotFoundException.class, () -> kept.keep(mine.buildId(), request, stranger));
+        assertThrows(ResourceNotFoundException.class, () -> kept.release(mine.buildId(), stranger));
+        assertThrows(ResourceNotFoundException.class, () -> kept.keep(other.buildId(), request, customer));
+        assertEquals(0, kept.list(0, 20, stranger).getTotalElements());
+        assertEquals(1, kept.list(0, 20, customer).getTotalElements());
+    }
+
+    @Test
+    void aCustomerKeepsALimitedNumberOfBuilds() {
+        SaveBuildRequest last = null;
+        UUID lastBuild = null;
+        for (int i = 0; i < 20; i++) {
+            SavedBuildsResponse build = service.create(request(20_000), customer);
+            last = new SaveBuildRequest(build.versions().getFirst().version().id(), null);
+            lastBuild = build.buildId();
+            kept.keep(lastBuild, last, customer);
+        }
+        SavedBuildsResponse oneMore = service.create(request(20_000), customer);
+        SaveBuildRequest tooMany = new SaveBuildRequest(oneMore.versions().getFirst().version().id(), null);
+
+        assertEquals(CatalogErrorCode.TOO_MANY_SAVED_BUILDS, codeOf(() -> kept.keep(oneMore.buildId(), tooMany, customer)));
+        kept.keep(lastBuild, last, customer);
+        kept.release(lastBuild, customer);
+        kept.keep(oneMore.buildId(), tooMany, customer);
     }
 
     /** What the parallel calls answered, without repeats; fails when one of them fails. */

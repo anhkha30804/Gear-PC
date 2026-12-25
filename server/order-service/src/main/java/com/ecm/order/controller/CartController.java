@@ -2,6 +2,7 @@ package com.ecm.order.controller;
 
 import com.ecm.common.response.ApiResponse;
 import com.ecm.common.security.CurrentUser;
+import com.ecm.order.dto.request.AddAllToCartRequest;
 import com.ecm.order.dto.request.AddToCartRequest;
 import com.ecm.order.dto.request.UpdateCartItemRequest;
 import com.ecm.order.dto.response.CartResponse;
@@ -36,6 +37,11 @@ public class CartController {
     @PostMapping("/items")
     public ApiResponse<CartResponse> addItem(@Valid @RequestBody AddToCartRequest body, Authentication authentication) {
         return ApiResponse.success(cartService.addItem(CurrentCustomer.id(authentication), body));
+    }
+
+    @PostMapping("/additions")
+    public ApiResponse<CartResponse> addAll(@Valid @RequestBody AddAllToCartRequest body, Authentication authentication) {
+        return ApiResponse.success(cartService.addAll(CurrentCustomer.id(authentication), body));
     }
 
     @PutMapping("/items/{variantId}")

@@ -35,7 +35,8 @@ public enum CatalogErrorCode implements ErrorCode {
     BUILD_SLOT_MISMATCH(HttpStatus.BAD_REQUEST, "The product does not belong in this slot of the build"),
     BUILD_PART_OUT_OF_STOCK(HttpStatus.CONFLICT, "A part chosen for the build is out of stock"),
     BUILD_INCOMPATIBLE(HttpStatus.CONFLICT, "The parts of the build do not work together"),
-    BUILD_INCOMPLETE(HttpStatus.CONFLICT, "The build lacks a part it cannot run without");
+    BUILD_INCOMPLETE(HttpStatus.CONFLICT, "The build lacks a part it cannot run without"),
+    TOO_MANY_SAVED_BUILDS(HttpStatus.CONFLICT, "A customer keeps at most 20 builds; remove one first");
 
     private final HttpStatus httpStatus;
     private final String defaultMessage;

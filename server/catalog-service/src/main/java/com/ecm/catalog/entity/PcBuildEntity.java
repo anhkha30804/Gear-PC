@@ -45,6 +45,14 @@ public class PcBuildEntity {
     @Column(name = "saved_at")
     private Instant savedAt;
 
+    /** The version the customer keeps. Later changes to the build do not move it. */
+    @Column(name = "saved_version_id")
+    private UUID savedVersionId;
+
+    /** What the customer calls the build they keep. */
+    @Column(name = "name", length = 100)
+    private String name;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -56,5 +64,17 @@ public class PcBuildEntity {
     /** Call only while holding the lock on this row, or two requests get the same number. */
     public int nextVersionNo() {
         return ++lastVersionNo;
+    }
+
+    public void keep(UUID versionId, String name, Instant at) {
+        this.savedVersionId = versionId;
+        this.name = name;
+        this.savedAt = at;
+    }
+
+    public void release() {
+        this.savedVersionId = null;
+        this.name = null;
+        this.savedAt = null;
     }
 }
