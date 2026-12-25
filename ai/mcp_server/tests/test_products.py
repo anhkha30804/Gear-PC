@@ -275,3 +275,20 @@ def test_empty_search_says_how_to_go_on(shop: FakeShop) -> None:
     )
     for result in (empty, by_price):
         assert "alternatives" in result.structured_content["hint"]
+
+
+def test_budget_without_a_query_starts_with_the_best_that_fits(shop: FakeShop) -> None:
+    [by_budget] = call(shop, "search_products", {"part_type": "gpu", "max_price": 10_000_000})
+    assert shop.params("/catalog-service/products")["sort"] == "price_desc"
+    assert by_budget.structured_content["hint"] is None
+
+    shop.requests.clear()
+    [with_query, neither] = call(
+        shop,
+        "search_products",
+        {"part_type": "gpu", "max_price": 10_000_000, "query": "rtx"},
+        {"part_type": "gpu"},
+    )
+    assert not any(request.url.path == "/catalog-service/products" for request in shop.requests)
+    assert with_query.structured_content["hint"] is None
+    assert "no useful order" in neither.structured_content["hint"]

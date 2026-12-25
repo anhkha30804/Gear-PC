@@ -26,6 +26,9 @@ NOTHING_FOUND = (
     " (for RTX 4060: RTX 5060, then RTX 3060), not other models of the generation that is missing. Or drop"
     " the query and use part_type with a price range."
 )
+NO_USEFUL_ORDER = (
+    "Without a query or max_price these come in no useful order. For a recommendation, search again with one."
+)
 UNAVAILABLE = "The shop's data is unavailable right now. Tell the customer you cannot check it at the moment."
 
 # The shop's hardware types that customers ask for, in lower case.
@@ -119,7 +122,12 @@ def register(server: MCPServer, catalog: Catalog) -> None:
             ),
         ] = None,
         min_price: Annotated[int | None, Field(ge=0, description="VND")] = None,
-        max_price: Annotated[int | None, Field(ge=1, description="VND")] = None,
+        max_price: Annotated[
+            int | None,
+            Field(
+                ge=1, description="VND. Without a query, the best that fits comes first: the most expensive."
+            ),
+        ] = None,
         in_stock_only: bool = True,
         sort: Literal["relevance", "price_asc", "price_desc"] = "relevance",
         limit: Annotated[int, Field(ge=1, le=MAX_SEARCH_RESULTS)] = DEFAULT_SEARCH_RESULTS,
@@ -142,11 +150,18 @@ def register(server: MCPServer, catalog: Catalog) -> None:
                 "maxPrice": max_price,
             }
             filters = {name: value for name, value in filters.items() if value is not None}
+            if sort == "relevance" and not query and max_price:
+                # With nothing to be relevant to, the shop would put its weakest products first.
+                sort = "price_desc"
             if sort == "relevance":
                 result = await _by_relevance(catalog, query, filters, in_stock_only, limit)
             else:
                 result = await _by_price(catalog, query, filters, in_stock_only, limit, sort)
-            return result if result.products else result.model_copy(update={"hint": NOTHING_FOUND})
+            if not result.products:
+                result.hint = NOTHING_FOUND
+            elif not query and sort == "relevance":
+                result.hint = NO_USEFUL_ORDER
+            return result
         except BackendUnavailableError as exc:
             logger.warning("search_products: %s", exc)
             raise ToolError(UNAVAILABLE) from exc
