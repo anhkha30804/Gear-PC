@@ -7,9 +7,12 @@ from gearpc_agent.llm.gemini import create_chat_model
 
 
 def test_model_comes_from_settings() -> None:
-    model = create_chat_model(Settings(llm_model="gemini-test", llm_api_key=SecretStr("not-a-real-key")))
+    model = create_chat_model(
+        Settings(llm_model="gemini-test", llm_effort="medium", llm_api_key=SecretStr("not-a-real-key"))
+    )
     assert isinstance(model, ChatGoogleGenerativeAI)
     assert model.model == "gemini-test"
+    assert model.reasoning_effort == "medium"
     assert "not-a-real-key" not in repr(model)
 
 

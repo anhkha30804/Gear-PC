@@ -20,7 +20,7 @@ def create_chat_model(settings: Settings) -> BaseChatModel:
         api_key=settings.llm_api_key,
         base_url=settings.llm_base_url,
         max_output_tokens=MAX_OUTPUT_TOKENS,
-        thinking_level="low",
+        thinking_level=settings.llm_effort,
         timeout=REQUEST_TIMEOUT_SECONDS,
         max_retries=MAX_ATTEMPTS,
     )
