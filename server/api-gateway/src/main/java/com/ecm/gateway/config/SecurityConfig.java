@@ -25,6 +25,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/products/**", "/categories/**", "/hardware-types", "/brands/**", "/product-variants/**",
                                 "/catalog-service/products/**", "/catalog-service/categories/**", "/catalog-service/brands/**",
                                 "/catalog-service/product-variants/**", "/catalog-service/hardware-types", "/search-service/products/search").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/catalog-service/compatibility/check").permitAll()
                         .requestMatchers(HttpMethod.GET, "/payments/vnpay/ipn", "/payments/vnpay/return",
                                 "/payment-service/payments/vnpay/ipn", "/payment-service/payments/vnpay/return").permitAll()
                         .requestMatchers(HttpMethod.GET, "/promotion-service/discounts/available").permitAll()

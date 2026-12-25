@@ -31,7 +31,8 @@ public enum CatalogErrorCode implements ErrorCode {
     DUPLICATE_VARIANT_COMBINATION(HttpStatus.CONFLICT, "Another active variant of the product already has these options"),
     VARIANT_OPTIONS_LOCKED(HttpStatus.CONFLICT, "The option values of a variant that has been ordered cannot be changed"),
     STOCK_BELOW_ZERO(HttpStatus.CONFLICT, "The stock adjustment would make the stock negative"),
-    VARIANT_LISTED_TWICE(HttpStatus.BAD_REQUEST, "The same variant is listed more than once");
+    VARIANT_LISTED_TWICE(HttpStatus.BAD_REQUEST, "The same variant is listed more than once"),
+    BUILD_SLOT_MISMATCH(HttpStatus.BAD_REQUEST, "The product does not belong in this slot of the build");
 
     private final HttpStatus httpStatus;
     private final String defaultMessage;
