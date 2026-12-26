@@ -1,6 +1,6 @@
 "use client";
 
-import {IconArrowsDiagonal, IconPlus, IconSparkles, IconX} from "@tabler/icons-react";
+import {Bot, Maximize2, Plus, X} from "lucide-react";
 import dynamic from "next/dynamic";
 import {useTranslations} from "next-intl";
 import {useState} from "react";
@@ -11,6 +11,7 @@ import {useProductBySlug} from "@/features/catalog/queries";
 import {Link, usePathname} from "@/i18n/navigation";
 import {cn} from "@/lib/utils";
 import {useAssistant} from "../assistant-provider";
+import {ChatHeader} from "./chat-header";
 
 const ChatView = dynamic(() => import("./chat-view").then((module) => module.ChatView));
 
@@ -39,7 +40,7 @@ export function AssistantFloatingWidget() {
   if (HIDDEN_ON.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) return null;
 
   const launcher = cn(
-    "fixed right-4 bottom-4 z-40 h-12 gap-2 rounded-full px-4 shadow-lg sm:right-5 sm:bottom-5",
+    "fixed right-4 bottom-4 z-40 h-12 gap-2 rounded-full px-4 shadow-lg ring-1 ring-primary/20 sm:right-5 sm:bottom-5",
     // Clears the total bar these pages keep at the bottom of the screen.
     pathname === "/build-pc" && "bottom-20 sm:bottom-20 lg:bottom-5",
     pathname === "/cart" && "bottom-20 sm:bottom-20 lg:bottom-24",
@@ -47,7 +48,7 @@ export function AssistantFloatingWidget() {
   return (
     <>
       <Link href="/assistant" aria-label={t("floatingOpen")} className={cn(buttonVariants(), launcher, "size-12 p-0 sm:hidden")}>
-        <IconSparkles className="size-5" aria-hidden="true" />
+        <Bot className="size-5" aria-hidden="true" />
       </Link>
       <Popover
         open={open}
@@ -59,7 +60,7 @@ export function AssistantFloatingWidget() {
         }}
       >
         <PopoverTrigger render={<Button type="button" className={cn(launcher, "hidden sm:inline-flex")} />}>
-          {open ? <IconX className="size-5" aria-hidden="true" /> : <IconSparkles className="size-5" aria-hidden="true" />}
+          {open ? <X className="size-5" aria-hidden="true" /> : <Bot className="size-5" aria-hidden="true" />}
           {open ? common("close") : t("floatingOpen")}
         </PopoverTrigger>
         <PopoverContent
@@ -68,10 +69,9 @@ export function AssistantFloatingWidget() {
           sideOffset={12}
           className="h-[min(42rem,calc(100dvh-7rem))] w-[26rem] gap-0 overflow-hidden rounded-2xl p-0 shadow-xl"
         >
-          <div className="flex h-12 shrink-0 items-center gap-1 border-b pr-2 pl-4">
-            <PopoverTitle className="flex-1 text-sm font-semibold">{t("title")}</PopoverTitle>
+          <ChatHeader title={<PopoverTitle className="truncate text-sm font-semibold">{t("chatTitle")}</PopoverTitle>}>
             <Button type="button" variant="ghost" size="icon-lg" aria-label={t("newConversation")} title={t("newConversation")} onClick={chat.reset}>
-              <IconPlus aria-hidden="true" />
+              <Plus aria-hidden="true" />
             </Button>
             <Link
               href="/assistant"
@@ -80,12 +80,12 @@ export function AssistantFloatingWidget() {
               title={t("openFullPage")}
               className={buttonVariants({variant: "ghost", size: "icon-lg"})}
             >
-              <IconArrowsDiagonal aria-hidden="true" />
+              <Maximize2 aria-hidden="true" />
             </Link>
             <Button type="button" variant="ghost" size="icon-lg" aria-label={common("close")} title={common("close")} onClick={() => setOpen(false)}>
-              <IconX aria-hidden="true" />
+              <X aria-hidden="true" />
             </Button>
-          </div>
+          </ChatHeader>
           <ChatView compact productName={product.data?.name} />
         </PopoverContent>
       </Popover>

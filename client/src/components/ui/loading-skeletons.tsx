@@ -221,14 +221,16 @@ export function OrderDetailPageSkeleton() {
 
 export function AssistantPageSkeleton() {
   return (
-    <LoadingFrame className="mx-auto flex w-full max-w-3xl flex-col justify-end gap-4 px-4 py-5 sm:px-6">
+    <LoadingFrame className="mx-auto flex w-full max-w-4xl flex-col items-center gap-4 px-4 py-3 sm:px-6">
+      <Skeleton className="h-8 w-full" />
+      <Skeleton className="mt-auto size-12 rounded-2xl" />
       <Skeleton className="h-8 w-64" />
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid w-full max-w-2xl gap-2 sm:grid-cols-2">
         {Array.from({length: 4}, (_, index) => (
           <Skeleton key={index} className="h-11 rounded-xl" />
         ))}
       </div>
-      <Skeleton className="mt-auto h-14 rounded-2xl" />
+      <Skeleton className="mt-auto h-14 w-full rounded-2xl" />
     </LoadingFrame>
   );
 }

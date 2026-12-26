@@ -539,14 +539,13 @@
     "deleteDescription": "Its messages are gone for good. Your cart and saved builds stay as they are.",
     "deleteConfirm": "Delete",
     "cancel": "Cancel",
-    "emptyTitle": "What are you looking for?",
+    "emptyTitle": "What gear are you looking for?",
     "emptyDescription": "Just ask. Products, prices and stock come straight from gearPC.",
     "starters": {
       "build": "Build a gaming PC for about 25 million VND",
       "part": "Find a graphics card under 10 million VND",
       "work": "Build a coding and office PC for 15 million VND",
-      "saved": "Show my saved builds",
-      "product": "Tell me about {name}"
+      "saved": "Show my saved builds"
     },
     "messageLabel": "Message to the assistant",
     "placeholder": "Ask about parts or a PC…",
@@ -556,7 +555,7 @@
     "searching": "Looking in the store…",
     "recovering": "Connection lost, getting the answer back…",
     "you": "You",
-    "assistant": "Assistant",
+    "assistant": "gearPC AI",
     "older": "Show older messages",
     "loadFailed": "This conversation could not be opened",
     "failed": "The assistant could not answer",
@@ -569,8 +568,7 @@
     "answerTable": "Table in the answer",
     "followUps": "Ask next",
     "followUp": {
-      "cart": "Add build {version} to my cart",
-      "save": "Save build {version}",
+      "why": "Why choose build {version}?",
       "cheaper": "Is there a cheaper build?"
     },
     "invalidBuild": "The build from the PC builder could not be read. Go back, choose the parts and try again.",
@@ -583,11 +581,19 @@
       "noPrice": "No price yet",
       "inStock": "In stock",
       "outOfStock": "Out of stock",
-      "more": "Show {count} more products"
+      "quickView": "Quick view of {name}",
+      "open": "Open the page of {name}",
+      "openShort": "View product",
+      "ask": "Ask about {name}",
+      "askShort": "Ask about this product",
+      "added": "Added",
+      "noImage": "No image",
+      "specs": "Specifications",
+      "specName": "Specification",
+      "specValue": "Value"
     },
     "build": {
       "title": "Build {version}",
-      "total": "Total",
       "today": "Price today: {price}",
       "overBudget": "{price} over budget",
       "unavailable": "A part is out of stock or no longer sold",
@@ -616,7 +622,15 @@
         "psu": "Power supply",
         "case": "Case",
         "cooler": "Cooler"
-      }
+      },
+      "colPart": "Component",
+      "colProduct": "Product",
+      "colPrice": "Price",
+      "openBuilder": "Customize in PC Builder",
+      "save": "Save build",
+      "saved": "Build saved",
+      "addAll": "Add the whole build to cart",
+      "viewCart": "Added, view cart"
     },
     "offer": {
       "saveTitle": "Save build {version}",
@@ -624,7 +638,6 @@
       "cartTitle": "Add {count, plural, one {# product} other {# products}} to your cart",
       "cartBuild": "Add build {version} to your cart",
       "items": "Show {count} products",
-      "total": "Total",
       "save": "Save build",
       "addToCart": "Add to cart",
       "working": "Working…",
@@ -634,6 +647,17 @@
       "usedBefore": "This card was used before. Ask the AI if you want to add them again.",
       "owned": "Not added because you own it: {names}",
       "needsCheck": "How these parts fit is not fully confirmed."
+    },
+    "chatTitle": "Chat with gearPC AI",
+    "catalogGrounded": "Real products only",
+    "historyShort": "History",
+    "relatedProducts": "Related products",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right",
+    "viewingProduct": "Viewing",
+    "askAboutThis": "Ask about this product",
+    "activity": {
+      "understand": "Reading your request"
     }
   },
   "admin": {

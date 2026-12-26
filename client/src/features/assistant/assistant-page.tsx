@@ -1,13 +1,15 @@
 "use client";
 
-import {IconHistory, IconPlus, IconX} from "@tabler/icons-react";
+import {History, Plus, Sparkles, X} from "lucide-react";
 import {useTranslations} from "next-intl";
 import {useEffect, useRef, useState} from "react";
 
+import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
 import {DialogClose, DialogContent, DialogRoot, DialogTitle, DialogTrigger} from "@/components/ui/dialog";
 import {showConversationInUrl} from "./active-conversation";
 import {useAssistant} from "./assistant-provider";
+import {ChatHeader} from "./components/chat-header";
 import {ChatView} from "./components/chat-view";
 import {ConversationList} from "./components/conversation-list";
 
@@ -36,35 +38,41 @@ export function AssistantPage({conversationId, initialText, notice}: {conversati
   }, [shownId]);
 
   return (
-    <div className="flex min-h-0 w-full flex-1">
-      <aside className="hidden w-72 shrink-0 border-r bg-muted/30 lg:block">
-        <ConversationList />
-      </aside>
-      <section className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-12 shrink-0 items-center gap-1 border-b px-2 lg:sr-only">
-          <DialogRoot open={historyOpen} onOpenChange={setHistoryOpen}>
-            <DialogTrigger render={<Button type="button" variant="ghost" className="size-10" aria-label={t("history")} />}>
-              <IconHistory className="size-5" aria-hidden="true" />
-            </DialogTrigger>
-            <DialogContent className="top-0 left-0 flex h-dvh w-[min(20rem,88vw)] translate-none flex-col rounded-none border-0 border-r">
-              <div className="flex h-14 shrink-0 items-center justify-between border-b pr-2 pl-4">
-                <DialogTitle className="text-sm">{t("history")}</DialogTitle>
-                <DialogClose render={<Button type="button" variant="ghost" className="size-10" aria-label={common("close")} />}>
-                  <IconX className="size-5" aria-hidden="true" />
-                </DialogClose>
-              </div>
-              <div className="min-h-0 flex-1">
-                <ConversationList onChosen={() => setHistoryOpen(false)} />
-              </div>
-            </DialogContent>
-          </DialogRoot>
-          <h1 className="flex-1 text-center text-sm font-semibold">{t("title")}</h1>
-          <Button type="button" variant="ghost" className="size-10" aria-label={t("newConversation")} onClick={chat.reset}>
-            <IconPlus className="size-5" aria-hidden="true" />
-          </Button>
-        </header>
-        <ChatView initialText={initialText} notice={notice} />
-      </section>
-    </div>
+    <section className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <ChatHeader
+        title={
+          <>
+            <h1 className="truncate text-sm font-semibold tracking-tight sm:text-base">{t("chatTitle")}</h1>
+            <Badge variant="outline" className="hidden border-primary/25 bg-primary/5 text-primary sm:inline-flex">
+              <Sparkles aria-hidden="true" />
+              {t("catalogGrounded")}
+            </Badge>
+          </>
+        }
+      >
+        <DialogRoot open={historyOpen} onOpenChange={setHistoryOpen}>
+          <DialogTrigger render={<Button type="button" variant="outline" size="lg" className="max-sm:size-9 max-sm:p-0" aria-label={t("history")} />}>
+            <History aria-hidden="true" />
+            <span className="hidden sm:inline">{t("historyShort")}</span>
+          </DialogTrigger>
+          <DialogContent className="top-0 left-0 flex h-dvh w-[min(20rem,88vw)] translate-none flex-col rounded-none border-0 border-r">
+            <div className="flex h-14 shrink-0 items-center justify-between border-b pr-2 pl-4">
+              <DialogTitle className="text-sm">{t("history")}</DialogTitle>
+              <DialogClose render={<Button type="button" variant="ghost" className="size-10" aria-label={common("close")} />}>
+                <X className="size-5" aria-hidden="true" />
+              </DialogClose>
+            </div>
+            <div className="min-h-0 flex-1">
+              <ConversationList onChosen={() => setHistoryOpen(false)} />
+            </div>
+          </DialogContent>
+        </DialogRoot>
+        <Button type="button" variant="outline" size="lg" className="max-sm:size-9 max-sm:p-0" aria-label={t("newConversation")} onClick={chat.reset}>
+          <Plus aria-hidden="true" />
+          <span className="hidden sm:inline">{t("newConversation")}</span>
+        </Button>
+      </ChatHeader>
+      <ChatView initialText={initialText} notice={notice} />
+    </section>
   );
 }

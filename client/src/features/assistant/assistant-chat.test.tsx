@@ -137,9 +137,9 @@ it("answers in a new conversation and shows the build with what is not confirmed
   expect(box()).toHaveValue("");
   expect(window.location.search).toBe(`?conversationId=${CONVERSATION}`);
 
-  await userEvent.click(screen.getByRole("button", {name: "Lưu bộ 1"}));
+  await userEvent.click(screen.getByRole("button", {name: "Có bộ nào rẻ hơn không?"}));
   await waitFor(() => expect(callsTo(CHAT)).toHaveLength(2));
-  expect(callsTo(CHAT)[1].body.message).toBe("Lưu bộ 1");
+  expect(callsTo(CHAT)[1].body.message).toBe("Có bộ nào rẻ hơn không?");
   expect(callsTo("POST /api/ai/conversations")).toHaveLength(1);
 });
 
@@ -176,26 +176,54 @@ it("asks a visitor to sign in and keeps the question", async () => {
   routes = {};
   vi.stubGlobal("fetch", vi.fn(async () => json(null, 401, "UNAUTHORIZED")));
   mount();
+  await userEvent.click(screen.getByRole("button", {name: "Lịch sử trò chuyện"}));
   expect(await screen.findByText("Đăng nhập để xem lại các cuộc trò chuyện.")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", {name: "Đóng"}));
   await ask("Ráp PC");
   expect(screen.getByText("login form")).toBeInTheDocument();
   expect(box()).toHaveValue("Ráp PC");
 });
 
 it("fills the cart only on the click, with the card's own key and total", async () => {
-  routes[CHAT] = () => sse(started, frame("completed", turn({offers: [cartOffer]})));
+  routes[CHAT] = () => sse(started, frame("completed", turn({builds: [build], offers: [cartOffer]})));
   routes["POST /api/backend/order-service/cart/additions"] = () =>
     json({id: "c", items: [{productVariantId: VARIANT, quantity: 2, subtotal: 18_000_000, available: true}], totalItems: 2, subtotalAmount: 18_000_000});
   mount();
   await ask("Thêm vào giỏ");
   const card = within(await screen.findByRole("region", {name: "Thêm 1 sản phẩm vào giỏ"}));
   expect(callsTo("POST /api/backend/order-service/cart/additions")).toHaveLength(0);
+  expect(screen.queryByRole("button", {name: "Thêm cả bộ vào giỏ"})).not.toBeInTheDocument();
 
   await userEvent.click(card.getByRole("button", {name: "Thêm vào giỏ"}));
   expect(await card.findByText("Đã thêm vào giỏ")).toBeInTheDocument();
   expect(callsTo("POST /api/backend/order-service/cart/additions").map((call) => call.body)).toEqual([
     {idempotencyKey: cartOffer.id, expectedTotal: 18_000_000, items: [{productVariantId: VARIANT, quantity: 2}]},
   ]);
+});
+
+it("saves a build and adds its parts to the cart from the card itself, without those the customer owns", async () => {
+  const parts = [...build.parts, {part_type: "gpu", product_id: null, variant_id: VARIANT, name: "RTX 5060", quantity: 1, unit_price: 9_000_000, current_unit_price: 8_500_000, owned: false, available: true}];
+  routes[CHAT] = () => sse(started, frame("completed", turn({builds: [{...build, parts}]})));
+  routes["PUT /api/backend/catalog-service/pc-builds/b1/saved"] = () => json({});
+  routes["POST /api/backend/order-service/cart/additions"] = () => json({id: "c", items: [], totalItems: 1, subtotalAmount: 8_500_000});
+  mount();
+  await ask("Ráp PC");
+  await userEvent.click(await screen.findByRole("button", {name: "Lưu bộ máy"}));
+  expect(await screen.findByText("Đã lưu bộ máy")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", {name: "Thêm cả bộ vào giỏ"}));
+  expect(await screen.findByRole("link", {name: "Đã thêm, xem giỏ hàng"})).toHaveAttribute("href", `/cart?items=${VARIANT}`);
+  const [added] = callsTo("POST /api/backend/order-service/cart/additions");
+  expect(added.body).toMatchObject({expectedTotal: 8_500_000, items: [{productVariantId: VARIANT, quantity: 1}]});
+});
+
+it("puts a question about a product in the box for the customer to finish", async () => {
+  const product = {id: "p1", slug: "rtx-5060", name: "RTX 5060", image_url: null, price_from: 9_000_000, price_to: 9_000_000, in_stock: true};
+  routes[CHAT] = () => sse(started, frame("completed", turn({assistant_text: "Có một card.", products: [product]})));
+  mount();
+  await ask("Card nào?");
+  await userEvent.click(await screen.findByRole("button", {name: "Hỏi thêm về RTX 5060"}));
+  expect(box()).toHaveValue("Tư vấn giúp mình về RTX 5060: hợp với ai, có gì cần lưu ý?");
+  expect(callsTo(CHAT)).toHaveLength(1);
 });
 
 it("explains a changed price and a card that was used before", async () => {
@@ -228,12 +256,15 @@ it("opens a conversation from the history, deletes it, and starts over", async (
   routes[`GET /api/ai/conversations/${SAVED_CONVERSATION}/turns`] = () => json({items: [turn({user_text: "Card nào?", assistant_text: "RTX 5060."})], has_more: false});
   routes[`DELETE /api/ai/conversations/${SAVED_CONVERSATION}`] = () => json(null);
   mount();
+  await userEvent.click(screen.getByRole("button", {name: "Lịch sử trò chuyện"}));
   await userEvent.click(await screen.findByRole("button", {name: /^Hỏi card/}));
   expect(await screen.findByText("RTX 5060.")).toBeInTheDocument();
+  expect(screen.queryByRole("button", {name: /^Hỏi card/})).not.toBeInTheDocument();
 
+  await userEvent.click(screen.getByRole("button", {name: "Lịch sử trò chuyện"}));
   await userEvent.click(screen.getByRole("button", {name: "Xóa cuộc trò chuyện Hỏi card"}));
   await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", {name: "Xóa"}));
-  expect(await screen.findByText("Bạn đang cần tìm gì?")).toBeInTheDocument();
+  expect(await screen.findByText("Bạn đang tìm gear gì?")).toBeInTheDocument();
   expect(window.location.search).toBe("");
 });
 

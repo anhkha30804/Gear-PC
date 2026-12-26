@@ -1,121 +1,121 @@
 "use client";
 
-import {IconAlertCircle, IconLoader2, IconRefresh} from "@tabler/icons-react";
+import {CircleAlert, RotateCcw} from "lucide-react";
 import {useTranslations} from "next-intl";
-import {memo, type ReactNode} from "react";
+import {memo} from "react";
 
 import {Button} from "@/components/ui/button";
 import {ApiClientError} from "@/lib/api/envelope";
 import {AssistantMarkdown} from "../assistant-markdown";
 import type {Turn} from "../contracts";
 import type {LiveTurn} from "../use-chat";
+import {Activity} from "./activity";
 import {BuildCard} from "./build-card";
+import {Exchange} from "./message-bubbles";
 import {OfferCard} from "./offer-card";
-import {ProductCards} from "./product-cards";
+import {ProductShelf} from "./product-shelf";
+
+type TurnViewProps = {
+  turn: Turn;
+  isLast: boolean;
+  compact: boolean;
+  onSend: (text: string) => void;
+  /** Puts a question about this product in the box, for the customer to finish. */
+  onAskAbout: (productName: string) => void;
+};
 
 /** An answered message with its cards. Memoised: typing or a streaming answer must not render every old answer again. */
-export const TurnView = memo(function TurnView({turn, isLast, onSend}: {turn: Turn; isLast: boolean; onSend: (text: string) => void}) {
+export const TurnView = memo(function TurnView({turn, isLast, compact, onSend, onAskAbout}: TurnViewProps) {
   const t = useTranslations("assistant");
   if (turn.status !== "completed") {
     return (
-      <Exchange question={turn.user_text}>
-        <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-          <p>{t("unanswered")}</p>
-          {isLast ? (
-            <Button type="button" variant="outline" size="lg" onClick={() => onSend(turn.user_text)}>
-              <IconRefresh aria-hidden="true" />
-              {t("sendAgain")}
-            </Button>
-          ) : null}
-        </div>
-      </Exchange>
+      <Exchange
+        question={turn.user_text}
+        answer={
+          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+            <p>{t("unanswered")}</p>
+            {isLast ? (
+              <Button type="button" variant="outline" onClick={() => onSend(turn.user_text)}>
+                <RotateCcw aria-hidden="true" />
+                {t("sendAgain")}
+              </Button>
+            ) : null}
+          </div>
+        }
+      />
     );
   }
   return (
-    <Exchange question={turn.user_text}>
-      <AssistantMarkdown products={turn.products}>{turn.assistant_text ?? ""}</AssistantMarkdown>
-      {turn.products.length ? <ProductCards products={turn.products} /> : null}
+    <Exchange question={turn.user_text} answer={<AssistantMarkdown products={turn.products}>{turn.assistant_text ?? ""}</AssistantMarkdown>}>
       {turn.builds.map((build, index) => (
-        <BuildCard key={build.version_id} build={build} defaultOpen={isLast && index === 0} />
+        // With an offer card below, a second cart button here could add the same build twice.
+        <BuildCard key={build.version_id} build={build} defaultOpen={isLast && index === 0} actions={!turn.offers.length} />
       ))}
+      {turn.products.length ? <ProductShelf products={turn.products} compact={compact} onAskAbout={onAskAbout} /> : null}
       {turn.offers.map((offer) => (
         <OfferCard key={offer.id} offer={offer} />
       ))}
-      {isLast ? <FollowUps turn={turn} onSend={onSend} /> : null}
+      {isLast && turn.builds.length && !turn.offers.length ? <FollowUps version={turn.builds[0].version} onSend={onSend} /> : null}
     </Exchange>
   );
 });
 
-/** Shortcuts for a build that was just proposed. They only write the message: the assistant answers with a card. */
-function FollowUps({turn, onSend}: {turn: Turn; onSend: (text: string) => void}) {
+function FollowUps({version, onSend}: {version: number; onSend: (text: string) => void}) {
   const t = useTranslations("assistant");
-  const build = turn.builds[0];
-  if (!build || turn.offers.length) return null;
-  const texts = [t("followUp.cart", {version: build.version}), t("followUp.save", {version: build.version}), t("followUp.cheaper")];
   return (
-    <div className="flex flex-wrap gap-2" role="group" aria-label={t("followUps")}>
-      {texts.map((text) => (
-        <Button key={text} type="button" variant="outline" size="lg" className="font-normal" onClick={() => onSend(text)}>
+    <div role="group" aria-label={t("followUps")} className="flex flex-wrap gap-2">
+      {[t("followUp.why", {version}), t("followUp.cheaper")].map((text) => (
+        <button
+          key={text}
+          type="button"
+          onClick={() => onSend(text)}
+          className="min-h-9 cursor-pointer rounded-full border border-primary/25 bg-primary/5 px-3.5 py-1.5 text-xs font-medium transition hover:border-primary/50 hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
           {text}
-        </Button>
+        </button>
       ))}
     </div>
   );
 }
 
 export function LiveTurnView({live, onRetry, onSignIn}: {live: LiveTurn; onRetry: () => void; onSignIn: () => void}) {
-  const t = useTranslations("assistant");
-  const errors = useTranslations("errors");
-  if (live.phase === "failed") {
-    const key = live.error instanceof ApiClientError ? String(live.error.messageKey) : "AI_BACKEND_UNAVAILABLE";
-    const signedOut = live.error instanceof ApiClientError && live.error.status === 401;
-    return (
-      <Exchange question={live.text}>
-        <div role="alert" className="space-y-2 text-sm">
-          <p className="flex items-center gap-1.5 font-medium text-destructive">
-            <IconAlertCircle className="size-4 shrink-0" aria-hidden="true" />
-            {t("failed")}
-          </p>
-          <p className="text-muted-foreground">{errors(errors.has(key) ? key : "AI_BACKEND_UNAVAILABLE")}</p>
-          <div className="flex gap-2">
-            {signedOut ? (
-              <Button type="button" size="lg" onClick={onSignIn}>
-                {t("signIn")}
-              </Button>
-            ) : null}
-            <Button type="button" variant="outline" size="lg" onClick={onRetry}>
-              <IconRefresh aria-hidden="true" />
-              {t("sendAgain")}
-            </Button>
-          </div>
-        </div>
-      </Exchange>
-    );
-  }
+  if (live.phase === "failed") return <Exchange question={live.text} answer={<Failure error={live.error} onRetry={onRetry} onSignIn={onSignIn} />} />;
   return (
-    <Exchange question={live.text}>
-      {live.answer ? <AssistantMarkdown>{live.answer}</AssistantMarkdown> : null}
-      {live.phase !== "answering" ? (
-        <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-          <IconLoader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-          {t(live.phase)}
-        </p>
-      ) : null}
-    </Exchange>
+    <Exchange
+      question={live.text}
+      writing
+      answer={
+        <>
+          {live.phase === "answering" ? null : <Activity phase={live.phase} />}
+          {live.answer ? <AssistantMarkdown>{live.answer}</AssistantMarkdown> : null}
+        </>
+      }
+    />
   );
 }
 
-function Exchange({question, children}: {question: string; children: ReactNode}) {
+function Failure({error, onRetry, onSignIn}: {error: unknown; onRetry: () => void; onSignIn: () => void}) {
   const t = useTranslations("assistant");
+  const errors = useTranslations("errors");
+  const key = error instanceof ApiClientError ? String(error.messageKey) : "AI_BACKEND_UNAVAILABLE";
+  const signedOut = error instanceof ApiClientError && error.status === 401;
   return (
-    <div data-turn className="space-y-4">
-      <div className="ml-auto w-fit max-w-[85%] rounded-2xl bg-secondary px-4 py-2.5 text-[0.9375rem] leading-relaxed text-secondary-foreground">
-        <span className="sr-only">{t("you")}: </span>
-        <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{question}</p>
-      </div>
-      <div className="min-w-0 space-y-3">
-        <span className="sr-only">{t("assistant")}: </span>
-        {children}
+    <div role="alert" className="space-y-2 rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm">
+      <p className="flex items-center gap-2 font-medium text-destructive">
+        <CircleAlert className="size-4 shrink-0" aria-hidden="true" />
+        {t("failed")}
+      </p>
+      <p className="text-muted-foreground">{errors(errors.has(key) ? key : "AI_BACKEND_UNAVAILABLE")}</p>
+      <div className="flex flex-wrap gap-2">
+        {signedOut ? (
+          <Button type="button" onClick={onSignIn}>
+            {t("signIn")}
+          </Button>
+        ) : null}
+        <Button type="button" variant={signedOut ? "outline" : "default"} onClick={onRetry}>
+          <RotateCcw aria-hidden="true" />
+          {t("sendAgain")}
+        </Button>
       </div>
     </div>
   );

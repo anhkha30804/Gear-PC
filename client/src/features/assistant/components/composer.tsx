@@ -1,10 +1,11 @@
 "use client";
 
-import {IconArrowUp} from "@tabler/icons-react";
+import {ArrowRight} from "lucide-react";
 import {useTranslations} from "next-intl";
 import {useEffect, useRef, useState, type FormEvent, type KeyboardEvent} from "react";
 
 import {Button} from "@/components/ui/button";
+import {Spinner} from "@/components/ui/spinner";
 import {MAX_MESSAGE_CHARS} from "../contracts";
 
 /** `onSend` returns false when the message was not taken; it then stays in the box. */
@@ -35,7 +36,7 @@ export function Composer({initialText = "", busy, onSend}: {initialText?: string
   return (
     <form
       onSubmit={submit}
-      className="flex items-end gap-2 rounded-2xl border border-foreground/20 bg-background p-1.5 transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20"
+      className="flex items-end gap-2 rounded-2xl border border-border bg-card p-2 shadow-sm transition focus-within:border-primary/50 focus-within:ring-3 focus-within:ring-primary/10"
     >
       <textarea
         ref={box}
@@ -47,10 +48,10 @@ export function Composer({initialText = "", busy, onSend}: {initialText?: string
         onChange={(event) => setText(event.target.value)}
         onKeyDown={onKeyDown}
         // 16px: iOS zooms the page into any smaller field.
-        className="field-sizing-content max-h-40 min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2.5 py-2 text-base leading-6 outline-none placeholder:text-muted-foreground"
+        className="field-sizing-content max-h-40 min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2 py-2 text-base leading-6 outline-none placeholder:text-muted-foreground"
       />
-      <Button type="submit" className="size-10 rounded-xl" aria-label={t("send")} disabled={!ready}>
-        <IconArrowUp className="size-5" aria-hidden="true" />
+      <Button type="submit" className="size-10 rounded-xl shadow-xs" aria-label={t("send")} disabled={!ready}>
+        {busy ? <Spinner className="size-4" /> : <ArrowRight className="size-4" aria-hidden="true" />}
       </Button>
     </form>
   );

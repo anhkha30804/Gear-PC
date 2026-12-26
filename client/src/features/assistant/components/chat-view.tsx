@@ -1,6 +1,6 @@
 "use client";
 
-import {IconArrowDown} from "@tabler/icons-react";
+import {ArrowDown, ArrowUpRight, Sparkles} from "lucide-react";
 import {useTranslations} from "next-intl";
 import {useCallback, useEffect, useRef, useState} from "react";
 
@@ -26,8 +26,8 @@ export function ChatView({initialText, notice, productName, compact = false}: {i
   const scroller = useRef<HTMLDivElement>(null);
   const follows = useRef(true);
   const wasLive = useRef(false);
-  /** A suggestion a visitor chose: it waits in the box until they have signed in. */
-  const [chosen, setChosen] = useState<string>();
+  /** Text put in the box for the customer: a question about a product, or the suggestion a visitor chose before signing in. */
+  const [draft, setDraft] = useState({text: initialText, version: 0});
   const [away, setAway] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [olderError, setOlderError] = useState<unknown>(null);
@@ -48,6 +48,9 @@ export function ChatView({initialText, notice, productName, compact = false}: {i
     },
     [sendMessage, setSignInOpen, signedIn],
   );
+
+  const fill = useCallback((text: string) => setDraft(({version}) => ({text, version: version + 1})), []);
+  const askAbout = useCallback((name: string) => fill(t("askProduct", {name})), [fill, t]);
 
   function toBottom() {
     const box = scroller.current;
@@ -99,10 +102,10 @@ export function ChatView({initialText, notice, productName, compact = false}: {i
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col bg-[radial-gradient(circle_at_50%_0%,oklch(0.55_0.22_257/0.05),transparent_60%)]">
       <div className="relative min-h-0 flex-1">
         <div ref={scroller} onScroll={onScroll} className={cn("h-full overflow-y-auto overscroll-contain", SCROLLBAR)}>
-          <div className={cn("mx-auto flex min-h-full w-full max-w-3xl flex-col py-5", padding)}>
+          <div className={cn("mx-auto flex min-h-full w-full max-w-4xl flex-col py-5", padding)}>
             {notice ? <p className="mb-4 rounded-lg border bg-muted/50 px-3 py-2 text-sm">{notice}</p> : null}
             {loading ? <LoadingTurns /> : null}
             {loadError ? (
@@ -119,7 +122,7 @@ export function ChatView({initialText, notice, productName, compact = false}: {i
                 </div>
               </div>
             ) : null}
-            {empty ? <Starters productName={productName} onSend={(text) => (send(text) ? undefined : setChosen(text))} /> : null}
+            {empty ? <Starters compact={compact} onSend={(text) => (send(text) ? undefined : fill(text))} /> : null}
             {hasOlder ? (
               <div className="mb-6 flex flex-col items-center gap-2">
                 <Button type="button" variant="outline" size="lg" disabled={loadingOlder} onClick={() => void showOlder()}>
@@ -128,9 +131,9 @@ export function ChatView({initialText, notice, productName, compact = false}: {i
                 {olderError ? <ErrorMessage error={olderError} /> : null}
               </div>
             ) : null}
-            <div role="log" aria-label={t("title")} className="space-y-8">
+            <div role="log" aria-label={t("title")} className="space-y-6">
               {turns.map((turn) => (
-                <TurnView key={turn.id} turn={turn} isLast={!live && turn.id === lastTurnId} onSend={send} />
+                <TurnView key={turn.id} turn={turn} isLast={!live && turn.id === lastTurnId} compact={compact} onSend={send} onAskAbout={askAbout} />
               ))}
               {live ? <LiveTurnView live={live} onRetry={chat.retry} onSignIn={() => setSignInOpen(true)} /> : null}
             </div>
@@ -144,44 +147,52 @@ export function ChatView({initialText, notice, productName, compact = false}: {i
             aria-label={t("toBottom")}
             onClick={toBottom}
           >
-            <IconArrowDown aria-hidden="true" />
+            <ArrowDown aria-hidden="true" />
           </Button>
         ) : null}
       </div>
       <div className={cn("shrink-0 overflow-y-hidden", SCROLLBAR)}>
-        <div className={cn("mx-auto w-full max-w-3xl pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]", padding)}>
-          <Composer key={chosen ?? initialText} initialText={chosen ?? initialText} busy={busy || loading} onSend={send} />
-          <p className="mt-2 text-center text-xs text-muted-foreground">{t("disclaimer")}</p>
+        <div className={cn("mx-auto w-full max-w-4xl pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]", padding)}>
+          {productName ? (
+            <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-primary/20 bg-primary/[0.04] py-1.5 pr-1.5 pl-3 text-xs">
+              <p className="min-w-0 truncate text-muted-foreground">
+                <span className="font-medium text-foreground">{t("viewingProduct")}:</span> {productName}
+              </p>
+              <Button type="button" variant="outline" size="sm" className="border-primary/30 text-primary hover:bg-primary/10" onClick={() => askAbout(productName)}>
+                {t("askAboutThis")}
+              </Button>
+            </div>
+          ) : null}
+          <Composer key={draft.version} initialText={draft.text} busy={busy || loading} onSend={send} />
+          <p className="mt-1.5 text-center text-xs text-muted-foreground">{t("disclaimer")}</p>
         </div>
       </div>
     </div>
   );
 }
 
-function Starters({productName, onSend}: {productName?: string; onSend: (text: string) => void}) {
+function Starters({compact, onSend}: {compact: boolean; onSend: (text: string) => void}) {
   const t = useTranslations("assistant");
-  const texts = [
-    ...(productName ? [t("starters.product", {name: productName})] : []),
-    t("starters.build"),
-    t("starters.part"),
-    ...(productName ? [] : [t("starters.work")]),
-    t("starters.saved"),
-  ];
+  const texts = [t("starters.build"), t("starters.part"), t("starters.work"), ...(compact ? [] : [t("starters.saved")])];
   return (
-    <div className="@container my-auto space-y-5 py-4">
-      <div className="space-y-1.5">
-        <h2 className="text-xl font-semibold text-balance @lg:text-2xl">{t("emptyTitle")}</h2>
-        <p className="text-sm text-pretty text-muted-foreground">{t("emptyDescription")}</p>
+    <div className={cn("mx-auto my-auto flex w-full flex-col items-center text-center", compact ? "gap-3" : "max-w-2xl gap-4")}>
+      <span className={cn("flex items-center justify-center rounded-2xl bg-primary/10 text-primary shadow-xs ring-1 ring-primary/20", compact ? "size-10" : "size-12")}>
+        <Sparkles className={compact ? "size-5" : "size-6"} aria-hidden="true" />
+      </span>
+      <div className="space-y-1">
+        <h2 className={cn("font-bold tracking-tight text-balance", compact ? "text-base" : "text-xl sm:text-2xl")}>{t("emptyTitle")}</h2>
+        <p className={cn("text-pretty text-muted-foreground", compact ? "text-xs leading-5" : "text-sm leading-6")}>{t("emptyDescription")}</p>
       </div>
-      <ul className="grid gap-2 @lg:grid-cols-2">
+      <ul className={cn("mt-1 grid w-full gap-2", !compact && "sm:grid-cols-2")}>
         {texts.map((text) => (
           <li key={text}>
             <button
               type="button"
               onClick={() => onSend(text)}
-              className="h-full min-h-11 w-full cursor-pointer rounded-xl border bg-card px-4 py-2.5 text-left text-sm outline-none transition-colors hover:border-primary/40 hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="group flex h-full min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-border/80 bg-card/80 px-3.5 py-2.5 text-left text-sm leading-snug font-medium shadow-2xs transition hover:border-primary/40 hover:bg-primary/[0.04] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <span className="line-clamp-2">{text}</span>
+              <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" aria-hidden="true" />
             </button>
           </li>
         ))}

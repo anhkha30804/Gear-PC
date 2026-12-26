@@ -539,14 +539,13 @@
     "deleteDescription": "Nội dung sẽ mất hẳn, không khôi phục được. Giỏ hàng và bộ máy đã lưu không bị ảnh hưởng.",
     "deleteConfirm": "Xóa",
     "cancel": "Hủy",
-    "emptyTitle": "Bạn đang cần tìm gì?",
+    "emptyTitle": "Bạn đang tìm gear gì?",
     "emptyDescription": "Hỏi bằng lời bình thường. Sản phẩm, giá và tồn kho lấy trực tiếp từ gearPC.",
     "starters": {
       "build": "Ráp PC chơi game khoảng 25 triệu",
       "part": "Tìm card màn hình dưới 10 triệu",
       "work": "Ráp PC lập trình và làm văn phòng 15 triệu",
-      "saved": "Xem các bộ máy mình đã lưu",
-      "product": "Tư vấn giúp mình về {name}"
+      "saved": "Xem các bộ máy mình đã lưu"
     },
     "messageLabel": "Tin nhắn cho trợ lý",
     "placeholder": "Hỏi về linh kiện, ráp PC…",
@@ -556,7 +555,7 @@
     "searching": "Đang tra cứu trong cửa hàng…",
     "recovering": "Mất kết nối, đang lấy lại câu trả lời…",
     "you": "Bạn",
-    "assistant": "Trợ lý",
+    "assistant": "gearPC AI",
     "older": "Xem tin nhắn cũ hơn",
     "loadFailed": "Chưa mở được cuộc trò chuyện",
     "failed": "Trợ lý chưa trả lời được",
@@ -569,8 +568,7 @@
     "answerTable": "Bảng trong câu trả lời",
     "followUps": "Hỏi tiếp",
     "followUp": {
-      "cart": "Thêm bộ {version} vào giỏ",
-      "save": "Lưu bộ {version}",
+      "why": "Vì sao nên chọn bộ {version}?",
       "cheaper": "Có bộ nào rẻ hơn không?"
     },
     "invalidBuild": "Không đọc được cấu hình từ trang Build PC. Hãy quay lại chọn linh kiện rồi thử lại.",
@@ -583,11 +581,19 @@
       "noPrice": "Chưa có giá",
       "inStock": "Còn hàng",
       "outOfStock": "Hết hàng",
-      "more": "Xem thêm {count} sản phẩm"
+      "quickView": "Xem nhanh {name}",
+      "open": "Mở trang {name}",
+      "openShort": "Xem sản phẩm",
+      "ask": "Hỏi thêm về {name}",
+      "askShort": "Hỏi thêm về sản phẩm",
+      "added": "Đã thêm",
+      "noImage": "Chưa có ảnh",
+      "specs": "Thông số",
+      "specName": "Thông số",
+      "specValue": "Giá trị"
     },
     "build": {
       "title": "Bộ {version}",
-      "total": "Tổng",
       "today": "Giá hôm nay: {price}",
       "overBudget": "Vượt ngân sách {price}",
       "unavailable": "Có linh kiện đang hết hàng hoặc ngừng bán",
@@ -616,7 +622,15 @@
         "psu": "Nguồn",
         "case": "Vỏ máy",
         "cooler": "Tản nhiệt"
-      }
+      },
+      "colPart": "Linh kiện",
+      "colProduct": "Tên sản phẩm",
+      "colPrice": "Giá",
+      "openBuilder": "Tự tùy chỉnh thêm",
+      "save": "Lưu bộ máy",
+      "saved": "Đã lưu bộ máy",
+      "addAll": "Thêm cả bộ vào giỏ",
+      "viewCart": "Đã thêm, xem giỏ hàng"
     },
     "offer": {
       "saveTitle": "Lưu bộ {version}",
@@ -624,7 +638,6 @@
       "cartTitle": "Thêm {count} sản phẩm vào giỏ",
       "cartBuild": "Thêm bộ {version} vào giỏ",
       "items": "Xem {count} sản phẩm",
-      "total": "Tổng",
       "save": "Lưu bộ máy",
       "addToCart": "Thêm vào giỏ",
       "working": "Đang xử lý…",
@@ -634,6 +647,17 @@
       "usedBefore": "Thẻ này đã được dùng trước đó. Muốn thêm lần nữa, hãy nhắn AI.",
       "owned": "Không thêm vì bạn đã có: {names}",
       "needsCheck": "Bộ này còn điểm tương thích chưa xác nhận được."
+    },
+    "chatTitle": "Trò chuyện với gearPC AI",
+    "catalogGrounded": "Bám sản phẩm thật",
+    "historyShort": "Lịch sử",
+    "relatedProducts": "Sản phẩm liên quan",
+    "scrollLeft": "Cuộn sang trái",
+    "scrollRight": "Cuộn sang phải",
+    "viewingProduct": "Đang xem",
+    "askAboutThis": "Hỏi về sản phẩm này",
+    "activity": {
+      "understand": "Đọc yêu cầu của bạn"
     }
   },
   "admin": {

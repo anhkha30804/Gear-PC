@@ -1,6 +1,6 @@
 "use client";
 
-import {IconBookmark, IconCircleCheck, IconShoppingCart} from "@tabler/icons-react";
+import {IconBookmark, IconCircleCheck, IconShoppingCart, type Icon} from "@tabler/icons-react";
 import {useMutation} from "@tanstack/react-query";
 import {useLocale, useTranslations} from "next-intl";
 
@@ -26,7 +26,7 @@ function SaveOffer({offer}: {offer: Offer}) {
   const version = offer.version ?? 1;
 
   return (
-    <Shell title={offer.name ? t("saveNamed", {version, name: offer.name}) : t("saveTitle", {version})} total={offer.total_price} error={save.error}>
+    <Shell icon={IconBookmark} title={offer.name ? t("saveNamed", {version, name: offer.name}) : t("saveTitle", {version})} total={offer.total_price} error={save.error}>
       {save.isSuccess ? (
         <Done>{t("saved")}</Done>
       ) : (
@@ -65,6 +65,7 @@ function CartOffer({offer}: {offer: Offer}) {
 
   return (
     <Shell
+      icon={IconShoppingCart}
       title={offer.version ? t("cartBuild", {version: offer.version}) : t("cartTitle", {count: items.length})}
       total={offer.total_price}
       error={add.error}
@@ -111,17 +112,22 @@ function CartOffer({offer}: {offer: Offer}) {
   );
 }
 
-function Shell({title, total, error, details, children}: {title: string; total: number; error: unknown; details?: React.ReactNode; children: React.ReactNode}) {
+function Shell({icon: Icon, title, total, error, details, children}: {icon: Icon; title: string; total: number; error: unknown; details?: React.ReactNode; children: React.ReactNode}) {
   const locale = useLocale();
   return (
-    <section aria-label={title} className="space-y-3 rounded-xl border border-primary/30 bg-secondary/40 p-4">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="min-w-0 text-base font-semibold [overflow-wrap:anywhere]">{title}</h3>
-        <p className="shrink-0 text-base font-semibold tabular-nums text-primary">{formatMoney(total, locale)}</p>
+    <section aria-label={title} className="overflow-hidden rounded-2xl border border-primary/25 bg-card shadow-xs">
+      <div className="flex items-center gap-2.5 border-b border-border/60 bg-primary/[0.04] px-4 py-3">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-primary">
+          <Icon className="size-4" aria-hidden="true" />
+        </span>
+        <h3 className="min-w-0 flex-1 text-sm font-semibold [overflow-wrap:anywhere]">{title}</h3>
+        <p className="shrink-0 text-base font-bold tabular-nums text-primary">{formatMoney(total, locale)}</p>
       </div>
-      {details}
-      {error ? <ErrorMessage error={error} /> : null}
-      <div className="flex flex-wrap items-center gap-3">{children}</div>
+      {details ? <div className="space-y-3 px-4 py-3">{details}</div> : null}
+      <div className="space-y-3 border-t border-border/60 bg-muted/20 px-4 py-2.5">
+        {error ? <ErrorMessage error={error} /> : null}
+        <div className="flex flex-wrap items-center justify-end gap-3">{children}</div>
+      </div>
     </section>
   );
 }
