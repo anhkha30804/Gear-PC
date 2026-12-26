@@ -64,3 +64,15 @@ def test_the_build_under_discussion_is_in_the_prompt_without_prices() -> None:
     assert "000000" not in prompt.known
     assert str(prompt.products.id_of("p2")) == BEST["parts"][1]["product_id"]
     assert describe_build(activate(card), prompt.products) in prompt.known
+
+
+def test_what_is_left_of_the_budget_is_worked_out() -> None:
+    screen = listed("Screen 27 inch", price_from=3_000_000)
+    data = {"accessories": [screen]}
+    amounts = []
+    for budget in (30_000_000, 18_000_000):
+        _, shown = for_model(data, cards(BEST), ProductBook(), budget=budget, new_accessories=False)
+        [build] = shown["builds"]
+        amounts.append((build["total_with_accessories"], build["budget_left"], build["over_budget_by"]))
+        assert "your_answer_must_say" not in shown
+    assert amounts == [("19.000.000đ", "11.000.000đ", None), ("19.000.000đ", None, "1.000.000đ")]

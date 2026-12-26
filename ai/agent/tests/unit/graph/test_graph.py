@@ -7,6 +7,7 @@ from fakes import BUILD_ID, TOKEN, FakeTools, Reply, ScriptedModel, built, liste
 from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import InMemorySaver
+from pydantic import SecretStr
 
 from gearpc_agent.context.prompt import build_prompt
 from gearpc_agent.context.requirements import Requirements
@@ -539,3 +540,67 @@ def test_the_code_does_not_build_over_a_build_that_was_just_chosen() -> None:
     model = ScriptedModel(replies=[WANTS, choose, budget, "back to the first"])
     asyncio.run(answer(model, tools))
     assert [name for name, _ in tools.received] == ["build_pc", "choose_build"]
+
+
+def test_the_list_of_versions_comes_with_the_build_under_discussion() -> None:
+    versions = [{"version": 1, "total_price": 16_000_000}]
+    listed_only, full = ToolOutcome({"builds": [], "versions": versions}), ToolOutcome({"builds": [built()]})
+
+    class Shop(FakeTools):
+        async def call(self, name: str, arguments: dict[str, Any], access_token: SecretStr) -> ToolOutcome:
+            self.received.append((name, arguments))
+            return listed_only if name == "get_builds" and not arguments.get("versions") else full
+
+    graph, tools = build_graph(InMemorySaver()), Shop()
+    asyncio.run(answer(ScriptedModel(replies=[WANTS, "here"]), tools, graph))
+    price = "Bộ 1 giá 16.000.000đ."
+    model = ScriptedModel(replies=[[("get_builds", {})], price])
+    said, _ = asyncio.run(answer(model, tools, graph, "bộ này giá bao nhiêu"))
+    # Not a new build: nothing is added about it.
+    assert said == price
+    assert [build["version"] for build in graph.get_state(CONFIG).values["builds"]] == [1]
+    assert tools.received[-1][1]["versions"] == [1]
+
+
+def test_a_later_turn_knows_what_is_left_after_the_accessories() -> None:
+    screen = {**listed("Screen 27 inch FHD IPS", price_from=3_000_000), "kind": "monitor"}
+    tools = FakeTools(
+        {
+            "build_pc": ToolOutcome({"builds": [built()], "accessories": [screen]}),
+            "get_builds": ToolOutcome({"builds": [built()]}),
+            "get_products": ToolOutcome({"products": [screen]}),
+        }
+    )
+    wishes: tuple[str, dict[str, Any]] = (
+        "update_requirements",
+        {"budget": 30_000_000, "add_main_needs": ["coding"], "add_accessories": ["monitor"]},
+    )
+    graph = build_graph(InMemorySaver())
+    asyncio.run(answer(ScriptedModel(replies=[[wishes, ("build_pc", {})], "here"]), tools, graph))
+    left = "Bạn còn dư 11.000.000đ."
+    model = ScriptedModel(replies=[[("get_builds", {"versions": [1]})], left])
+    said, _ = asyncio.run(answer(model, tools, graph, "còn dư bao nhiêu"))
+    assert '"budget_left":"11.000.000đ"' in model.calls[1][-1].text.replace(": ", ":")
+    assert said == left and len(model.calls) == 2
+
+
+def test_a_new_build_that_is_not_confirmed_is_never_kept_quiet() -> None:
+    unsure = built(verdict="needs_check", checks=["UNKNOWN: Chưa rõ nguồn."])
+    model = ScriptedModel(replies=[WANTS, "Mình đã ráp xong."])
+    said, _ = asyncio.run(answer(model, builder(unsure), message="ráp máy lập trình 30 triệu"))
+    assert said and said.startswith("Mình đã ráp xong.\n\nLưu ý: bộ 1 chưa được xác nhận")
+
+
+def test_the_new_build_comes_before_the_one_it_is_compared_with() -> None:
+    tools = FakeTools(
+        {
+            "build_pc": ToolOutcome({"builds": [built()]}),
+            "change_build": ToolOutcome({"builds": [built(4)]}),
+            "get_builds": ToolOutcome({"builds": [built(), built(4)]}),
+        }
+    )
+    graph = build_graph(InMemorySaver())
+    asyncio.run(answer(ScriptedModel(replies=[WANTS, "here"]), tools, graph))
+    compare: list[Reply] = [[("change_build", {})], [("get_builds", {"versions": [1, 4]})], "Đã đổi."]
+    asyncio.run(answer(ScriptedModel(replies=compare), tools, graph, "đổi case trắng"))
+    assert [build["version"] for build in graph.get_state(CONFIG).values["builds"]] == [4, 1]

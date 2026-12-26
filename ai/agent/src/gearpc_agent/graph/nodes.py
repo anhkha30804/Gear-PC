@@ -11,6 +11,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 from langgraph.runtime import Runtime
 
 from gearpc_agent.context import builds as build_context
+from gearpc_agent.context import notes
 from gearpc_agent.context.answer_check import Result, check, without
 from gearpc_agent.context.builds import ActiveBuild, BuildCard, vnd
 from gearpc_agent.context.cart import cart_for_model
@@ -88,6 +89,8 @@ TWO_CARDS = "that there are two cards, one for the PC and one for the accessorie
 # Put in front of what the code itself tells the LLM in the customer's place.
 NOT_THE_CUSTOMER = "(Not from the customer.)"
 GET_PRODUCTS = "get_products"
+# They return builds without the accessories picked earlier from the same budget.
+WITH_ACCESSORIES = frozenset({build_tools.GET_BUILDS, build_tools.CHOOSE_BUILD, build_tools.CHANGE_BUILD})
 MAX_LOOKED_UP = 8
 CORRECT_THIS = (
     f"{NOT_THE_CUSTOMER} Your answer states things that no tool returned in this message:\n%s\n"
@@ -382,17 +385,41 @@ async def finish(state: AgentState) -> dict[str, Any]:
         # The LLM may leave them out; they are part of what the total pays for.
         looked_up = [products.cards[id_] for id_ in work.accessories if id_ in products.cards]
         cards = [card for card in looked_up if card.id not in named] + cards
-    answer = work.verified_answer or answer
+    new = _new_build(state)
+    answer = "\n\n".join([work.verified_answer or answer, *_left_out(state, answer)])
     return {
         "answer": answer,
         "products": [card.model_dump(mode="json") for card in cards],
-        "builds": [build.model_dump(mode="json") for build in work.builds],
+        # Compared with an older one, the build that is new still comes first.
+        "builds": [
+            build.model_dump(mode="json") for build in sorted(work.builds, key=lambda card: card is not new)
+        ],
         "offers": [offer.model_dump(mode="json") for offer in work.offers],
         "shown_offers": [offer.model_dump(mode="json") for offer in work.offers or work.shown_offers],
         "active_build": work.active_build.model_dump(mode="json") if work.active_build else None,
         "accessories": [str(id_) for id_ in work.accessories],
         "requirements": requirements.model_dump(mode="json", exclude_defaults=True),
     }
+
+
+def _new_build(state: AgentState) -> BuildCard | None:
+    """The build under discussion, when this turn made or chose it."""
+    active, before = state["work"].active_build, state.get("active_build")
+    if not active or (before and before["version"] == active.version):
+        return None
+    return next((card for card in state["work"].builds if card.version == active.version), None)
+
+
+def _left_out(state: AgentState, answer: str) -> list[str]:
+    """What the answer should have said about a build that is new in this turn."""
+    work, before = state["work"], state.get("active_build")
+    card = _new_build(state)
+    if not card or _is_english(_asked(work)):
+        return []
+    has_accessories = bool(work.accessories or work.requirements.accessories)
+    return notes.left_out(
+        work.verified_answer or answer, card, is_first=before is None, has_accessories=has_accessories
+    )
 
 
 async def _call(context: TurnContext, call: ToolCall, work: TurnWork, turn_id: str) -> ToolOutcome:
@@ -411,7 +438,28 @@ async def _call(context: TurnContext, call: ToolCall, work: TurnWork, turn_id: s
         )
     except build_tools.MissingInformationError as exc:
         return ToolOutcome(None, str(exc))
-    return await context.tools.call(call["name"], arguments, context.access_token)
+    found = await context.tools.call(call["name"], arguments, context.access_token)
+    if found.data is None:
+        return found
+    data = found.data
+    if call["name"] == build_tools.GET_BUILDS and not data["builds"] and work.active_build:
+        # Asked for the list only, the LLM took the price from it and the customer saw no card.
+        shown = {"build_id": str(work.active_build.build_id), "versions": [work.active_build.version]}
+        now = await context.tools.call(build_tools.GET_BUILDS, shown, context.access_token)
+        data = {**data, "builds": now.data["builds"]} if now.data else data
+    if (
+        call["name"] in WITH_ACCESSORIES
+        and data["builds"]
+        and work.accessories
+        and work.requirements.accessories
+    ):
+        ids = [str(id_) for id_ in work.accessories]
+        picked = await context.tools.call(GET_PRODUCTS, {"product_ids": ids}, context.access_token)
+        products = picked.data["products"] if picked.data else []
+        # A total without one of them would be wrong.
+        if len(products) == len(ids) and all(product.get("price_from") for product in products):
+            data = {**data, "accessories": products}
+    return ToolOutcome(data)
 
 
 async def _offer(context: TurnContext, call: ToolCall, work: TurnWork, turn_id: str) -> Offer:
@@ -456,7 +504,14 @@ def _take_in(work: TurnWork, tool: str, data: dict[str, Any], limits: Limits) ->
     if tool == build_tools.GET_SAVED_BUILDS:
         saved = build_context.saved_for_model(data["saved"], work.active_build, needs=bool(cards))
         data = {**data, "saved": saved or "The customer has saved no build."} | _about_cards(work)
-    products, shown = build_context.for_model(data, cards, work.products)
+    products, shown = build_context.for_model(
+        data,
+        cards,
+        work.products,
+        # A saved build was made for another budget.
+        budget=None if tool == build_tools.GET_SAVED_BUILDS else work.requirements.budget,
+        new_accessories=tool == build_tools.BUILD_PC,
+    )
     accessories = work.accessories
     if cards and tool in (build_tools.BUILD_PC, build_tools.GET_SAVED_BUILDS):
         # A saved build is another PC, which these were not picked for.

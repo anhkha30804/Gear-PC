@@ -70,7 +70,7 @@ _KEYS = (
     ("threads", "luồng"),
     ("_months", "tháng"),
 )
-_DIFFERENCES = frozenset({"price_compared", "over_budget_by"})
+_DIFFERENCES = frozenset({"price_compared", "over_budget_by", "budget_left"})
 _MONEY_KEY = re.compile(r"price|total|budget")
 _CORES_BY_LETTER = re.compile(r"(?<!\w)(\d+)\s*C\s*/\s*(\d+)\s*T(?!\w)", re.IGNORECASE)
 

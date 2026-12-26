@@ -110,14 +110,20 @@ def fit_in_words(verdict: str, checks: Sequence[str]) -> str:
 
 
 def for_model(
-    data: dict[str, Any], cards: Sequence[BuildCard], products: ProductBook
+    data: dict[str, Any],
+    cards: Sequence[BuildCard],
+    products: ProductBook,
+    *,
+    budget: int | None = None,
+    new_accessories: bool = True,
 ) -> tuple[ProductBook, dict[str, Any]]:
-    """A tool result for the LLM. The first build is shown in full, the others by how they differ from it:
+    """A tool result for the LLM. `budget`: what the customer has now.
+    The first build is shown in full, the others by how they differ from it:
     that is what the customer should hear, and the LLM neither compares nor subtracts reliably."""
     names = {part.product_id: part.name for card in cards for part in card.parts if part.product_id}
     products = products.with_names(names)
     products, accessories, their_total = _accessories(data.get("accessories", []), products)
-    builds = [_shown(card, card.parts, products, their_total) for card in cards[:1]]
+    builds = [_shown(card, card.parts, products, their_total, budget) for card in cards[:1]]
     for card in cards[1:]:
         first = cards[0]
         same = {(part.part_type, part.name, part.quantity) for part in first.parts}
@@ -125,7 +131,14 @@ def for_model(
         kinds = {part.part_type for part in card.parts}
         builds.append(
             {
-                **_shown(card, different, products, their_total, key=f"parts_unlike_version_{first.version}"),
+                **_shown(
+                    card,
+                    different,
+                    products,
+                    their_total,
+                    budget,
+                    key=f"parts_unlike_version_{first.version}",
+                ),
                 "price_compared": _difference(card.total_price - first.total_price, first.version),
                 "without": [part.part_type for part in first.parts if part.part_type not in kinds],
             }
@@ -135,6 +148,9 @@ def for_model(
         shown |= {
             "accessories": accessories,
             "accessories_total": vnd(their_total),
+        }
+    if accessories and new_accessories:
+        shown |= {
             # What to say, not only the facts: the LLM left the accessories out, or called them not included.
             "your_answer_must_say": [
                 "that the money covers the PC and these accessories; never say they are not included",
@@ -155,7 +171,7 @@ def _accessories(
     products, _ = products.with_codes({"products": picks})
     shown = [
         {
-            "kind": pick["kind"],
+            "kind": pick.get("kind"),
             "code": products.code_of(UUID(str(pick["id"]))),
             "name": pick["name"],
             "price": vnd(pick["price_from"]),
@@ -187,9 +203,13 @@ def _shown(
     parts: Sequence[BuildPart],
     products: ProductBook,
     accessories_total: int = 0,
+    budget: int | None = None,
     key: str = "parts",
 ) -> dict[str, Any]:
     changed = card.current_total_price != card.total_price
+    # The LLM may not subtract, so "how much is left?" had no answer. The backend leaves the accessories out.
+    left = budget - card.total_price - accessories_total if budget is not None else None
+    over = card.over_budget_by if left is None else max(-left, 0) or None
     return {
         # A label of its own: with only the number, the LLM called a later version "bộ 1" again.
         "called": f"bộ {card.version}",
@@ -200,7 +220,8 @@ def _shown(
         "total_price_today": (vnd(card.current_total_price) or "a part is no longer sold")
         if changed
         else None,
-        "over_budget_by": vnd(card.over_budget_by),
+        "over_budget_by": vnd(over),
+        "budget_left": vnd(left) if left is not None and left > 0 else None,
         "cannot_be_bought_now": [part.name for part in card.parts if not part.available],
         "fit": fit_in_words(card.verdict, card.checks),
         "checks": card.checks,
