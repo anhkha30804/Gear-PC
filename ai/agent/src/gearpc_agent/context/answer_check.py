@@ -8,6 +8,7 @@ from itertools import pairwise
 from typing import Literal
 
 from gearpc_agent.context.evidence import (
+    NUMBER,
     Evidence,
     Quantity,
     exact_amounts,
@@ -61,6 +62,8 @@ _NOT = re.compile(
 )
 # "faster than the 8GB version": about the other one.
 _THAN = re.compile(r"\b(?:hơn|so với|than|versus|vs)\s+(?:\w+\s+){0,3}$", re.IGNORECASE)
+# "VRAM (8GB so với 10GB)": one number for each product of the line.
+_VERSUS_NEXT = re.compile(rf"\s*(?:so với|thay vì|than|versus|vs\.?)\s+{NUMBER}", re.IGNORECASE)
 _LATER = re.compile(
     r"\b(khi|nếu|để|sẽ|once|if|when|until|will|to (?:add|save)|thẻ|nút|button|cards? (?:to|below|above))\b",
     re.IGNORECASE,
@@ -376,7 +379,11 @@ def _check_quantities(line: _Line, evidence: Evidence, result: Result) -> None:
             names = _of_kind(behind.lastgroup, evidence)
         else:
             names = _owner(line, match.start(), quantity, evidence)
-            names = names or _unnamed_part(line, match.start(), evidence)
+            if _VERSUS_NEXT.match(line.text, match.end()):
+                names = _named(line)
+            # The "Màn Hình" of "Card Màn Hình Arc A750 8GB" is part of the name, and no monitor.
+            elif not names and not any(m.start <= match.start() < m.end for m in line.mentions):
+                names = _unnamed_part(line, match.start(), evidence)
             only = _ONLY_OF.get(quantity.unit)
             if only and names and not {_kind(name) for name in names} & {only, None}:
                 # "i9-14900KF and GT 1030. Its 24 cores ...": not the part named last.

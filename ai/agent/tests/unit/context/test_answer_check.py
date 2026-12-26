@@ -182,3 +182,17 @@ def test_a_wrong_bullet_goes_with_the_lines_under_it(cards: Evidence) -> None:
 
 def test_an_introduction_to_nothing_goes_too(cards: Evidence) -> None:
     assert left("Đây là card phù hợp:\n- RTX 5060 8GB: 8.000.000đ", cards) == ""
+
+
+def test_the_name_of_a_card_is_not_taken_for_a_monitor() -> None:
+    build = {**BUILDS[0], "parts": [{"name": "Card Màn Hình Intel Arc A750 8GB GDDR6", "price": 6_499_000}]}
+    monitor = {"kind": "monitor", "name": "Màn Hình LG 27MS570B-B (27 inch - FHD)", "price": 3_590_000}
+    evidence = collect([("build_pc", json.dumps({"builds": [build], "accessories": [monitor]}))], ["pc"])
+    assert codes("Bộ 1 thay card đồ họa bằng Card Màn Hình Intel Arc A750 8GB GDDR6.", evidence) == []
+    assert codes("Bộ 1 có màn hình LG 27MS570B-B 32 inch.", evidence) == ["spec"]
+
+
+@pytest.mark.parametrize(("first", "expected"), [("8GB", []), ("12GB", ["spec"])])
+def test_two_numbers_may_compare_two_products(first: str, expected: list[str], cards: Evidence) -> None:
+    answer = f"RTX 5060 8GB VENTUS yếu hơn RTX 5060 Ti 16GB về VRAM ({first} so với 16GB)."
+    assert codes(answer, cards) == expected

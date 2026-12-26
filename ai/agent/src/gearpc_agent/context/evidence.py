@@ -15,9 +15,9 @@ _MILLIONS = re.compile(
 )
 MILLION = 1_000_000
 
-_NUMBER = r"\d+(?:[.,]\d+)*"
+NUMBER = r"\d+(?:[.,]\d+)*"
 _QUANTITY = re.compile(
-    rf"(?<![\w.,/-])({_NUMBER})\s*-?\s*"
+    rf"(?<![\w.,/-])({NUMBER})\s*-?\s*"
     r"(gb|tb|mb|ghz|mhz|mt/s|mm|w|watts?|hz|inch(?:es)?|-?bit|ms|nits?|nhân|cores?|luồng|threads?|tháng|months?|năm|years?)"
     r"(?![\w/])",
     re.IGNORECASE,
@@ -234,7 +234,7 @@ def _read(evidence: Evidence, value: Any, owner: Facts | set[int] | None, key: s
             _read(evidence, item, owner, key)
     elif isinstance(value, str):
         _keep(evidence, owner, amounts_in(value), set(quantities_in(value)))
-        if number := re.fullmatch(_NUMBER, value.strip()):
+        if number := re.fullmatch(NUMBER, value.strip()):
             _keep(evidence, owner, set(), _by_key(key, number[0]))
     elif isinstance(value, int | float) and not isinstance(value, bool):
         _keep(evidence, owner, {int(value)} if _MONEY_KEY.search(key) else set(), _by_key(key, str(value)))
