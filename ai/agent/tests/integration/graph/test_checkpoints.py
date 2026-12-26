@@ -58,6 +58,7 @@ EMPTY: dict[str, Any] = {
     "offers": [],
     "shown_offers": [],
     "active_build": None,
+    "accessories": [],
     "requirements": {},
 }
 

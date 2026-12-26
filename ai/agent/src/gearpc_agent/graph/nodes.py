@@ -5,16 +5,24 @@ import logging
 import re
 from dataclasses import replace
 from typing import Any, Literal
+from uuid import UUID
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolCall, ToolMessage
 from langgraph.runtime import Runtime
 
 from gearpc_agent.context import builds as build_context
 from gearpc_agent.context.answer_check import Result, check, without
-from gearpc_agent.context.builds import ActiveBuild, BuildCard
+from gearpc_agent.context.builds import ActiveBuild, BuildCard, vnd
 from gearpc_agent.context.cart import cart_for_model
 from gearpc_agent.context.evidence import Evidence, add_products, collect
-from gearpc_agent.context.offers import NO_CARD, CannotOfferError, Offer, offer_for_model, same_as_before
+from gearpc_agent.context.offers import (
+    ADD_TO_CART,
+    NO_CARD,
+    CannotOfferError,
+    Offer,
+    offer_for_model,
+    same_as_before,
+)
 from gearpc_agent.context.products import UnknownCodeError, schema_with_codes
 from gearpc_agent.context.prompt import Prompt
 from gearpc_agent.context.requirements import InvalidPatchError, Requirements, apply, describe
@@ -76,8 +84,7 @@ NO_BUTTON = (
     "(Not from the customer.) Your answer mentions a button, but the customer sees none. Call offer_action to"
     " show it, or answer again without mentioning a button."
 )
-
-
+TWO_CARDS = "that there are two cards, one for the PC and one for the accessories, each with its own button"
 # Put in front of what the code itself tells the LLM in the customer's place.
 NOT_THE_CUSTOMER = "(Not from the customer.)"
 GET_PRODUCTS = "get_products"
@@ -117,7 +124,15 @@ async def prepare(state: AgentState, runtime: Runtime[TurnContext]) -> dict[str,
     saved = state.get("active_build")
     active = ActiveBuild.model_validate(saved) if saved else None
     shown = tuple(Offer.model_validate(offer) for offer in state.get("shown_offers", []))
-    work = TurnWork(_to_messages(prompt), prompt.products, requirements, active, shown_offers=shown)
+    accessories = tuple(UUID(id_) for id_ in state.get("accessories", []))
+    work = TurnWork(
+        _to_messages(prompt),
+        prompt.products,
+        requirements,
+        active,
+        accessories=accessories,
+        shown_offers=shown,
+    )
     return {"work": work}
 
 
@@ -301,7 +316,20 @@ async def run_tools(state: AgentState, runtime: Runtime[TurnContext]) -> dict[st
                 offer = await _offer(runtime.context, call, work, state["turn_id"])
                 others = tuple(other for other in work.offers if other.id != offer.id)
                 work = replace(work, offers=(*others, offer))
-                texts[index] = compact(offer_for_model(offer), limits.max_tool_result_tokens)
+                shown = offer_for_model(offer)
+                if offer.version and offer.action == ADD_TO_CART and work.accessories:
+                    # The LLM offered them itself only now and then, and still spoke of two cards.
+                    try:
+                        second = await _offer_accessories(runtime.context, work, state["turn_id"])
+                    except CannotOfferError as exc:
+                        # The card of the PC is still good.
+                        shown["no_card_for_accessories"] = str(exc)
+                    else:
+                        work = replace(work, offers=(*(o for o in work.offers if o.id != second.id), second))
+                        shown["second_card"] = offer_for_model(second)["card_shown"]
+                        shown["second_card_total"] = vnd(second.total_price)
+                        shown["your_answer_must_say"].append(TWO_CARDS)
+                texts[index] = compact(shown, limits.max_tool_result_tokens)
             except CannotOfferError as exc:
                 failed += 1
                 texts[index] = str(exc)
@@ -335,6 +363,11 @@ async def finish(state: AgentState) -> dict[str, Any]:
     answer = products.without_codes(answer)
     # Also of a product that was left out of the text: the card says what is right about it.
     cards = products.named_in(answer)
+    named = {card.id for card in cards}
+    if work.builds:
+        # The LLM may leave them out; they are part of what the total pays for.
+        looked_up = [products.cards[id_] for id_ in work.accessories if id_ in products.cards]
+        cards = [card for card in looked_up if card.id not in named] + cards
     answer = work.verified_answer or answer
     return {
         "answer": answer,
@@ -343,6 +376,7 @@ async def finish(state: AgentState) -> dict[str, Any]:
         "offers": [offer.model_dump(mode="json") for offer in work.offers],
         "shown_offers": [offer.model_dump(mode="json") for offer in work.offers or work.shown_offers],
         "active_build": work.active_build.model_dump(mode="json") if work.active_build else None,
+        "accessories": [str(id_) for id_ in work.accessories],
         "requirements": requirements.model_dump(mode="json", exclude_defaults=True),
     }
 
@@ -377,6 +411,13 @@ async def _offer(context: TurnContext, call: ToolCall, work: TurnWork, turn_id: 
     return same_as_before(offer, work.shown_offers, _asked(work))
 
 
+async def _offer_accessories(context: TurnContext, work: TurnWork, turn_id: str) -> Offer:
+    arguments = {"action": ADD_TO_CART, "product_ids": [str(id_) for id_ in work.accessories]}
+    tool, to_read = offer_tool.look_up(arguments, work.active_build)
+    found = await context.tools.call(tool, to_read, context.access_token)
+    return same_as_before(offer_tool.make_offer(arguments, found, turn_id), work.shown_offers, _asked(work))
+
+
 def _about_cards(work: TurnWork) -> dict[str, str]:
     return {} if work.offers or work.shown_offers else {"button": NO_CARD}
 
@@ -402,7 +443,11 @@ def _take_in(work: TurnWork, tool: str, data: dict[str, Any], limits: Limits) ->
         saved = build_context.saved_for_model(data["saved"], work.active_build, needs=bool(cards))
         data = {**data, "saved": saved or "The customer has saved no build."} | _about_cards(work)
     products, shown = build_context.for_model(data, cards, work.products)
-    work = replace(work, products=products, builds=cards or work.builds)
+    accessories = work.accessories
+    if cards and tool in (build_tools.BUILD_PC, build_tools.GET_SAVED_BUILDS):
+        # A saved build is another PC, which these were not picked for.
+        accessories = tuple(UUID(str(pick["id"])) for pick in data.get("accessories", []))
+    work = replace(work, products=products, builds=cards or work.builds, accessories=accessories)
     if cards and tool in build_tools.ACTIVATING:
         work = replace(work, active_build=build_context.activate(cards[0]))
     return work, compact(shown, limits.max_tool_result_tokens)

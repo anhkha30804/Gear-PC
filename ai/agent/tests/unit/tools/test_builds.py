@@ -38,6 +38,7 @@ def test_the_build_follows_what_was_recorded_and_not_the_model() -> None:
         "secondary_needs": ["ai"],
         "resolution": "1440p",
         "heavy_ai": True,
+        "accessories": [],
         "min_ram_gb": 32,
         "min_ssd_gb": None,
         "chosen_product_ids": [CHOSEN["id"]],

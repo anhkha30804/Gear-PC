@@ -5,7 +5,7 @@ import asyncio
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Annotated, Any, Literal, get_args
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
@@ -14,8 +14,10 @@ from pydantic import BaseModel, Field
 
 from gearpc_mcp.backend.builds import Builds
 from gearpc_mcp.backend.catalog import Catalog
+from gearpc_mcp.tools.accessories import Accessory, AccessoryPick, Plan, cheapest, within_shares
+from gearpc_mcp.tools.chips import chip_maker
 from gearpc_mcp.tools.customer import authorization, refusals
-from gearpc_mcp.tools.products import brand_id
+from gearpc_mcp.tools.products import brand_id, summary
 
 VIETNAM = timezone(timedelta(hours=7))
 MAX_VERSIONS_COMPARED = 3
@@ -52,6 +54,9 @@ NOTHING_FITS_AT_ANY_PRICE = (
 TOO_LITTLE_KNOWN = (
     " Or too little is known about the owned part: for a graphics card without power_watts, ask for its rated"
     " power, record it and try again."
+)
+ONLY_ACCESSORIES = (
+    "No build: the budget does not even cover the accessories. Ask which of them can be left out."
 )
 NEEDS_LEFT_OUT = (
     "The budget only covers the main needs. Say which needs are left out and that minimum_budget covers them"
@@ -108,7 +113,10 @@ class BuildResult(BaseModel):
     below_minimum: list[str] = Field(
         default=[], description="Parts the customer decided on that are too weak for the needs."
     )
-    minimum_budget: int | None = None
+    minimum_budget: int | None = Field(default=None, description="With the accessories.")
+    accessories: list[AccessoryPick] = Field(
+        default=[], description="Bought from the same budget, besides the parts of the builds."
+    )
     ignored: list[str] = []
     hint: str | None = None
 
@@ -175,25 +183,33 @@ def register(server: MCPServer, catalog: Catalog, builds: Builds) -> None:
         brands: dict[SlotName, str] | None = None,
         min_ram_gb: int | None = None,
         min_ssd_gb: int | None = None,
+        accessories: list[Accessory] | None = None,
         build_id: UUID | None = None,
         version: int | None = None,
     ) -> BuildResult:
         """Build a complete PC within the budget from parts in stock, checked for compatibility: one
         recommended build and up to two alternatives with another trade-off. It uses what update_requirements
-        recorded: budget, needs, screen, RAM and drive size, chosen and owned parts, brands.
+        recorded: budget, needs, screen, RAM and drive size, chosen and owned parts, brands, and the
+        accessories the budget must also pay for, which it picks as well.
         So record first, in the same step if the customer just said it, and call this again when one of those
         changes. Never pick the parts of a whole PC yourself."""
         async with refusals("build_pc"):
-            chosen, not_parts = await _parts(catalog, chosen_product_ids or [], to_buy=True)
-            owned, not_parts_either = await _parts(catalog, owned_product_ids or [], to_buy=False)
+            chosen, others = await _parts(catalog, chosen_product_ids or [], to_buy=True)
+            owned, owned_others = await _parts(catalog, owned_product_ids or [], to_buy=False)
+            wanted = list(dict.fromkeys(accessories or []))
+            own_choice = _chosen_accessories(others, wanted)
+            taken = {str(pick.id) for pick in own_choice.values()}
+            not_parts = [other["name"] for other in others if other["id"] not in taken]
+            not_parts_either = [other["name"] for other in owned_others]
             # The builder picks one drive and never a hard disk.
             ignored = [*not_parts, *not_parts_either, *(p.name for p in (*chosen, *owned) if p.slot == "hdd")]
             chosen = [part for part in chosen if part.slot != "hdd"]
             owned = [part for part in owned if part.slot != "hdd"]
             own_other = [part for part in owned_parts or [] if part.part_type != "hdd"]
             _one_per_slot([*(part.slot for part in (*chosen, *owned)), *(p.part_type for p in own_other)])
+            # AMD or NVIDIA of a card is its chip, on cards of many brands.
+            gpu_maker = chip_maker((brands or {}).get("gpu", ""))
             wishes = {
-                "budget": budget,
                 "mainNeeds": [need.upper() for need in main_needs],
                 "secondaryNeeds": [need.upper() for need in secondary_needs or []],
                 "resolution": RESOLUTIONS[resolution] if resolution else None,
@@ -201,22 +217,40 @@ def register(server: MCPServer, catalog: Catalog, builds: Builds) -> None:
                 "chosenParts": {part.slot.upper(): part.variant_id for part in chosen},
                 "ownedParts": {part.slot.upper(): {"variantId": part.variant_id} for part in owned}
                 | {part.part_type.upper(): _described(part) for part in own_other},
-                "brands": await _brand_ids(catalog, brands or {}),
+                "brands": await _brand_ids(
+                    catalog,
+                    {slot: name for slot, name in (brands or {}).items() if slot != "gpu" or not gpu_maker},
+                ),
+                "gpuMaker": gpu_maker,
                 "minRamGb": min_ram_gb,
                 "minSsdGb": min_ssd_gb,
             }
-            body = {"idempotencyKey": str(idempotency_key), "wishes": wishes}
+            # A game is assumed to be played in 1080p, and then a sharper screen would not suit the card.
+            screen = resolution or ("1080p" if {"gaming_aaa", "gaming_esports"} & {*main_needs} else None)
             # A build nobody kept is deleted after a while; then this simply starts a new one.
             source = (
                 await _find_version(builds, build_id, version, authorization(ctx))
                 if build_id and version
                 else None
             )
-            if source:
-                answer = await builds.suggest_again(source, body, authorization(ctx))
-            else:
-                answer = await builds.create(body, authorization(ctx))
-        return _to_result(answer, ignored, knows_little=bool(own_other))
+
+            async def suggest(plan: Plan, key: UUID) -> dict[str, Any]:
+                if plan.total >= budget:
+                    raise ToolError(ONLY_ACCESSORIES)
+                body = {"idempotencyKey": str(key), "wishes": {**wishes, "budget": budget - plan.total}}
+                if source:
+                    return await builds.suggest_again(source, body, authorization(ctx))
+                return await builds.create(body, authorization(ctx))
+
+            plan = await within_shares(catalog, wanted, budget, screen, own_choice)
+            answer = await suggest(plan, idempotency_key)
+            if wanted and not answer["versions"]:
+                # The PC comes first: with the cheapest accessories the money may be enough.
+                least = await cheapest(catalog, wanted, screen, own_choice)
+                if least.total < plan.total:
+                    plan = least
+                    answer = await suggest(plan, uuid5(idempotency_key, "cheapest accessories"))
+        return _to_result(answer, ignored, plan, knows_little=bool(own_other))
 
     @server.tool()
     async def change_build(
@@ -248,7 +282,7 @@ def register(server: MCPServer, catalog: Catalog, builds: Builds) -> None:
                 raise ToolError("Which version should change?")
             parts, not_parts = await _parts(catalog, product_ids or [], to_buy=True)
             if not_parts:
-                raise ToolError(f"Not a part that goes inside a PC: {', '.join(not_parts)}")
+                raise ToolError(_not_inside(not_parts))
             if not parts and not remove:
                 raise ToolError("Give at least one new part or one kind of part to remove.")
             _one_per_slot([part.slot for part in parts] + list(remove or []))
@@ -343,7 +377,7 @@ def register(server: MCPServer, catalog: Catalog, builds: Builds) -> None:
         async with refusals("check_compatibility"):
             parts, not_parts = await _parts(catalog, product_ids, to_buy=False)
             if not_parts:
-                raise ToolError(f"Not a part that goes inside a PC: {', '.join(not_parts)}")
+                raise ToolError(_not_inside(not_parts))
             _one_per_slot([part.slot for part in parts])
             answer = await builds.check(
                 {
@@ -358,8 +392,29 @@ def register(server: MCPServer, catalog: Catalog, builds: Builds) -> None:
         )
 
 
-async def _parts(catalog: Catalog, ids: list[UUID], *, to_buy: bool) -> tuple[list[_Part], list[str]]:
-    """The products with their slot, and the names of those that have none, such as a monitor."""
+def _not_inside(products: list[dict[str, Any]]) -> str:
+    return f"Not a part that goes inside a PC: {', '.join(product['name'] for product in products)}"
+
+
+def _chosen_accessories(
+    products: list[dict[str, Any]], wanted: list[Accessory]
+) -> dict[Accessory, AccessoryPick]:
+    """Of each wanted kind the product the customer decided on, the last one if they changed their mind."""
+    chosen = {}
+    for product in products:
+        for kind in wanted:
+            if (product["hardwareType"] or "").lower() == kind:
+                pick = AccessoryPick(kind=kind, **summary(product).model_dump())
+                if not pick.in_stock or not pick.price_from:
+                    raise ToolError(f"{pick.name} cannot be bought now. Offer another one.")
+                chosen[kind] = pick
+    return chosen
+
+
+async def _parts(
+    catalog: Catalog, ids: list[UUID], *, to_buy: bool
+) -> tuple[list[_Part], list[dict[str, Any]]]:
+    """The products with their slot, and those that have none, such as a monitor."""
     unique = list(dict.fromkeys(ids))
     parts, others = [], []
     for product in await asyncio.gather(*(catalog.product(id_) for id_ in unique)):
@@ -367,7 +422,7 @@ async def _parts(catalog: Catalog, ids: list[UUID], *, to_buy: bool) -> tuple[li
             raise ToolError("One of these products is no longer sold. Search again.")
         slot = (product["hardwareType"] or "").lower()
         if slot not in SLOTS:
-            others.append(product["name"])
+            others.append(product)
             continue
         variants = [
             variant
@@ -446,7 +501,7 @@ async def _find_version(
         page_no += 1
 
 
-def _to_result(answer: dict[str, Any], ignored: list[str], *, knows_little: bool) -> BuildResult:
+def _to_result(answer: dict[str, Any], ignored: list[str], plan: Plan, *, knows_little: bool) -> BuildResult:
     notes = answer["notes"]
     minimum = notes["minimumBudget"]
     hint = None
@@ -460,7 +515,8 @@ def _to_result(answer: dict[str, Any], ignored: list[str], *, knows_little: bool
         builds=[_to_build(version) for version in answer["versions"]],
         unmet_needs=[need.lower() for need in notes["unmetNeeds"]],
         below_minimum=[slot.lower() for slot in notes["belowMinimum"]],
-        minimum_budget=minimum,
+        minimum_budget=minimum + plan.total if minimum else None,
+        accessories=plan.picks if answer["versions"] else [],
         ignored=[f"{name}: not part of the build" for name in ignored],
         hint=hint,
     )

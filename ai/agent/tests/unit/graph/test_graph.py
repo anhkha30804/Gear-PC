@@ -1,5 +1,6 @@
 import asyncio
 from typing import Any, Literal
+from uuid import uuid4
 
 import pytest
 from fakes import BUILD_ID, TOKEN, FakeTools, Reply, ScriptedModel, built, listed
@@ -180,6 +181,7 @@ def test_empty_answer_fails_and_does_not_look_answered() -> None:
         "offers": [],
         "shown_offers": [],
         "active_build": None,
+        "accessories": [],
         "requirements": {},
     }
 
@@ -445,3 +447,51 @@ def test_the_number_of_tool_rounds_is_a_setting(rounds: int) -> None:
     limits = Limits(max_tool_rounds=rounds, max_tool_tokens=100_000)
     assert asyncio.run(answer(model, tools, limits=limits))[0] == RIGHT
     assert [name for name, _ in tools.received].count("search_products") == rounds
+
+
+def test_accessories_come_with_their_cards_and_the_whole_total() -> None:
+    screen = {**listed("Screen 27 inch FHD IPS", price_from=3_000_000), "kind": "monitor"}
+    tools = FakeTools({"build_pc": ToolOutcome({"builds": [built()], "accessories": [screen]})})
+    wishes: tuple[str, dict[str, Any]] = (
+        "update_requirements",
+        {"budget": 30_000_000, "add_main_needs": ["coding"], "add_accessories": ["monitor"]},
+    )
+    # The card comes also when the answer does not name it.
+    text = "Bộ 1 giá 16.000.000đ, cả màn hình 3.000.000đ là 19.000.000đ."
+    model = ScriptedModel(replies=[[wishes, ("build_pc", {})], text])
+    graph = build_graph(InMemorySaver())
+    said, _ = asyncio.run(answer(model, tools, graph))
+    assert tools.received[0][1]["accessories"] == ["monitor"]
+    # Not sent back: every amount is in what the LLM read.
+    assert said == text and len(model.calls) == 2
+    products = graph.get_state(CONFIG).values["products"]
+    assert [product["name"] for product in products] == ["Screen 27 inch FHD IPS"]
+
+
+@pytest.mark.parametrize(
+    ("stock", "totals", "said"),
+    [(2, [16_000_000, 3_000_000], "there are two cards"), (0, [16_000_000], "no_card_for_accessories")],
+)
+def test_the_accessories_get_a_second_card_in_a_later_turn(stock: int, totals: list[int], said: str) -> None:
+    variant = {"id": str(uuid4()), "options": [], "price": 3_000_000, "stock": stock, "warranty_months": 24}
+    screen = {**listed("Screen 27 inch FHD IPS", price_from=3_000_000), "variants": [variant]}
+    picked = {"builds": [built()], "accessories": [{**screen, "kind": "monitor"}]}
+    tools = FakeTools(
+        {
+            "build_pc": ToolOutcome(picked),
+            "get_builds": ToolOutcome({"builds": [built()]}),
+            "get_products": ToolOutcome({"products": [screen]}),
+        }
+    )
+    wishes: tuple[str, dict[str, Any]] = (
+        "update_requirements",
+        {"budget": 30_000_000, "add_main_needs": ["coding"], "add_accessories": ["monitor"]},
+    )
+    graph = build_graph(InMemorySaver())
+    asyncio.run(answer(ScriptedModel(replies=[[wishes, ("build_pc", {})], "here"]), tools, graph))
+    model = ScriptedModel(replies=[[("offer_action", {"action": "add_to_cart"})], "two cards"])
+    asyncio.run(answer(model, tools, graph, "add everything"))
+
+    offers = graph.get_state(CONFIG).values["offers"]
+    assert [offer["total_price"] for offer in offers] == totals
+    assert said in model.calls[1][-1].text

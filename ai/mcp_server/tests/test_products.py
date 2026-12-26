@@ -65,6 +65,8 @@ class FakeShop:
     def __init__(self) -> None:
         self.requests: list[httpx2.Request] = []
         self.items = [listed()]
+        self.more: list[dict[str, Any]] = []
+        self.total = 100
         self.products: dict[str, dict[str, Any]] = {}
         self.failure: Callable[[httpx2.Request], httpx2.Response] | None = None
 
@@ -80,7 +82,8 @@ class FakeShop:
         if path == "/search-service/products/search":
             return self._ok({"totalElements": 100, "content": self.items})
         if path == "/catalog-service/products":
-            return self._ok({"totalElements": 100, "items": self.items})
+            page = int(request.url.params["page"])
+            return self._ok({"totalElements": self.total, "items": self.items if page == 0 else self.more})
         product = self.products.get(path.rpartition("/")[2])
         return self._ok(product) if product else httpx2.Response(404, json={"data": None})
 
@@ -305,3 +308,38 @@ def test_budget_without_a_query_starts_with_the_best_that_fits(shop: FakeShop) -
     assert not any(request.url.path == "/catalog-service/products" for request in shop.requests)
     assert "no useful order" not in with_query.structured_content["hint"]
     assert "no useful order" in neither.structured_content["hint"]
+
+
+def test_amd_of_a_card_is_its_chip_and_not_the_brand_of_the_card(shop: FakeShop) -> None:
+    shop.items = [
+        listed("MSI RTX 5060"),
+        listed("PowerColor AMD Radeon RX 9060 XT", brandName="PowerColor"),
+        listed("Sold out RX 9060 XT", totalQuantity=0),
+        listed("Intel Arc A750"),
+    ]
+    shop.more, shop.total = [listed("Asus DUAL RX 7600", brandName="ASUS"), listed("GV-N1030D4")], 106
+    wanted = {"part_type": "gpu", "max_price": 15_000_000}
+    amd, nvidia, intel, named = call(
+        shop,
+        "search_products",
+        {**wanted, "brand": "AMD"},
+        {**wanted, "brand": "nvidia"},
+        {**wanted, "brand": "Intel"},
+        # Without a part type, and by relevance.
+        {"query": "rx 9060", "brand": "AMD"},
+    )
+
+    def names(result: Any) -> list[str]:
+        return [product["name"] for product in result.structured_content["products"]]
+
+    assert names(amd) == ["PowerColor AMD Radeon RX 9060 XT", "Asus DUAL RX 7600"]
+    assert amd.structured_content["total_found"] == 2
+    assert names(nvidia) == ["MSI RTX 5060", "GV-N1030D4"]
+    assert names(intel) == ["Intel Arc A750"]
+    assert "PowerColor AMD Radeon RX 9060 XT" in names(named) and "MSI RTX 5060" not in names(named)
+    assert not any("brandId" in request.url.params for request in shop.requests)
+
+
+def test_amd_of_another_part_stays_the_brand(shop: FakeShop) -> None:
+    [result] = call(shop, "search_products", {"part_type": "cooler", "brand": "AMD"})
+    assert "no such brand" in error_text(result)

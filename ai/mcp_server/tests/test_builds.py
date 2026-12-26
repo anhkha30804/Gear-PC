@@ -22,6 +22,9 @@ def product(
     return {
         "id": str(uuid4()),
         "name": name,
+        "seoName": name,
+        "brandName": None,
+        "images": [],
         "hardwareType": slot,
         "specifications": {"capacity_gb": capacity} if capacity else None,
         "variants": [
@@ -36,7 +39,7 @@ RAM = product("RAM", "Kit 16GB", (3_000_000, 9), capacity=16)
 CPU = product("CPU", "Ryzen", (5_000_000, 2))
 SOLD_OUT = product("CASE", "Case X", (1_000_000, 0))
 DISK = product("HDD", "Disk 4TB", (2_000_000, 1))
-MONITOR = product(None, "Monitor", (4_000_000, 1))
+MONITOR = product("MONITOR", "Monitor", (4_000_000, 1))
 PRODUCTS = {item["id"]: item for item in (CPU, GPU, RAM, SOLD_OUT, DISK, MONITOR)}
 
 
@@ -75,6 +78,39 @@ def saved(no: int = 1, **changes: Any) -> dict[str, Any]:
     }
 
 
+# (kind, name, price, stock)
+ACCESSORIES = [
+    ("MONITOR", "Screen FHD", 3_000_000, 2),
+    ("MONITOR", "Screen 2K", 3_500_000, 2),
+    ("MONITOR", "Sold out FHD", 3_400_000, 0),
+    ("MONITOR", "Small FHD", 1_400_000, 1),
+    ("MOUSE", "Bộ bàn phím chuột", 400_000, 5),
+    ("MOUSE", "Mouse", 350_000, 5),
+    ("MOUSE", "Cheap mouse", 50_000, 5),
+]
+
+
+def browse(params: httpx2.QueryParams) -> dict[str, Any]:
+    items: list[dict[str, Any]] = [
+        {
+            "id": str(uuid4()),
+            "name": name,
+            "seoName": name,
+            "mainImageUrl": None,
+            "brandName": None,
+            "minPrice": price,
+            "maxPrice": price,
+            "totalQuantity": stock,
+        }
+        for kind, name, price, stock in ACCESSORIES
+        if kind == params["categoryId"]
+        and price <= int(params.get("maxPrice", 10**9))
+        and params.get("keyword", "") in name
+    ]
+    items.sort(key=lambda item: item["minPrice"], reverse=params["sort"] == "price_desc")
+    return {"items": items, "totalElements": len(items)}
+
+
 CART = {
     "items": [
         {
@@ -104,6 +140,8 @@ class FakeBackend:
     def __init__(self) -> None:
         self.posted: list[tuple[str, dict[str, Any], str | None]] = []
         self.refusal: tuple[int, str] | None = None
+        # Below this the backend finds no build.
+        self.least = 0
         self.suggestions: dict[str, Any] = {
             "versions": [saved()],
             "notes": {"unmetNeeds": [], "belowMinimum": [], "minimumBudget": None},
@@ -131,6 +169,10 @@ class FakeBackend:
             if path == "/compatibility/check":
                 results = saved()["compatibility"]["results"]
                 return self._ok({"verdict": "INCOMPLETE", "missing_parts": ["CPU"], "results": results})
+            body = self.posted[-1][1]
+            if body.get("wishes", {}).get("budget", self.least) < self.least:
+                notes = {"unmetNeeds": [], "belowMinimum": [], "minimumBudget": self.least}
+                return self._ok({"versions": [], "notes": notes})
             return self._ok(saved(2) if path.endswith("/edits") else self.suggestions)
         if path == "/pc-build-versions":
             page = int(request.url.params["page"])
@@ -141,6 +183,11 @@ class FakeBackend:
             return self._ok(saved(by_id[path.rpartition("/")[2]]))
         if path.startswith("/products/"):
             return self._ok(PRODUCTS[path.rpartition("/")[2]])
+        if path == "/products":
+            return self._ok(browse(request.url.params))
+        if path == "/categories":
+            kinds = ("MONITOR", "MOUSE")
+            return self._ok([{"id": kind, "hardwareType": kind, "parentId": None} for kind in kinds])
         if path.startswith("/brands"):
             return self._ok([{"id": AMD, "name": "AMD"}])
         return self._ok([])
@@ -202,6 +249,7 @@ def test_wishes_are_translated_for_the_backend(backend: FakeBackend) -> None:
         "brands": {},
         "minRamGb": 32,
         "minSsdGb": None,
+        "gpuMaker": None,
     }
     assert [text.partition(":")[0] for text in result.structured_content["ignored"]] == [
         "Monitor",
@@ -335,3 +383,62 @@ def test_the_cart_keeps_lines_that_are_gone(backend: FakeBackend) -> None:
     cart = call(backend, "get_cart").structured_content
     assert (cart["total_price"], [line["available"] for line in cart["lines"]]) == (20_000_000, [True, False])
     assert (cart["lines"][0]["line_total"], cart["lines"][1]["unit_price"]) == (20_000_000, None)
+
+
+def picked(result: Any) -> list[str]:
+    return [pick["name"] for pick in result.structured_content["accessories"]]
+
+
+def budgets(backend: FakeBackend) -> list[int]:
+    return [body["wishes"]["budget"] for _, body, _ in backend.posted]
+
+
+@pytest.mark.parametrize(
+    ("wishes", "screen", "left"),
+    [
+        ({"main_needs": ["coding"]}, "Screen 2K", 26_150_000),
+        # Games are assumed to be played in 1080p, and the card is chosen for that.
+        ({"main_needs": ["gaming_aaa"]}, "Screen FHD", 26_650_000),
+        ({"main_needs": ["gaming_aaa"], "resolution": "1440p"}, "Screen 2K", 26_150_000),
+    ],
+)
+def test_accessories_are_bought_from_the_same_budget(
+    backend: FakeBackend, wishes: dict[str, Any], screen: str, left: int
+) -> None:
+    result = build(backend, budget=30_000_000, accessories=["monitor", "mouse"], **wishes)
+    assert picked(result) == [screen, "Mouse"]
+    assert budgets(backend) == [left]
+
+
+def test_the_cheapest_accessories_leave_enough_for_the_pc(backend: FakeBackend) -> None:
+    backend.least = 28_000_000
+    result = build(backend, budget=30_000_000, accessories=["monitor", "mouse"])
+    assert picked(result) == ["Small FHD", "Cheap mouse"]
+    assert budgets(backend) == [26_650_000, 28_550_000]
+    first, second = (body["idempotencyKey"] for _, body, _ in backend.posted)
+    assert first != second
+
+
+def test_the_least_budget_includes_the_accessories(backend: FakeBackend) -> None:
+    backend.least = 29_000_000
+    result = build(backend, budget=30_000_000, accessories=["monitor", "mouse"]).structured_content
+    assert (result["builds"], result["accessories"]) == ([], [])
+    assert result["minimum_budget"] == 29_000_000 + 1_450_000
+
+
+def test_an_accessory_the_customer_chose_is_kept(backend: FakeBackend) -> None:
+    chosen = {"chosen_product_ids": [MONITOR["id"]]}
+    result = build(backend, budget=30_000_000, accessories=["monitor", "mouse"], **chosen)
+    assert picked(result) == ["Monitor", "Mouse"]
+    assert budgets(backend) == [25_650_000]
+    assert result.structured_content["ignored"] == []
+
+
+def test_accessories_that_take_the_whole_budget_are_refused(backend: FakeBackend) -> None:
+    assert "does not even cover" in error_text(build(backend, budget=1_000_000, accessories=["monitor"]))
+
+
+def test_amd_of_a_card_is_its_chip_and_of_a_cpu_its_brand(backend: FakeBackend) -> None:
+    build(backend, brands={"gpu": "AMD", "cpu": "AMD"})
+    wishes = backend.posted[0][1]["wishes"]
+    assert (wishes["gpuMaker"], wishes["brands"]) == ("AMD", {"CPU": AMD})

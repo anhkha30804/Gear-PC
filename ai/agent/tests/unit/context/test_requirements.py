@@ -156,3 +156,10 @@ def test_uses_recorded_before_the_codes_are_still_read() -> None:
 )
 def test_the_chip_of_an_owned_card_is_read_from_its_name(name: str, chip: str | None) -> None:
     assert OwnedPart(part_type="gpu", name=name).gpu_chip == chip
+
+
+def test_accessories_are_added_and_removed_by_name() -> None:
+    wanted = apply(Requirements(), {"add_accessories": ["monitor", "mouse"]}, ProductBook())
+    wanted = apply(wanted, {"add_accessories": ["mouse"], "budget": 30_000_000}, ProductBook())
+    assert "The budget also pays for: monitor; mouse" in describe(wanted, ProductBook())
+    assert apply(wanted, {"remove": ["monitor"]}, ProductBook()).accessories == ["mouse"]

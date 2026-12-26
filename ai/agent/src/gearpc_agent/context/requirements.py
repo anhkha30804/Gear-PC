@@ -39,6 +39,7 @@ _GPU_CHIP = re.compile(
     r"\b(RTX|GTX|GT|RX|ARC)\s*([AB]?\d{3,4})\s*(TI SUPER|TI|SUPER|XTX|XT|GRE)?\b", re.IGNORECASE
 )
 AiWork = Literal["light", "heavy"]
+Accessory = Literal["monitor", "keyboard", "mouse", "headset"]
 PartType = Literal["cpu", "mainboard", "ram", "gpu", "ssd", "hdd", "psu", "case", "cooler"]
 
 
@@ -85,6 +86,8 @@ class Requirements(BaseModel):
 
     budget: int | None = None
     budget_for: str | None = None
+    # What the budget pays for besides the parts inside the case.
+    accessories: list[Accessory] = []
     main_needs: list[Need] = []
     secondary_needs: list[Need] = []
     resolution: Resolution | None = None
@@ -118,6 +121,14 @@ class RequirementsPatch(BaseModel):
     ] = None
     budget_for: Annotated[
         Entry | None, Field(description="What the budget covers, such as 'whole PC' or 'graphics card'.")
+    ] = None
+    add_accessories: Annotated[
+        list[Accessory] | None,
+        Field(
+            description="Of a whole PC only: what the same budget must also pay for, if the customer wants it"
+            " included, as in 'PC 30 triệu gồm màn hình, chuột phím': monitor, mouse, keyboard. Without it"
+            " the whole budget goes to the parts inside the case."
+        ),
     ] = None
     add_main_needs: Annotated[
         list[Need] | None,
@@ -184,7 +195,7 @@ class RequirementsPatch(BaseModel):
         Entries | None,
         Field(
             description="What the customer dropped or replaced: 'budget', 'resolution',"
-            " 'ai_work', 'min_ram_gb', 'min_ssd_gb', the code of a need or"
+            " 'ai_work', 'min_ram_gb', 'min_ssd_gb', an accessory, the code of a need or"
             " of a chosen or owned part, the name of an owned part, or the exact text of an entry under"
             " brands or other."
         ),
@@ -206,6 +217,7 @@ def apply(requirements: Requirements, arguments: dict[str, Any], products: Produ
         changed.budget = patch.budget
     if patch.budget_for is not None:
         changed.budget_for = patch.budget_for
+    changed.accessories += [new for new in patch.add_accessories or [] if new not in changed.accessories]
     _add_needs(changed, patch.add_main_needs, main=True)
     _add_needs(changed, patch.add_secondary_needs, main=False)
     for field in SINGLE_VALUES:
@@ -243,6 +255,7 @@ def describe(requirements: Requirements, products: ProductBook) -> str:
         covers = f" for {requirements.budget_for}" if requirements.budget_for else ""
         lines.append(f"Budget: at most {requirements.budget} VND{covers}")
     for title, entries in (
+        ("The budget also pays for", requirements.accessories),
         ("Main needs", requirements.main_needs),
         ("Secondary needs", requirements.secondary_needs),
         ("Screen", [requirements.resolution] if requirements.resolution else []),
@@ -303,6 +316,7 @@ def _remove(requirements: Requirements, entry: str, products: ProductBook) -> No
         setattr(requirements, wanted, None)
         return
     texts: tuple[list[Any], ...] = (
+        requirements.accessories,
         requirements.main_needs,
         requirements.secondary_needs,
         requirements.brands,

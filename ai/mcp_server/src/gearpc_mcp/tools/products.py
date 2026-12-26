@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import math
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -10,6 +11,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
 from gearpc_mcp.backend.catalog import BackendUnavailableError, Catalog
+from gearpc_mcp.tools.chips import ChipMaker, chip_maker, maker_of, names_a_card
 
 logger = logging.getLogger(__name__)
 
@@ -20,6 +22,9 @@ MAX_PRODUCTS_PER_CALL = 8
 MAX_BRANDS_LISTED = 40
 # Sold-out products are dropped after a price-sorted page is read, so read a few more than asked for.
 BROWSE_EXTRA_FACTOR = 3
+# The most the shop returns at once.
+BROWSE_PAGE = 100
+SEARCH_PAGE = 50
 # Read at the moment it is needed; the same advice in the system prompt was not followed.
 NOTHING_FOUND = (
     "Nothing matches. To offer alternatives, search the same class in the newer and in the older generation"
@@ -118,8 +123,8 @@ def register(server: MCPServer, catalog: Catalog) -> None:
             str | None,
             Field(
                 max_length=100,
-                description="Manufacturer, for example 'AMD' or 'MSI'. Set it whenever the customer names one"
-                " and keep it out of the query.",
+                description="Manufacturer, for example 'AMD' or 'MSI'; of a card also who makes the chip."
+                " Set it whenever the customer names one and keep it out of the query.",
             ),
         ] = None,
         min_price: Annotated[int | None, Field(ge=0, description="VND")] = None,
@@ -140,21 +145,28 @@ def register(server: MCPServer, catalog: Catalog) -> None:
         if min_price is not None and max_price is not None and min_price > max_price:
             raise ToolError("min_price is above max_price.")
         try:
+            maker = chip_maker(brand) if brand else None
+            if maker and part_type is None and query and names_a_card(query):
+                part_type = "gpu"
+            if part_type != "gpu":
+                maker = None
             category_id = await catalog.category_id(part_type.upper()) if part_type else None
             if part_type and category_id is None:
                 raise ToolError(f"The shop has no category for {part_type}.")
             filters = {
                 "categoryId": category_id,
-                "brandId": await brand_id(catalog, brand, category_id) if brand else None,
+                "brandId": await brand_id(catalog, brand, category_id) if brand and not maker else None,
                 # The shop stores an unpublished price as 0, which would pass as the cheapest.
                 "minPrice": max(min_price or 0, 1) if max_price or min_price or sort != "relevance" else None,
                 "maxPrice": max_price,
             }
             filters = {name: value for name, value in filters.items() if value is not None}
-            if sort == "relevance" and not query and max_price:
+            if sort == "relevance" and not query and (max_price or maker):
                 # With nothing to be relevant to, the shop would put its weakest products first.
                 sort = "price_desc"
-            if sort == "relevance":
+            if maker:
+                result = await _by_chip_maker(catalog, maker, query, filters, in_stock_only, limit, sort)
+            elif sort == "relevance":
                 result = await _by_relevance(catalog, query, filters, in_stock_only, limit)
             else:
                 result = await _by_price(catalog, query, filters, in_stock_only, limit, sort)
@@ -228,6 +240,32 @@ async def _by_price(
     )
 
 
+async def _by_chip_maker(
+    catalog: Catalog,
+    maker: ChipMaker,
+    query: str | None,
+    filters: dict[str, Any],
+    in_stock_only: bool,
+    limit: int,
+    sort: str,
+) -> SearchResult:
+    """The shop cannot filter by it: read all the cards that fit otherwise and keep those with such a chip."""
+    if sort == "relevance":
+        found = (await _by_relevance(catalog, query, filters, in_stock_only, SEARCH_PAGE)).products
+    else:
+        params = {**filters, "minPrice": filters.get("minPrice", 1), "sort": sort, "limit": BROWSE_PAGE}
+        if query:
+            params["keyword"] = query
+        first = await catalog.browse({**params, "page": 0})
+        pages = range(1, math.ceil(first["totalElements"] / BROWSE_PAGE))
+        rest = await asyncio.gather(*(catalog.browse({**params, "page": page}) for page in pages))
+        items = [item for page in (first, *rest) for item in page["items"]]
+        hits = [_to_hit(item, in_stock=(item["totalQuantity"] or 0) > 0) for item in items]
+        found = [hit for hit in hits if hit.in_stock or not in_stock_only]
+    cards = [hit for hit in found if maker_of(hit.name) == maker]
+    return SearchResult(total_found=len(cards), products=cards[:limit])
+
+
 def _to_hit(item: dict[str, Any], *, in_stock: bool) -> ProductHit:
     return ProductHit(
         id=item["id"],
@@ -242,11 +280,11 @@ def _to_hit(item: dict[str, Any], *, in_stock: bool) -> ProductHit:
     )
 
 
-def _to_product(product: dict[str, Any]) -> Product:
-    """Leaves out the description: it is long and could carry text posing as instructions."""
+def summary(product: dict[str, Any]) -> ProductSummary:
+    """Of a product as the catalog returns it in full."""
     variants = [variant for variant in product["variants"] if variant["status"] == "ACTIVE"]
     prices = [variant["price"] for variant in variants if variant["price"]]
-    return Product(
+    return ProductSummary(
         id=product["id"],
         name=product["name"],
         slug=product["seoName"],
@@ -255,6 +293,13 @@ def _to_product(product: dict[str, Any]) -> Product:
         price_from=min(prices, default=None),
         price_to=max(prices, default=None),
         in_stock=any((variant["quantity"] or 0) > 0 for variant in variants),
+    )
+
+
+def _to_product(product: dict[str, Any]) -> Product:
+    """Leaves out the description: it is long and could carry text posing as instructions."""
+    return Product(
+        **summary(product).model_dump(),
         part_type=(product["hardwareType"] or "").lower() or None,
         variants=[
             Variant(
@@ -264,7 +309,8 @@ def _to_product(product: dict[str, Any]) -> Product:
                 stock=variant["quantity"] or 0,
                 warranty_months=variant["warrantyMonths"],
             )
-            for variant in variants
+            for variant in product["variants"]
+            if variant["status"] == "ACTIVE"
         ],
         specifications=product["specifications"] or {},
     )

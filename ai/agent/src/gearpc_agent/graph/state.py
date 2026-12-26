@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 from typing import Annotated, Any, Literal, NotRequired, TypedDict
+from uuid import UUID
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import BaseMessage
@@ -33,6 +34,8 @@ class AgentState(TypedDict):
     shown_offers: NotRequired[list[dict[str, Any]]]
     # The build under discussion, as plain JSON. Written with the answer, like the requirements.
     active_build: NotRequired[dict[str, Any] | None]
+    # The ids of the accessories picked together with that build.
+    accessories: NotRequired[list[str]]
     # What the customer wants, as plain JSON. Written with the answer, so a failed turn changes nothing.
     requirements: NotRequired[dict[str, Any]]
     # The work on the current turn. Never saved: a crashed turn starts over, and the tools that write
@@ -50,6 +53,8 @@ class TurnWork:
     active_build: ActiveBuild | None = None
     # What the last call about builds returned.
     builds: tuple[BuildCard, ...] = ()
+    # Picked together with the build under discussion, in this turn or an earlier one.
+    accessories: tuple[UUID, ...] = ()
     offers: tuple[Offer, ...] = ()
     # From earlier turns.
     shown_offers: tuple[Offer, ...] = ()

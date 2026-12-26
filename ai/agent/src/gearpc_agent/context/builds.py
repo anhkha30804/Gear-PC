@@ -116,7 +116,8 @@ def for_model(
     that is what the customer should hear, and the LLM neither compares nor subtracts reliably."""
     names = {part.product_id: part.name for card in cards for part in card.parts if part.product_id}
     products = products.with_names(names)
-    builds = [_shown(card, card.parts, products) for card in cards[:1]]
+    products, accessories, their_total = _accessories(data.get("accessories", []), products)
+    builds = [_shown(card, card.parts, products, their_total) for card in cards[:1]]
     for card in cards[1:]:
         first = cards[0]
         same = {(part.part_type, part.name, part.quantity) for part in first.parts}
@@ -124,12 +125,44 @@ def for_model(
         kinds = {part.part_type for part in card.parts}
         builds.append(
             {
-                **_shown(card, different, products, key=f"parts_unlike_version_{first.version}"),
+                **_shown(card, different, products, their_total, key=f"parts_unlike_version_{first.version}"),
                 "price_compared": _difference(card.total_price - first.total_price, first.version),
                 "without": [part.part_type for part in first.parts if part.part_type not in kinds],
             }
         )
-    return products, {**data, "minimum_budget": vnd(data.get("minimum_budget")), "builds": builds}
+    shown = {**data, "minimum_budget": vnd(data.get("minimum_budget")), "builds": builds}
+    if accessories:
+        shown |= {
+            "accessories": accessories,
+            "accessories_total": vnd(their_total),
+            # What to say, not only the facts: the LLM left the accessories out, or called them not included.
+            "your_answer_must_say": [
+                "that the money covers the PC and these accessories; never say they are not included",
+                "the name and price of every accessory",
+                *(
+                    f"for {build['called']}: {build['total_with_accessories']} for everything"
+                    for build in builds[:1]
+                ),
+            ],
+        }
+    return products, shown
+
+
+def _accessories(
+    picks: Sequence[dict[str, Any]], products: ProductBook
+) -> tuple[ProductBook, list[dict[str, Any]], int]:
+    """The book then also has them as cards for the customer."""
+    products, _ = products.with_codes({"products": picks})
+    shown = [
+        {
+            "kind": pick["kind"],
+            "code": products.code_of(UUID(str(pick["id"]))),
+            "name": pick["name"],
+            "price": vnd(pick["price_from"]),
+        }
+        for pick in picks
+    ]
+    return products, shown, sum(pick["price_from"] for pick in picks)
 
 
 def saved_for_model(
@@ -150,7 +183,11 @@ def saved_for_model(
 
 
 def _shown(
-    card: BuildCard, parts: Sequence[BuildPart], products: ProductBook, key: str = "parts"
+    card: BuildCard,
+    parts: Sequence[BuildPart],
+    products: ProductBook,
+    accessories_total: int = 0,
+    key: str = "parts",
 ) -> dict[str, Any]:
     changed = card.current_total_price != card.total_price
     return {
@@ -159,6 +196,7 @@ def _shown(
         "version": card.version,
         "kind": card.kind,
         "total_price": vnd(card.total_price),
+        "total_with_accessories": vnd(card.total_price + accessories_total) if accessories_total else None,
         "total_price_today": (vnd(card.current_total_price) or "a part is no longer sold")
         if changed
         else None,

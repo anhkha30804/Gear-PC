@@ -121,6 +121,7 @@ def _wishes(requirements: Requirements) -> dict[str, Any]:
         "chosen_product_ids": _ids(requirements.parts),
         "owned_product_ids": _ids(requirements.owned),
         "owned_parts": [part.model_dump(exclude_none=True) for part in requirements.owned_elsewhere],
+        "accessories": requirements.accessories,
         "brands": {match[1].lower(): match[2] for match in brands},
     }
 
