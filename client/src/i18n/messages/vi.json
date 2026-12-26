@@ -600,6 +600,8 @@
     },
     "build": {
       "title": "Bộ {version}",
+      "choose": "Chọn bộ máy để xem",
+      "details": "Chi tiết bộ {version}",
       "today": "Giá hôm nay: {price}",
       "overBudget": "Vượt ngân sách {price}",
       "unavailable": "Có linh kiện đang hết hàng hoặc ngừng bán",

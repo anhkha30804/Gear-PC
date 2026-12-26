@@ -600,6 +600,8 @@
     },
     "build": {
       "title": "Build {version}",
+      "choose": "Choose a build to view",
+      "details": "Details of build {version}",
       "today": "Price today: {price}",
       "overBudget": "{price} over budget",
       "unavailable": "A part is out of stock or no longer sold",

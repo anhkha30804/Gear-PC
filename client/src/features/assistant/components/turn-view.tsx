@@ -11,7 +11,7 @@ import {AssistantMarkdown} from "../assistant-markdown";
 import type {Turn} from "../contracts";
 import type {LiveTurn} from "../use-chat";
 import {Activity} from "./activity";
-import {BuildCard} from "./build-card";
+import {BuildCards} from "./build-card";
 import {Exchange} from "./message-bubbles";
 import {OfferCard} from "./offer-card";
 import {ProductShelf} from "./product-shelf";
@@ -48,10 +48,8 @@ export const TurnView = memo(function TurnView({turn, isLast, compact, onSend, o
   }
   return (
     <Exchange question={turn.user_text} answer={<AssistantMarkdown products={turn.products}>{turn.assistant_text ?? ""}</AssistantMarkdown>}>
-      {turn.builds.map((build, index) => (
-        // With an offer card below, a second cart button here could add the same build twice.
-        <BuildCard key={build.version_id} build={build} defaultOpen={isLast && index === 0} actions={!turn.offers.length} />
-      ))}
+      {/* With an offer card below, a second cart button here could add the same build twice. */}
+      {turn.builds.length ? <BuildCards builds={turn.builds} defaultOpen={isLast} actions={!turn.offers.length} /> : null}
       {turn.products.length ? <ProductShelf products={turn.products} compact={compact} onAskAbout={onAskAbout} /> : null}
       {turn.offers.map((offer) => (
         <OfferCard key={offer.id} offer={offer} />

@@ -218,6 +218,28 @@ it("fills the cart only on the click, with the card's own key and total", async 
   ]);
 });
 
+it("puts several builds in tabs and remembers on return that one was saved", async () => {
+  const second: BuildCard = {...build, build_id: "b2", version_id: "v2", version: 2, kind: "cheaper", total_price: 12_000_000, parts: [{...build.parts[0], name: "CPU of the second"}]};
+  routes[CHAT] = () => sse(started, frame("completed", turn({builds: [build, second]})));
+  routes["PUT /api/backend/catalog-service/pc-builds/b1/saved"] = () => json({});
+  mount();
+  await ask("build máy");
+
+  const tabs = await screen.findAllByRole("tab");
+  expect(tabs).toHaveLength(2);
+  expect(tabs[1]).toHaveTextContent(/Bộ 2.*Rẻ hơn.*12.000.000/);
+  expect(screen.queryByText("CPU of the second")).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", {name: "Lưu bộ máy"}));
+  await screen.findByText("Đã lưu bộ máy");
+
+  await userEvent.click(tabs[1]);
+  expect(screen.getByText("CPU of the second")).toBeVisible();
+  expect(screen.getByRole("button", {name: "Lưu bộ máy"})).toBeVisible();
+  await userEvent.click(tabs[0]);
+  expect(screen.getByText("Đã lưu bộ máy")).toBeVisible();
+  await waitFor(() => expect(screen.queryByRole("button", {name: "Lưu bộ máy"})).not.toBeInTheDocument());
+});
+
 it("saves a build and adds its parts to the cart from the card itself, without those the customer owns", async () => {
   const parts = [...build.parts, {part_type: "gpu", product_id: null, variant_id: VARIANT, name: "RTX 5060", quantity: 1, unit_price: 9_000_000, current_unit_price: 8_500_000, owned: false, available: true}];
   routes[CHAT] = () => sse(started, frame("completed", turn({builds: [{...build, parts}]})));
@@ -276,7 +298,7 @@ it("opens a conversation from the history, deletes it, and starts over", async (
   await userEvent.click(screen.getByRole("button", {name: "Lịch sử trò chuyện"}));
   await userEvent.click(await screen.findByRole("button", {name: /^Hỏi card/}));
   expect(await screen.findByText("RTX 5060.")).toBeInTheDocument();
-  expect(screen.queryByRole("button", {name: /^Hỏi card/})).not.toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByRole("button", {name: /^Hỏi card/})).not.toBeInTheDocument());
 
   await userEvent.click(screen.getByRole("button", {name: "Lịch sử trò chuyện"}));
   await userEvent.click(screen.getByRole("button", {name: "Xóa cuộc trò chuyện Hỏi card"}));

@@ -1,5 +1,6 @@
 "use client";
 
+import {Tabs} from "@base-ui/react/tabs";
 import {IconAlertTriangle, IconArrowUpRight, IconBookmark, IconChevronDown, IconCircleCheck, IconCircleX, IconCpu, IconLoader2, IconShieldCheck, IconShoppingCart} from "@tabler/icons-react";
 import {useMutation} from "@tanstack/react-query";
 import {useLocale, useTranslations} from "next-intl";
@@ -32,44 +33,111 @@ const isVerdict = (value: string): value is keyof typeof VERDICTS => value in VE
 const withoutStatus = (check: string) => check.replace(/^[A-Z_]+:\s*/, "");
 const priceToday = (part: BuildPart) => part.current_unit_price ?? part.unit_price;
 
-/** One version of a build with its parts and prices, as the shop returned it. `actions`: whether it can be saved and bought from here. */
-export function BuildCard({build, defaultOpen, actions}: {build: Build; defaultOpen: boolean; actions: boolean}) {
+/** The builds of one answer: a single card, with a tab for each when there are several to compare. `actions`: whether they can be saved and bought from here. */
+export function BuildCards({builds, defaultOpen, actions}: {builds: Build[]; defaultOpen: boolean; actions: boolean}) {
+  const t = useTranslations("assistant.build");
+  const locale = useLocale();
+  const kindOf = useBuildKind();
+  const [open, setOpen] = useState(defaultOpen);
+  const [selected, setSelected] = useState(builds[0]?.version_id);
+  // What was looked at stays mounted: coming back to a build must not forget that it was saved or added.
+  const [visited, setVisited] = useState(() => new Set([selected]));
+  const frame = "@container overflow-hidden rounded-2xl border border-primary/25 bg-card shadow-sm";
+
+  if (builds.length < 2) {
+    return builds.map((build) => (
+      <div key={build.version_id} className={frame}>
+        <BuildDetails build={build} open={open} onOpenChange={setOpen} actions={actions} />
+      </div>
+    ));
+  }
+  return (
+    <Tabs.Root
+      value={selected}
+      onValueChange={(value: string) => {
+        setSelected(value);
+        setVisited((before) => new Set(before).add(value));
+        setOpen(true);
+      }}
+      className={frame}
+    >
+      <Tabs.List activateOnFocus aria-label={t("choose")} className="flex overflow-x-auto overflow-y-hidden border-b bg-primary/5">
+        {builds.map((build) => (
+          <Tabs.Tab
+            key={build.version_id}
+            value={build.version_id}
+            className="flex min-w-24 flex-1 cursor-pointer flex-col items-start gap-0.5 border-b-2 border-transparent px-3 py-2.5 text-left outline-none transition-colors not-first:border-l not-first:border-l-border hover:bg-primary/5 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset data-active:border-b-primary data-active:bg-card @md:px-4"
+          >
+            <span className="text-sm font-bold">{t("title", {version: build.version})}</span>
+            <span className="text-xs text-muted-foreground">{kindOf(build)}</span>
+            <span className={cn("mt-auto text-sm font-bold whitespace-nowrap tabular-nums @md:text-base", build.version_id === selected ? "text-primary" : "text-foreground/70")}>{formatMoney(build.total_price, locale)}</span>
+          </Tabs.Tab>
+        ))}
+      </Tabs.List>
+      {builds.map((build) => (
+        <Tabs.Panel key={build.version_id} value={build.version_id} keepMounted className="outline-none">
+          {visited.has(build.version_id) ? <BuildDetails build={build} open={open} onOpenChange={setOpen} actions={actions} tabbed /> : null}
+        </Tabs.Panel>
+      ))}
+    </Tabs.Root>
+  );
+}
+
+function useBuildKind() {
+  const t = useTranslations("assistant.build");
+  return (build: Build) => (build.kind && t.has(`kind.${build.kind}`) ? t(`kind.${build.kind}`) : null);
+}
+
+/** One version of a build with its parts and prices, as the shop returned it. `tabbed`: its name and price are on the tab above. */
+function BuildDetails({build, open, onOpenChange, actions, tabbed = false}: {build: Build; open: boolean; onOpenChange: (open: boolean) => void; actions: boolean; tabbed?: boolean}) {
   const t = useTranslations("assistant.build");
   const locale = useLocale();
   const money = (value: number) => formatMoney(value, locale);
+  const [opened, setOpened] = useState(open);
+  if (open && !opened) setOpened(true);
   const verdict = isVerdict(build.verdict) ? build.verdict : null;
   const VerdictIcon = verdict ? VERDICTS[verdict].icon : null;
   const priceChanged = build.current_total_price !== null && build.current_total_price !== build.total_price;
-  const kind = build.kind && t.has(`kind.${build.kind}`) ? t(`kind.${build.kind}`) : null;
+  const kind = useBuildKind()(build);
 
   return (
-    <Collapsible defaultOpen={defaultOpen} className="@container overflow-hidden rounded-2xl border border-primary/25 bg-card shadow-sm">
-      <CollapsibleTrigger className="group flex w-full cursor-pointer items-center gap-3 bg-linear-to-r from-primary/10 via-primary/5 to-transparent px-4 py-3.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset">
-        <span className="hidden size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground @sm:flex">
-          <IconCpu className="size-5" aria-hidden="true" />
-        </span>
+    <Collapsible open={open} onOpenChange={onOpenChange}>
+      <CollapsibleTrigger
+        aria-label={tabbed ? t("details", {version: build.version}) : undefined}
+        className={cn(
+          "group flex w-full cursor-pointer items-center gap-3 px-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset",
+          tabbed ? "py-2.5" : "bg-linear-to-r from-primary/10 via-primary/5 to-transparent py-3.5",
+        )}
+      >
+        {tabbed ? null : (
+          <span className="hidden size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground @sm:flex">
+            <IconCpu className="size-5" aria-hidden="true" />
+          </span>
+        )}
         {/* On a phone the price goes under the name instead of squeezing it. */}
         <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
           <span className="min-w-0">
-            <span className="block text-base leading-tight font-bold">
-              {t("title", {version: build.version})}
-              {kind ? <span className="text-sm font-medium text-muted-foreground"> · {kind}</span> : null}
-            </span>
+            {tabbed ? null : (
+              <span className="mb-1.5 block text-base leading-tight font-bold">
+                {t("title", {version: build.version})}
+                {kind ? <span className="text-sm font-medium text-muted-foreground"> · {kind}</span> : null}
+              </span>
+            )}
             {verdict && VerdictIcon ? (
-              <span className={cn("mt-1.5 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap", VERDICTS[verdict].className)}>
+              <span className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap", VERDICTS[verdict].className)}>
                 <VerdictIcon className="size-3.5 shrink-0" aria-hidden="true" />
                 {t(`verdict.${verdict}`)}
               </span>
             ) : null}
           </span>
           <span className="@md:text-right">
-            <span className="block text-base font-bold tracking-tight text-primary tabular-nums @md:text-lg">{money(build.total_price)}</span>
+            {tabbed ? null : <span className="block text-base font-bold tracking-tight text-primary tabular-nums @md:text-lg">{money(build.total_price)}</span>}
             {build.over_budget_by ? <span className="block text-xs text-amber-800">{t("overBudget", {price: money(build.over_budget_by)})}</span> : null}
           </span>
         </span>
         <IconChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[panel-open]:rotate-180" aria-hidden="true" />
       </CollapsibleTrigger>
-      <CollapsibleContent>
+      <CollapsibleContent keepMounted={opened}>
         <Parts parts={build.parts} />
         {priceChanged || !build.available || build.checks.length ? (
           <div className="space-y-1.5 border-t px-4 py-3 text-sm">
@@ -93,7 +161,7 @@ export function BuildCard({build, defaultOpen, actions}: {build: Build; defaultO
   );
 }
 
-/** Mounted only while the card is open, so older answers do not look their products up again. */
+/** Mounted once the card is opened, so older answers do not look their products up again. */
 function Parts({parts}: {parts: BuildPart[]}) {
   const t = useTranslations("assistant.build");
   const locale = useLocale();
