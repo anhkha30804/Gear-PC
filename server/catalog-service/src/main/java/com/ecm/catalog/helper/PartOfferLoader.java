@@ -46,14 +46,16 @@ public class PartOfferLoader {
         Map<UUID, ProductVariant> variants = variantRepository.findByProductIdInAndStatusIn(products.keySet(), List.of(CatalogStatus.ACTIVE))
                 .stream().collect(Collectors.toMap(ProductVariant::getId, Function.identity()));
 
-        // 2. The variants in stock, of the brand the customer wants
+        // 2. The variants in stock, of the brand and the chip the customer wants
         List<PartOffer> offers = new ArrayList<>();
         variants.values().stream().filter(variant -> variant.getQuantity() > 0 && variant.getPrice() > 0).forEach(variant -> {
             Product product = products.get(variant.getProductId());
             PartSlot slot = slots.get(product.getCategoryId());
             UUID brand = request.brands().get(slot);
-            if (brand == null || brand.equals(product.getBrandId())) {
-                offers.add(offer(slot, product, variant, variant.getPrice(), PartOffer.Use.OPTIONAL));
+            PartOffer offer = offer(slot, product, variant, variant.getPrice(), PartOffer.Use.OPTIONAL);
+            boolean wantedChip = slot != PartSlot.GPU || request.gpuMaker() == null || request.gpuMaker().makes(offer.part().text(SpecKeys.GPU_CHIP));
+            if (wantedChip && (brand == null || brand.equals(product.getBrandId()))) {
+                offers.add(offer);
             }
         });
 

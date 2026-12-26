@@ -11,6 +11,7 @@ import com.ecm.catalog.exception.CatalogErrorCode;
 import com.ecm.catalog.repository.CategoryRepository;
 import com.ecm.catalog.repository.ProductRepository;
 import com.ecm.catalog.repository.ProductVariantRepository;
+import com.ecm.catalog.util.builder.GpuMaker;
 import com.ecm.catalog.util.builder.PartOffer;
 import com.ecm.catalog.util.compatibility.PartSlot;
 import com.ecm.catalog.util.performance.PcNeed;
@@ -69,6 +70,21 @@ class PartOfferLoaderTest {
     }
 
     @Test
+    void theChipOfTheCardCountsAndNotWhoBuiltIt() {
+        UUID radeon = add("GPU", ASUS, 5);
+        products.getLast().setSpecifications(Map.of("gpu_chip", "RX 7600"));
+        add("GPU", ASUS, 5);
+        products.getLast().setSpecifications(Map.of("gpu_chip", "RTX 5060"));
+        add("GPU", MSI, 5);
+        UUID cpu = add("CPU", MSI, 5);
+
+        List<PartOffer> offers = loader.load(new BuildSuggestionRequest(20_000_000L, List.of(PcNeed.CODING), null, null, false, null, null, null,
+                null, null, GpuMaker.AMD));
+
+        assertEquals(Set.of(radeon, cpu), offers.stream().map(PartOffer::variantId).collect(Collectors.toSet()));
+    }
+
+    @Test
     void anOwnedPartCostsNothingAndMayBeSoldOutOrUnknownToTheShop() {
         UUID soldOut = add("GPU", ASUS, 0);
         var offers = loader.load(request(Map.of(), Map.of(PartSlot.GPU, new OwnedPart(soldOut, null, null),
@@ -111,7 +127,7 @@ class PartOfferLoaderTest {
     }
 
     private static BuildSuggestionRequest request(Map<PartSlot, UUID> chosen, Map<PartSlot, OwnedPart> owned, Map<PartSlot, UUID> brands) {
-        return new BuildSuggestionRequest(20_000_000L, List.of(PcNeed.CODING), null, null, false, chosen, owned, brands, null, null);
+        return new BuildSuggestionRequest(20_000_000L, List.of(PcNeed.CODING), null, null, false, chosen, owned, brands, null, null, null);
     }
 
     private UUID add(String type, UUID brand, int stock) {

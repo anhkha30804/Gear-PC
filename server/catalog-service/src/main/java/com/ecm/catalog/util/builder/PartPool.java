@@ -16,7 +16,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
-import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
 /**
@@ -31,7 +30,6 @@ final class PartPool {
     private static final int MAX_MODULES = 4;
     // A drive sold as 500GB counts as 512GB
     private static final double CAPACITY_TOLERANCE = 0.97;
-    private static final Pattern NVIDIA_CHIP = Pattern.compile("^(RTX|GTX|GT|QUADRO|T\\d).*", Pattern.CASE_INSENSITIVE);
     private static final Comparator<PartOffer> CHEAPEST_FIRST = Comparator.comparingLong(PartOffer::price)
             .thenComparing(offer -> String.valueOf(offer.variantId()));
 
@@ -134,7 +132,7 @@ final class PartPool {
         return performance.isPresent() && atLeast(card, SpecKeys.VRAM, requirement.vramGb())
                 && performance.get().getGameScore().doubleValue() >= requirement.minGameScore()
                 && (!requirement.videoEncoder() || performance.get().isVideoEncoder())
-                && (!requirement.nvidiaOnly() || NVIDIA_CHIP.matcher(chip).matches());
+                && (!requirement.nvidiaOnly() || GpuMaker.NVIDIA.makes(chip));
     }
 
     private boolean usableMemory(PartOffer kit, int quantity) {

@@ -139,7 +139,7 @@ class PcBuildDatabaseTest {
     @Test
     void keepsWhatTheCustomerOwnsAndAskedFor() {
         BuildSuggestionRequest wishes = new BuildSuggestionRequest(32_000L, List.of(PcNeed.GAMING_AAA), List.of(PcNeed.CODING), null, true,
-                Map.of(PartSlot.CPU, UUID.randomUUID()), Map.of(PartSlot.GPU, new OwnedPart(null, "Old card", Map.of("vram_gb", 8))), null, 32, 500);
+                Map.of(PartSlot.CPU, UUID.randomUUID()), Map.of(PartSlot.GPU, new OwnedPart(null, "Old card", Map.of("vram_gb", 8))), null, 32, 500, GpuMaker.AMD);
 
         BuildVersionResponse saved = service.create(new CreateBuildRequest(UUID.randomUUID(), wishes), customer).versions().getFirst();
 
@@ -334,7 +334,7 @@ class PcBuildDatabaseTest {
     }
 
     private static CreateBuildRequest request(long budget, UUID key) {
-        return new CreateBuildRequest(key, new BuildSuggestionRequest(budget, List.of(PcNeed.GAMING_AAA), null, null, null, null, null, null, null, null));
+        return new CreateBuildRequest(key, new BuildSuggestionRequest(budget, List.of(PcNeed.GAMING_AAA), null, null, null, null, null, null, null, null, null));
     }
 
     private EditBuildRequest edit(PartSlot slot, String part) {

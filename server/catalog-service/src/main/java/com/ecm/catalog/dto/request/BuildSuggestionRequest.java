@@ -1,6 +1,7 @@
 package com.ecm.catalog.dto.request;
 
 import com.ecm.catalog.util.builder.Resolution;
+import com.ecm.catalog.util.builder.GpuMaker;
 import com.ecm.catalog.util.compatibility.PartSlot;
 import com.ecm.catalog.util.performance.PcNeed;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -29,6 +30,7 @@ import java.util.UUID;
  * @param brands         brand id the part of a slot must have
  * @param minRamGb       RAM the customer asked for, in total; the needs may ask for more
  * @param minSsdGb       the same for the drive
+ * @param gpuMaker       whose chip the graphics card must have, whatever the brand of the card
  */
 public record BuildSuggestionRequest(
         @NotNull @Positive Long budget,
@@ -40,7 +42,8 @@ public record BuildSuggestionRequest(
         @Size(max = 8) Map<PartSlot, @NotNull @Valid OwnedPart> ownedParts,
         @Size(max = 8) Map<PartSlot, @NotNull UUID> brands,
         @Positive Integer minRamGb,
-        @Positive Integer minSsdGb
+        @Positive Integer minSsdGb,
+        GpuMaker gpuMaker
 ) {
 
     /** A product of the shop, or anything else with its name and the specs the customer knows, under the keys the catalog uses. */
