@@ -170,6 +170,8 @@ def test_empty_answer_fails_and_does_not_look_answered() -> None:
         "answer": None,
         "products": [],
         "builds": [],
+        "offers": [],
+        "shown_offers": [],
         "active_build": None,
         "requirements": {},
     }
@@ -311,3 +313,43 @@ def test_a_use_the_customer_never_named_is_not_recorded(message: str, built_: bo
     recorded = next(m.text for m in model.calls[1] if isinstance(m, ToolMessage))
     assert "at most 25000000 VND" in recorded
     assert ("Do not guess" in recorded, bool(tools.received)) == (not built_, built_)
+
+
+def test_cart_01_an_offer_reads_the_shop_and_changes_nothing() -> None:
+    offer: Reply = [("offer_action", {"action": "save_build", "name": "Máy của Minh"})]
+    tools = builder(built())
+
+    async def run() -> tuple[ScriptedModel, dict[str, Any]]:
+        graph = build_graph(InMemorySaver())
+        await answer(ScriptedModel(replies=[WANTS, "done"]), tools, graph)
+        model = ScriptedModel(replies=[offer, "press the button"])
+        await answer(model, tools, graph, "save it")
+        return model, (await graph.aget_state(CONFIG)).values
+
+    model, state = asyncio.run(run())
+    assert [name for name, _ in tools.received] == ["build_pc", "get_builds"]
+    assert "NOT saved yet" in model.calls[1][-1].text
+    [card] = state["offers"]
+    assert (card["action"], card["name"], card["version"]) == ("save_build", "Máy của Minh", 1)
+    assert state["builds"] == []
+
+
+def test_an_offer_follows_the_build_made_in_the_same_step() -> None:
+    offer = ("offer_action", {"action": "add_to_cart"})
+    build: tuple[str, dict[str, Any]] = ("build_pc", {})
+    wishes = ("update_requirements", {"budget": 30_000_000, "add_main_needs": ["ai"]})
+    tools = builder(built())
+    model = ScriptedModel(replies=[[offer, build, wishes], "press the button"])
+    asyncio.run(answer(model, tools))
+    assert tools.received[-1] == ("get_builds", {"build_id": BUILD_ID, "versions": [1]})
+    offered = [m.text for m in model.calls[1] if isinstance(m, ToolMessage) and m.name == "offer_action"]
+    assert "NOT in the cart yet" in offered[0]
+
+
+def test_a_button_that_is_not_there_is_corrected() -> None:
+    offer: Reply = [("offer_action", {"action": "save_build"})]
+    model = ScriptedModel(replies=[WANTS, "Bạn hãy bấm vào nút lưu nhé", offer, "Bấm nút trên thẻ nhé"])
+    text, _ = asyncio.run(answer(model, builder(built()), message="lưu chưa"))
+    assert text == "Bấm nút trên thẻ nhé"
+    assert model.calls[2][-1].text == nodes.NO_BUTTON
+    assert len(model.calls) == 4

@@ -33,6 +33,8 @@ class BuildPart(BaseModel):
     quantity: int
     # VND. 0 for a part the customer owns.
     unit_price: int
+    # Today. None: no longer sold, or an answer saved before this was kept.
+    current_unit_price: int | None = None
     owned: bool
     available: bool
 
@@ -127,7 +129,24 @@ def for_model(
                 "without": [part.part_type for part in first.parts if part.part_type not in kinds],
             }
         )
-    return products, {**data, "minimum_budget": _vnd(data.get("minimum_budget")), "builds": builds}
+    return products, {**data, "minimum_budget": vnd(data.get("minimum_budget")), "builds": builds}
+
+
+def saved_for_model(
+    saved: Sequence[dict[str, Any]], active: ActiveBuild | None, needs: bool
+) -> list[dict[str, Any]]:
+    """The list of saved builds. `needs`: with what the PC was made for, when one of them is opened."""
+    hidden = {"build_id"} if needs else {"build_id", "budget", "main_needs"}
+    return [
+        {
+            **{key: value for key, value in item.items() if key not in hidden},
+            "budget": vnd(item["budget"]) if needs else None,
+            "total_price": vnd(item["total_price"]),
+            "is_the_build_under_discussion": active is not None
+            and (str(active.build_id), active.version) == (str(item["build_id"]), item["version"]),
+        }
+        for item in saved
+    ]
 
 
 def _shown(
@@ -139,11 +158,11 @@ def _shown(
         "called": f"bộ {card.version}",
         "version": card.version,
         "kind": card.kind,
-        "total_price": _vnd(card.total_price),
-        "total_price_today": (_vnd(card.current_total_price) or "a part is no longer sold")
+        "total_price": vnd(card.total_price),
+        "total_price_today": (vnd(card.current_total_price) or "a part is no longer sold")
         if changed
         else None,
-        "over_budget_by": _vnd(card.over_budget_by),
+        "over_budget_by": vnd(card.over_budget_by),
         "cannot_be_bought_now": [part.name for part in card.parts if not part.available],
         "fit": fit_in_words(card.verdict, card.checks),
         "checks": card.checks,
@@ -153,15 +172,15 @@ def _shown(
                 "code": products.code_of(part.product_id) if part.product_id else None,
                 "name": part.name,
                 "quantity": part.quantity if part.quantity > 1 else None,
-                "unit_price": "owned" if part.owned else _vnd(part.unit_price),
-                "price_for_all": _vnd(part.unit_price * part.quantity) if part.quantity > 1 else None,
+                "unit_price": "owned" if part.owned else vnd(part.unit_price),
+                "price_for_all": vnd(part.unit_price * part.quantity) if part.quantity > 1 else None,
             }
             for part in parts
         ],
     }
 
 
-def _vnd(amount: int | None) -> str | None:
+def vnd(amount: int | None) -> str | None:
     """As the customer reads it: writing 19988000 with dots, the LLM sometimes made it 19.998.000."""
     return None if amount is None else f"{amount:,}đ".replace(",", ".")
 
@@ -169,4 +188,4 @@ def _vnd(amount: int | None) -> str | None:
 def _difference(amount: int, version: int) -> str:
     if amount == 0:
         return f"same price as version {version}"
-    return f"{_vnd(abs(amount))} {'more' if amount > 0 else 'less'} than version {version}"
+    return f"{vnd(abs(amount))} {'more' if amount > 0 else 'less'} than version {version}"

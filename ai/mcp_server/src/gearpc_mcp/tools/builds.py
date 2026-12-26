@@ -2,10 +2,8 @@
 what it recorded about the customer (its own tools/builds.py), so nothing is forgotten or miscopied."""
 
 import asyncio
-import logging
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from typing import Annotated, Any, Literal, get_args
 from uuid import UUID
 
@@ -14,12 +12,12 @@ from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
-from gearpc_mcp.backend.builds import BuildRefusedError, Builds, SignInRequiredError
-from gearpc_mcp.backend.catalog import BackendUnavailableError, Catalog
-from gearpc_mcp.tools.products import UNAVAILABLE, brand_id
+from gearpc_mcp.backend.builds import Builds
+from gearpc_mcp.backend.catalog import Catalog
+from gearpc_mcp.tools.customer import authorization, refusals
+from gearpc_mcp.tools.products import brand_id
 
-logger = logging.getLogger(__name__)
-
+VIETNAM = timezone(timedelta(hours=7))
 MAX_VERSIONS_COMPARED = 3
 MAX_VERSIONS_LISTED = 20
 MAX_PARTS = 9
@@ -43,7 +41,6 @@ Need = Literal[
 ]
 RESOLUTIONS = {"1080p": "FHD", "1440p": "QHD", "4k": "UHD"}
 
-SIGN_IN = "The customer's sign-in has expired. Ask them to sign in again; nothing was built or changed."
 NOTHING_FITS = (
     "No build. Tell the customer that this budget is not enough and what minimum_budget is, then ask"
     " whether to raise the budget or drop a need or a chosen part."
@@ -84,6 +81,7 @@ class BuildPart(BaseModel):
     name: str
     quantity: int
     unit_price: int
+    current_unit_price: int | None
     owned: bool
     available: bool
 
@@ -130,6 +128,22 @@ class SeveralBuilds(BaseModel):
     versions: list[VersionSummary] = []
 
 
+class SavedBuild(BaseModel):
+    number: int
+    name: str | None = Field(description="What the customer calls it.")
+    build_id: UUID
+    version: int
+    saved_on: str
+    budget: int
+    main_needs: list[str]
+    total_price: int
+
+
+class SavedBuilds(BaseModel):
+    saved: list[SavedBuild] = []
+    builds: list[Build] = []
+
+
 class CompatibilityResult(BaseModel):
     verdict: str
     missing_parts: list[str]
@@ -169,7 +183,7 @@ def register(server: MCPServer, catalog: Catalog, builds: Builds) -> None:
         recorded: budget, needs, screen, RAM and drive size, chosen and owned parts, brands.
         So record first, in the same step if the customer just said it, and call this again when one of those
         changes. Never pick the parts of a whole PC yourself."""
-        async with _refusals("build_pc"):
+        async with refusals("build_pc"):
             chosen, not_parts = await _parts(catalog, chosen_product_ids or [], to_buy=True)
             owned, not_parts_either = await _parts(catalog, owned_product_ids or [], to_buy=False)
             # The builder picks one drive and never a hard disk.
@@ -194,14 +208,14 @@ def register(server: MCPServer, catalog: Catalog, builds: Builds) -> None:
             body = {"idempotencyKey": str(idempotency_key), "wishes": wishes}
             # A build nobody kept is deleted after a while; then this simply starts a new one.
             source = (
-                await _find_version(builds, build_id, version, _authorization(ctx))
+                await _find_version(builds, build_id, version, authorization(ctx))
                 if build_id and version
                 else None
             )
             if source:
-                answer = await builds.suggest_again(source, body, _authorization(ctx))
+                answer = await builds.suggest_again(source, body, authorization(ctx))
             else:
-                answer = await builds.create(body, _authorization(ctx))
+                answer = await builds.create(body, authorization(ctx))
         return _to_result(answer, ignored, knows_little=bool(own_other))
 
     @server.tool()
@@ -229,7 +243,7 @@ def register(server: MCPServer, catalog: Catalog, builds: Builds) -> None:
         rest. Find the product first. The result is a new version; the old one stays. If the parts do not
         fit, nothing changes and the reason is returned. When the customer wants more RAM or a bigger drive
         without naming a product, or changes the budget or a need, use build_pc instead."""
-        async with _refusals("change_build"):
+        async with refusals("change_build"):
             if version is None:
                 raise ToolError("Which version should change?")
             parts, not_parts = await _parts(catalog, product_ids or [], to_buy=True)
@@ -238,8 +252,8 @@ def register(server: MCPServer, catalog: Catalog, builds: Builds) -> None:
             if not parts and not remove:
                 raise ToolError("Give at least one new part or one kind of part to remove.")
             _one_per_slot([part.slot for part in parts] + list(remove or []))
-            source = await _version_id(builds, build_id, version, _authorization(ctx))
-            current = await builds.version(source, _authorization(ctx))
+            source = await _version_id(builds, build_id, version, authorization(ctx))
+            current = await builds.version(source, authorization(ctx))
             # A part that is there already stays as it is. The LLM likes to send it along, which would reset
             # its quantity.
             kept = {part["productId"] for part in current["parts"]}
@@ -257,7 +271,7 @@ def register(server: MCPServer, catalog: Catalog, builds: Builds) -> None:
                 },
                 "removedSlots": [slot.upper() for slot in remove or []],
             }
-            changed = await builds.edit(source, body, _authorization(ctx))
+            changed = await builds.edit(source, body, authorization(ctx))
         return BuildResult(builds=[_to_build(changed)])
 
     @server.tool()
@@ -268,9 +282,9 @@ def register(server: MCPServer, catalog: Catalog, builds: Builds) -> None:
     ) -> BuildResult:
         """Make another version the one under discussion: the customer picks an alternative or goes back to an
         older version. Returns it with today's price and stock."""
-        async with _refusals("choose_build"):
-            id_ = await _version_id(builds, build_id, version, _authorization(ctx))
-            return BuildResult(builds=[_to_build(await builds.version(id_, _authorization(ctx)))])
+        async with refusals("choose_build"):
+            id_ = await _version_id(builds, build_id, version, authorization(ctx))
+            return BuildResult(builds=[_to_build(await builds.version(id_, authorization(ctx)))])
 
     @server.tool()
     async def get_builds(
@@ -287,15 +301,37 @@ def register(server: MCPServer, catalog: Catalog, builds: Builds) -> None:
     ) -> SeveralBuilds:
         """Read the versions of this conversation's PC build again, with today's prices and stock. Changes
         nothing."""
-        async with _refusals("get_builds"):
+        async with refusals("get_builds"):
             if not versions:
-                page = await builds.versions(build_id, 0, _authorization(ctx))
+                page = await builds.versions(build_id, 0, authorization(ctx))
                 return SeveralBuilds(
                     versions=[_to_summary(item) for item in page["content"][:MAX_VERSIONS_LISTED]]
                 )
-            ids = [await _version_id(builds, build_id, no, _authorization(ctx)) for no in versions]
-            found = await asyncio.gather(*(builds.version(id_, _authorization(ctx)) for id_ in ids))
+            ids = [await _version_id(builds, build_id, no, authorization(ctx)) for no in versions]
+            found = await asyncio.gather(*(builds.version(id_, authorization(ctx)) for id_ in ids))
             return SeveralBuilds(builds=[_to_build(item) for item in found])
+
+    @server.tool()
+    async def get_saved_builds(
+        ctx: Context[Any, Any],
+        open_number: Annotated[
+            int | None,
+            Field(ge=1, description="The number of the build to open. Null: the list of all."),
+        ] = None,
+    ) -> SavedBuilds:
+        """The PCs this customer saved, also in earlier conversations; number 1 was saved last. The only way
+        to know whether a build is saved. Open one to show, change or buy it: it becomes the build under
+        discussion."""
+        async with refusals("get_saved_builds"):
+            page = await builds.saved(authorization(ctx))
+            saved = [_to_saved(no, item) for no, item in enumerate(page["content"], 1)]
+            if open_number is None:
+                return SavedBuilds(saved=saved)
+            if open_number > len(saved):
+                raise ToolError(f"There is no number {open_number}: the customer has {len(saved)} saved.")
+            version_id = UUID(page["content"][open_number - 1]["version"]["id"])
+            opened = await builds.version(version_id, authorization(ctx))
+            return SavedBuilds(saved=[saved[open_number - 1]], builds=[_to_build(opened)])
 
     @server.tool()
     async def check_compatibility(
@@ -304,7 +340,7 @@ def register(server: MCPServer, catalog: Catalog, builds: Builds) -> None:
     ) -> CompatibilityResult:
         """Check whether PC parts from this shop work together, when the customer picks parts themselves. At
         most one product of each kind. A build from build_pc or change_build is already checked."""
-        async with _refusals("check_compatibility"):
+        async with refusals("check_compatibility"):
             parts, not_parts = await _parts(catalog, product_ids, to_buy=False)
             if not_parts:
                 raise ToolError(f"Not a part that goes inside a PC: {', '.join(not_parts)}")
@@ -320,25 +356,6 @@ def register(server: MCPServer, catalog: Catalog, builds: Builds) -> None:
             missing_parts=[slot.lower() for slot in answer["missing_parts"]],
             checks=_checks(answer),
         )
-
-
-@asynccontextmanager
-async def _refusals(tool: str) -> AsyncIterator[None]:
-    """Says every failure in words the LLM can act on."""
-    try:
-        yield
-    except SignInRequiredError as exc:
-        raise ToolError(SIGN_IN) from exc
-    except BuildRefusedError as exc:
-        raise ToolError(f"Nothing was changed. {exc}") from exc
-    except BackendUnavailableError as exc:
-        logger.warning("%s: %s", tool, exc)
-        raise ToolError(UNAVAILABLE) from exc
-
-
-def _authorization(ctx: Context[Any, Any]) -> str | None:
-    """Passed on as it came. Never an argument, which the LLM could see or invent."""
-    return (ctx.headers or {}).get("authorization")
 
 
 async def _parts(catalog: Catalog, ids: list[UUID], *, to_buy: bool) -> tuple[list[_Part], list[str]]:
@@ -471,6 +488,7 @@ def _to_build(answer: dict[str, Any]) -> Build:
                 name=part["name"],
                 quantity=part["quantity"],
                 unit_price=part["unitPrice"],
+                current_unit_price=part["currentUnitPrice"],
                 owned=part["use"] == "OWNED",
                 available=part["available"],
             )
@@ -489,6 +507,20 @@ def _to_summary(version: dict[str, Any]) -> VersionSummary:
         main_needs=[need.lower() for need in version["mainNeeds"]],
         total_price=version["totalPrice"],
         verdict=version["verdict"].lower(),
+    )
+
+
+def _to_saved(number: int, item: dict[str, Any]) -> SavedBuild:
+    version = item["version"]
+    return SavedBuild(
+        number=number,
+        name=item["name"],
+        build_id=version["buildId"],
+        version=version["versionNo"],
+        saved_on=datetime.fromisoformat(item["savedAt"]).astimezone(VIETNAM).date().isoformat(),
+        budget=version["budget"],
+        main_needs=[need.lower() for need in version["mainNeeds"]],
+        total_price=version["totalPrice"],
     )
 
 

@@ -15,8 +15,9 @@ BUILD_PC = "build_pc"
 CHANGE_BUILD = "change_build"
 CHOOSE_BUILD = "choose_build"
 GET_BUILDS = "get_builds"
+GET_SAVED_BUILDS = "get_saved_builds"
 # These make another version the one under discussion.
-ACTIVATING = frozenset({BUILD_PC, CHANGE_BUILD, CHOOSE_BUILD})
+ACTIVATING = frozenset({BUILD_PC, CHANGE_BUILD, CHOOSE_BUILD, GET_SAVED_BUILDS})
 WRITING = frozenset({BUILD_PC, CHANGE_BUILD})
 ABOUT_A_BUILD = ACTIVATING | {GET_BUILDS}
 

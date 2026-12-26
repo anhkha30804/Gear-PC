@@ -53,7 +53,13 @@ def run(steps: Any) -> Any:
     return asyncio.run(steps, loop_factory=asyncio.SelectorEventLoop)
 
 
-EMPTY: dict[str, Any] = {"builds": [], "active_build": None, "requirements": {}}
+EMPTY: dict[str, Any] = {
+    "builds": [],
+    "offers": [],
+    "shown_offers": [],
+    "active_build": None,
+    "requirements": {},
+}
 
 
 def test_persist_01_auth_02_state_survives_a_restart_per_conversation(database_url: str) -> None:

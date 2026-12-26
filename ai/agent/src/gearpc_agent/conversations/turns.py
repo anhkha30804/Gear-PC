@@ -10,6 +10,7 @@ from psycopg.types.json import Jsonb
 from psycopg_pool import AsyncConnectionPool
 
 from gearpc_agent.context.builds import BuildCard
+from gearpc_agent.context.offers import Offer
 from gearpc_agent.context.products import ProductCard
 from gearpc_agent.conversations.errors import (
     ConversationBusyError,
@@ -81,12 +82,18 @@ class TurnRepository:
             return await self._insert(connection, conversation_id, request_id, user_text)
 
     async def complete(
-        self, turn: RunningTurn, answer: str, products: list[ProductCard], builds: list[BuildCard]
+        self,
+        turn: RunningTurn,
+        answer: str,
+        products: list[ProductCard],
+        builds: list[BuildCard],
+        offers: list[Offer],
     ) -> Turn | None:
         """None when this attempt no longer owns the turn; its answer is then dropped."""
         payload = {
             "products": [product.model_dump(mode="json") for product in products],
             "builds": [build.model_dump(mode="json") for build in builds],
+            "offers": [offer.model_dump(mode="json") for offer in offers],
         }
         async with self._pool.connection() as connection, connection.transaction():
             updated = await connection.execute(

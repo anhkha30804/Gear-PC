@@ -8,6 +8,7 @@ import pytest
 from mcp import Client
 
 from gearpc_mcp.backend.builds import Builds
+from gearpc_mcp.backend.cart import Cart
 from gearpc_mcp.backend.catalog import Catalog
 from gearpc_mcp.server import create_server
 
@@ -74,6 +75,31 @@ def saved(no: int = 1, **changes: Any) -> dict[str, Any]:
     }
 
 
+CART = {
+    "items": [
+        {
+            "productId": GPU["id"],
+            "productName": "RTX 5060",
+            "variantLabel": None,
+            "price": 10_000_000,
+            "quantity": 2,
+            "subtotal": 20_000_000,
+            "available": True,
+        },
+        {
+            "productId": None,
+            "productName": None,
+            "variantLabel": None,
+            "price": None,
+            "quantity": 1,
+            "subtotal": 0,
+            "available": False,
+        },
+    ],
+    "subtotalAmount": 20_000_000,
+}
+
+
 class FakeBackend:
     def __init__(self) -> None:
         self.posted: list[tuple[str, dict[str, Any], str | None]] = []
@@ -86,6 +112,15 @@ class FakeBackend:
     def handle(self, request: httpx2.Request) -> httpx2.Response:
         path = request.url.path.removeprefix("/catalog-service")
         token = request.headers.get("authorization")
+        if path == "/pc-builds/saved":
+            kept = {
+                "name": "Máy của Minh",
+                "savedAt": "2026-12-25T19:02:03.123456Z",
+                "version": saved(2)["version"],
+            }
+            return self._ok({"content": [kept]})
+        if path == "/cart":
+            return self._ok(CART)
         if path.startswith("/pc-build") and self.refusal:
             status, message = self.refusal
             return httpx2.Response(
@@ -123,7 +158,7 @@ def backend() -> FakeBackend:
 def call(backend: FakeBackend, tool: str, **arguments: Any) -> Any:
     async def run() -> Any:
         http = httpx2.AsyncClient(base_url="http://shop", transport=httpx2.MockTransport(backend.handle))
-        async with http, Client(create_server(Catalog(http), Builds(http))) as client:
+        async with http, Client(create_server(Catalog(http), Builds(http), Cart(http))) as client:
             return await client.call_tool(tool, arguments)
 
     return asyncio.run(run())
@@ -284,3 +319,19 @@ def test_check_compatibility(backend: FakeBackend) -> None:
     assert (result["verdict"], result["missing_parts"], len(result["checks"])) == ("incomplete", ["cpu"], 1)
     with_monitor = call(backend, "check_compatibility", product_ids=[GPU["id"], MONITOR["id"]])
     assert "Monitor" in error_text(with_monitor)
+
+
+def test_saved_builds_are_listed_and_opened(backend: FakeBackend) -> None:
+    listed = call(backend, "get_saved_builds").structured_content
+    [item] = listed["saved"]
+    assert (item["number"], item["name"], item["version"]) == (1, "Máy của Minh", 2)
+    assert (item["saved_on"], listed["builds"]) == ("2026-12-26", [])
+    opened = call(backend, "get_saved_builds", open_number=1).structured_content
+    assert [build["version"] for build in opened["builds"]] == [2]
+    assert "has 1 saved" in error_text(call(backend, "get_saved_builds", open_number=2))
+
+
+def test_the_cart_keeps_lines_that_are_gone(backend: FakeBackend) -> None:
+    cart = call(backend, "get_cart").structured_content
+    assert (cart["total_price"], [line["available"] for line in cart["lines"]]) == (20_000_000, [True, False])
+    assert (cart["lines"][0]["line_total"], cart["lines"][1]["unit_price"]) == (20_000_000, None)

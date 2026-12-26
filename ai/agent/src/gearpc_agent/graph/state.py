@@ -9,6 +9,7 @@ from langgraph.channels import UntrackedValue
 from pydantic import SecretStr
 
 from gearpc_agent.context.builds import ActiveBuild, BuildCard
+from gearpc_agent.context.offers import Offer
 from gearpc_agent.context.products import ProductBook
 from gearpc_agent.context.prompt import Prompt
 from gearpc_agent.context.requirements import Requirements
@@ -25,6 +26,10 @@ class AgentState(TypedDict):
     products: list[dict[str, Any]]
     # The builds the answer is about, as plain JSON.
     builds: NotRequired[list[dict[str, Any]]]
+    # The cards that wait for a click of the customer, as plain JSON.
+    offers: NotRequired[list[dict[str, Any]]]
+    # The last cards that were shown, kept while later answers show none.
+    shown_offers: NotRequired[list[dict[str, Any]]]
     # The build under discussion, as plain JSON. Written with the answer, like the requirements.
     active_build: NotRequired[dict[str, Any] | None]
     # What the customer wants, as plain JSON. Written with the answer, so a failed turn changes nothing.
@@ -44,6 +49,9 @@ class TurnWork:
     active_build: ActiveBuild | None = None
     # What the last call about builds returned.
     builds: tuple[BuildCard, ...] = ()
+    offers: tuple[Offer, ...] = ()
+    # From earlier turns.
+    shown_offers: tuple[Offer, ...] = ()
     tool_rounds: int = 0
     failed_rounds: int = 0
     tool_tokens: int = 0
@@ -61,6 +69,13 @@ class TurnContext:
 
 
 def new_turn(turn_id: str) -> AgentState:
-    """The graph's input. It clears what the previous turn left behind, except the requirements and
-    the build under discussion."""
-    return {"turn_id": turn_id, "answer": None, "products": [], "builds": [], "work": TurnWork()}
+    """The graph's input. It clears what the previous turn left behind, except the requirements,
+    the build under discussion and the cards shown last."""
+    return {
+        "turn_id": turn_id,
+        "answer": None,
+        "products": [],
+        "builds": [],
+        "offers": [],
+        "work": TurnWork(),
+    }

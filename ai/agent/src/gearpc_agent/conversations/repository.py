@@ -12,13 +12,16 @@ from psycopg_pool import AsyncConnectionPool
 from pydantic.dataclasses import dataclass as validated_dataclass
 
 from gearpc_agent.context.builds import BuildCard
+from gearpc_agent.context.offers import Offer
 from gearpc_agent.context.products import ProductCard
 from gearpc_agent.context.window import MAX_HISTORY_TURNS, CompletedTurn
 
 _PRODUCTS = "coalesce(response_payload -> 'products', '[]') AS products"
 _BUILDS = "coalesce(response_payload -> 'builds', '[]') AS builds"
+_OFFERS = "coalesce(response_payload -> 'offers', '[]') AS offers"
 TURN_COLUMNS = (
-    f"id, turn_no, status, user_text, assistant_text, {_PRODUCTS}, {_BUILDS}, created_at, completed_at"
+    f"id, turn_no, status, user_text, assistant_text, {_PRODUCTS}, {_BUILDS}, {_OFFERS},"
+    " created_at, completed_at"
 )
 # A running turn whose lease ran out belongs to a process that is gone.
 _ANSWERING = "status = 'running' AND lease_expires_at >= now()"
@@ -48,6 +51,7 @@ class Turn:
     assistant_text: str | None
     products: list[ProductCard]
     builds: list[BuildCard]
+    offers: list[Offer]
     created_at: datetime
     completed_at: datetime | None
 

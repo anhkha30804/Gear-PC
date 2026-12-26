@@ -12,6 +12,7 @@ from pydantic import SecretStr
 
 logger = logging.getLogger(__name__)
 
+GET_CART = "get_cart"
 # A tool the server adds later stays unusable until it is reviewed and listed here.
 ALLOWED_TOOLS = frozenset(
     {
@@ -22,10 +23,14 @@ ALLOWED_TOOLS = frozenset(
         "change_build",
         "choose_build",
         "get_builds",
+        "get_saved_builds",
+        GET_CART,
     }
 )
 # Only these get the customer's token: the others need nobody's data.
-CUSTOMER_TOOLS = frozenset({"build_pc", "change_build", "choose_build", "get_builds"})
+CUSTOMER_TOOLS = frozenset(
+    {"build_pc", "change_build", "choose_build", "get_builds", "get_saved_builds", GET_CART}
+)
 CALL_TIMEOUT_SECONDS = 5
 # Counts the first call. Safe also for the tools that write: they carry an idempotency key, see builds.py.
 MAX_ATTEMPTS = 2

@@ -14,6 +14,7 @@ from langchain_core.messages.ai import UsageMetadata, add_usage
 from pydantic import SecretStr
 
 from gearpc_agent.context.builds import ActiveBuild, BuildCard
+from gearpc_agent.context.offers import Offer
 from gearpc_agent.context.products import ProductCard
 from gearpc_agent.context.prompt import build_prompt
 from gearpc_agent.context.requirements import Requirements
@@ -117,7 +118,8 @@ class ChatService:
         if answer:
             products = [ProductCard.model_validate(product) for product in state.get("products", [])]
             builds = [BuildCard.model_validate(build) for build in state.get("builds", [])]
-            await self._turns.complete(turn, answer, products, builds)
+            offers = [Offer.model_validate(offer) for offer in state.get("offers", [])]
+            await self._turns.complete(turn, answer, products, builds, offers)
         else:
             await self._turns.fail(turn)
 
@@ -145,6 +147,7 @@ class ChatService:
                 state["answer"] or "",
                 [ProductCard.model_validate(product) for product in state["products"]],
                 [BuildCard.model_validate(build) for build in state.get("builds", [])],
+                [Offer.model_validate(offer) for offer in state.get("offers", [])],
             )
             events.put_nowait(Completed(saved) if saved else Failed())
         except asyncio.CancelledError:

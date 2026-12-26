@@ -11,14 +11,24 @@ from langgraph.runtime import Runtime
 
 from gearpc_agent.context import builds as build_context
 from gearpc_agent.context.builds import ActiveBuild, BuildCard
+from gearpc_agent.context.cart import cart_for_model
+from gearpc_agent.context.offers import NO_CARD, CannotOfferError, Offer, offer_for_model, same_as_before
 from gearpc_agent.context.products import UnknownCodeError, schema_with_codes
 from gearpc_agent.context.prompt import Prompt
 from gearpc_agent.context.requirements import InvalidPatchError, Requirements, apply, describe
 from gearpc_agent.context.tokens import estimate_tokens
 from gearpc_agent.graph.state import AgentState, TurnContext, TurnWork
 from gearpc_agent.tools import builds as build_tools
+from gearpc_agent.tools import offers as offer_tool
 from gearpc_agent.tools.compact import compact
-from gearpc_agent.tools.gateway import ToolDefinition, ToolGateway, ToolOutcome, ToolsUnavailableError
+from gearpc_agent.tools.gateway import (
+    GET_CART,
+    ToolDefinition,
+    ToolGateway,
+    ToolOutcome,
+    ToolsUnavailableError,
+)
+from gearpc_agent.tools.offers import OFFER_ACTION
 from gearpc_agent.tools.requirements import NEEDS, NO_USE_NAMED, UPDATE_REQUIREMENTS, names_no_use
 
 logger = logging.getLogger(__name__)
@@ -56,6 +66,14 @@ ENGLISH_WORDS = frozenset(_ENGLISH.split())
 MIN_ENGLISH_WORDS = 2
 
 
+# Told that no card was shown, the LLM still pointed to its button in every second answer to "is it saved?".
+_BUTTON = re.compile(r"(bấm|nhấn|press|click)[^.\n]{0,30} (nút|button)", re.IGNORECASE)
+NO_BUTTON = (
+    "(Not from the customer.) Your answer mentions a button, but the customer sees none. Call offer_action to"
+    " show it, or answer again without mentioning a button."
+)
+
+
 class EmptyAnswerError(Exception):
     """The model returned no text, for example because its safety filter stopped it."""
 
@@ -65,7 +83,9 @@ async def prepare(state: AgentState, runtime: Runtime[TurnContext]) -> dict[str,
     requirements = Requirements.model_validate(state.get("requirements", {}))
     saved = state.get("active_build")
     active = ActiveBuild.model_validate(saved) if saved else None
-    return {"work": TurnWork(_to_messages(prompt), prompt.products, requirements, active)}
+    shown = tuple(Offer.model_validate(offer) for offer in state.get("shown_offers", []))
+    work = TurnWork(_to_messages(prompt), prompt.products, requirements, active, shown_offers=shown)
+    return {"work": work}
 
 
 async def ask_model(state: AgentState, runtime: Runtime[TurnContext]) -> dict[str, Any]:
@@ -88,6 +108,10 @@ async def ask_model(state: AgentState, runtime: Runtime[TurnContext]) -> dict[st
         # Seen with Gemini: it asks for one more tool although it may not. Nothing was streamed yet.
         logger.warning("No answer in the reply of the model; asking once more")
         reply = await bound.ainvoke([*messages, HumanMessage(ANSWER_NOW)])
+    elif not reply.tool_calls and _BUTTON.search(reply.text) and not (work.offers or work.shown_offers):
+        logger.warning("The answer points to a button that is not there; asking once more")
+        runtime.stream_writer("searching")  # the client drops the text shown so far
+        reply = await bound.ainvoke([*messages, AIMessage(reply.text), HumanMessage(NO_BUTTON)])
     return {"work": replace(work, messages=(*work.messages, reply))}
 
 
@@ -124,9 +148,11 @@ async def run_tools(state: AgentState, runtime: Runtime[TurnContext]) -> dict[st
     work = replace(work, requirements=requirements)
 
     shop_calls = [
-        (index, call) for index, call in enumerate(to_run) if call["name"] != UPDATE_REQUIREMENTS.name
+        (index, call)
+        for index, call in enumerate(to_run)
+        if call["name"] not in (UPDATE_REQUIREMENTS.name, OFFER_ACTION.name)
     ]
-    if shop_calls:
+    if any(call["name"] != UPDATE_REQUIREMENTS.name for call in to_run):
         runtime.stream_writer("searching")
     outcomes = await asyncio.gather(
         *(_call(runtime.context, call, work, state["turn_id"]) for _, call in shop_calls)
@@ -137,6 +163,17 @@ async def run_tools(state: AgentState, runtime: Runtime[TurnContext]) -> dict[st
             texts[index] = outcome.error
         else:
             work, texts[index] = _take_in(work, call["name"], outcome.data)
+    # Last, so that a card can be about the build made in the same step.
+    for index, call in enumerate(to_run):
+        if call["name"] == OFFER_ACTION.name:
+            try:
+                offer = await _offer(runtime.context, call, work, state["turn_id"])
+                others = tuple(other for other in work.offers if other.id != offer.id)
+                work = replace(work, offers=(*others, offer))
+                texts[index] = compact(offer_for_model(offer))
+            except CannotOfferError as exc:
+                failed += 1
+                texts[index] = str(exc)
     # Every call needs its answer, or the provider rejects the conversation.
     texts += [f"Not run: at most {MAX_CALLS_PER_ROUND} calls at once."] * (len(calls) - len(to_run))
     results = [
@@ -167,6 +204,8 @@ async def finish(state: AgentState) -> dict[str, Any]:
         "answer": answer,
         "products": [card.model_dump(mode="json") for card in cards],
         "builds": [build.model_dump(mode="json") for build in work.builds],
+        "offers": [offer.model_dump(mode="json") for offer in work.offers],
+        "shown_offers": [offer.model_dump(mode="json") for offer in work.offers or work.shown_offers],
         "active_build": work.active_build.model_dump(mode="json") if work.active_build else None,
         "requirements": requirements.model_dump(mode="json", exclude_defaults=True),
     }
@@ -187,8 +226,26 @@ async def _call(context: TurnContext, call: ToolCall, work: TurnWork, turn_id: s
     return await context.tools.call(call["name"], arguments, context.access_token)
 
 
+async def _offer(context: TurnContext, call: ToolCall, work: TurnWork, turn_id: str) -> Offer:
+    try:
+        arguments = work.products.with_ids(call["args"])
+    except UnknownCodeError as exc:
+        raise CannotOfferError(f"No card: there is no product code {exc}. Search first.") from exc
+    tool, to_read = offer_tool.look_up(arguments, work.active_build)
+    found = await context.tools.call(tool, to_read, context.access_token)
+    offer = offer_tool.make_offer(arguments, found, turn_id)
+    return same_as_before(offer, work.shown_offers, _asked(work))
+
+
+def _about_cards(work: TurnWork) -> dict[str, str]:
+    return {} if work.offers or work.shown_offers else {"button": NO_CARD}
+
+
 def _take_in(work: TurnWork, tool: str, data: dict[str, Any]) -> tuple[TurnWork, str]:
     """Remembers what a tool returned, and says it to the model."""
+    if tool == GET_CART:
+        products, shown = cart_for_model(data, work.products)
+        return replace(work, products=products), compact(shown | _about_cards(work))
     if tool not in build_tools.ABOUT_A_BUILD:
         if "verdict" in data:
             data = {"fit": build_context.fit_in_words(data["verdict"], data["checks"]), **data}
@@ -199,6 +256,9 @@ def _take_in(work: TurnWork, tool: str, data: dict[str, Any]) -> tuple[TurnWork,
     cards = tuple(BuildCard.model_validate(build) for build in data["builds"])
     if tool == build_tools.BUILD_PC:
         data = {**data, "not_taken_into_account": build_tools.not_used(work.requirements)}
+    if tool == build_tools.GET_SAVED_BUILDS:
+        saved = build_context.saved_for_model(data["saved"], work.active_build, needs=bool(cards))
+        data = {**data, "saved": saved or "The customer has saved no build."} | _about_cards(work)
     products, shown = build_context.for_model(data, cards, work.products)
     work = replace(work, products=products, builds=cards or work.builds)
     if cards and tool in build_tools.ACTIVATING:
@@ -208,11 +268,15 @@ def _take_in(work: TurnWork, tool: str, data: dict[str, Any]) -> tuple[TurnWork,
 
 def _to_send(work: TurnWork) -> list[BaseMessage]:
     system, *others = work.messages
-    asked = next((m.text for m in reversed(others) if isinstance(m, HumanMessage)), "")
-    if not _is_english(asked):
+    if not _is_english(_asked(work)):
         return list(work.messages)
     after_data = [HumanMessage(IN_ENGLISH)] if isinstance(others[-1], ToolMessage) else []
     return [SystemMessage(f"{system.text}\n\n{IN_ENGLISH}"), *others, *after_data]
+
+
+def _asked(work: TurnWork) -> str:
+    """The message being answered."""
+    return next((m.text for m in reversed(work.messages) if isinstance(m, HumanMessage)), "")
 
 
 def _is_english(text: str) -> bool:
@@ -241,10 +305,12 @@ def _requested_calls(work: TurnWork) -> list[ToolCall]:
 
 async def _shop_tools(tools: ToolGateway) -> list[ToolDefinition]:
     try:
-        return [build_tools.for_model(tool) for tool in await tools.definitions()]
+        shop_tools = [build_tools.for_model(tool) for tool in await tools.definitions()]
     except ToolsUnavailableError:
         # The system prompt tells the model what to say when it has no tools.
         return []
+    # A card needs what the shop knows, so without the shop there is none.
+    return [*shop_tools, OFFER_ACTION]
 
 
 def _to_messages(prompt: Prompt) -> tuple[BaseMessage, ...]:

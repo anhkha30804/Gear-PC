@@ -109,6 +109,7 @@ def part(part_type: str, name: str, price: int, **changes: Any) -> dict[str, Any
         "name": name,
         "quantity": 1,
         "unit_price": price,
+        "current_unit_price": price,
         "owned": False,
         "available": True,
         **changes,

@@ -307,7 +307,7 @@ def test_persist_02_crash_before_the_answer_runs_the_same_turn_again(run: Run) -
 
         # In particular, the answer of turn one, still in the checkpoint, was not taken for turn two.
         assert [turn.assistant_text for turn in await world.saved()] == ["turn one", "turn two"]
-        assert await world.turns.complete(crashed, "from the crashed attempt", [], []) is None
+        assert await world.turns.complete(crashed, "from the crashed attempt", [], [], []) is None
 
     run(scenario)
 
@@ -421,5 +421,25 @@ def test_a_build_is_saved_as_a_card_and_stays_under_discussion(run: Run) -> None
             for table in ("checkpoint_blobs", "checkpoint_writes"):
                 rows = await (await connection.execute(f"SELECT blob FROM {table}")).fetchall()  # noqa: S608
                 assert all(TOKEN.get_secret_value().encode() not in (row["blob"] or b"") for row in rows)
+
+    run(scenario)
+
+
+def test_an_offer_is_kept_with_the_answer(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        outcome = ToolOutcome({"builds": [built()]})
+        world.tools = FakeTools({"build_pc": outcome, "get_builds": outcome})
+        wants = ("update_requirements", {"budget": 30_000_000, "add_main_needs": ["ai"]})
+        offer = ("offer_action", {"action": "add_to_cart"})
+        model = ScriptedModel(replies=[[wants, ("build_pc", {}), offer], "press the button"])
+        events = await collect(
+            await world.chat(model).start(world.conversation, USER, uuid4(), "pc for AI, to my cart", TOKEN)
+        )
+
+        assert isinstance(events[-1], Completed)
+        [turn] = await world.saved()
+        [card] = turn.offers
+        assert (card.action, card.total_price, len(card.items)) == ("add_to_cart", 16_000_000, 2)
+        assert events[-1].turn.offers == [card]
 
     run(scenario)

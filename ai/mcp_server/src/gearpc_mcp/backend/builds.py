@@ -5,17 +5,9 @@ from uuid import UUID
 
 import httpx2
 
-from gearpc_mcp.backend.catalog import BackendUnavailableError
+from gearpc_mcp.backend.customer import send
 
 VERSIONS_PER_PAGE = 50
-
-
-class SignInRequiredError(Exception):
-    """The customer's token is missing, expired or revoked."""
-
-
-class BuildRefusedError(Exception):
-    """The backend understood the request and said no. The text says why, for the customer to hear."""
 
 
 class Builds:
@@ -43,6 +35,10 @@ class Builds:
         query = f"buildId={build_id}&page={page}&size={VERSIONS_PER_PAGE}"
         return await self._send("GET", f"/pc-build-versions?{query}", authorization)
 
+    async def saved(self, authorization: str | None) -> dict[str, Any]:
+        """The builds the customer keeps, last saved first."""
+        return await self._send("GET", f"/pc-builds/saved?size={VERSIONS_PER_PAGE}", authorization)
+
     async def check(self, body: dict[str, Any]) -> dict[str, Any]:
         """Runs the compatibility rules on any parts; belongs to nobody."""
         return await self._send("POST", "/compatibility/check", None, body)
@@ -50,15 +46,4 @@ class Builds:
     async def _send(
         self, method: str, path: str, authorization: str | None, body: dict[str, Any] | None = None
     ) -> dict[str, Any]:
-        headers = {"Authorization": authorization} if authorization else {}
-        try:
-            response = await self._http.request(method, f"/catalog-service{path}", json=body, headers=headers)
-            if response.status_code == httpx2.codes.UNAUTHORIZED:
-                raise SignInRequiredError
-            if response.status_code in (httpx2.codes.NOT_FOUND, httpx2.codes.CONFLICT):
-                raise BuildRefusedError(" ".join(error["message"] for error in response.json()["errors"]))
-            response.raise_for_status()
-            data: dict[str, Any] = response.json()["data"]
-            return data
-        except (httpx2.HTTPError, ValueError, KeyError, TypeError) as exc:
-            raise BackendUnavailableError(f"{path}: {exc!r}") from exc
+        return await send(self._http, method, f"/catalog-service{path}", authorization, body)
