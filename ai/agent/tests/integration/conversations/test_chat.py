@@ -12,9 +12,9 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from psycopg import AsyncConnection
 from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool
+from redis.asyncio import Redis
 
 from gearpc_agent.context.prompt import build_prompt
-from gearpc_agent.conversations import chat as chat_module
 from gearpc_agent.conversations.chat import (
     ChatEvent,
     ChatService,
@@ -30,15 +30,19 @@ from gearpc_agent.conversations.errors import (
     ConversationBusyError,
     ConversationNotFoundError,
     RequestConflictError,
+    TooManyTurnsError,
 )
+from gearpc_agent.conversations.quota import TurnQuota
 from gearpc_agent.conversations.repository import ConversationRepository, Turn
 from gearpc_agent.conversations.turns import RunningTurn, TurnRepository
 from gearpc_agent.graph.builder import AgentGraph, build_graph, thread_config
 from gearpc_agent.graph.state import TurnContext, new_turn
+from gearpc_agent.limits import DEFAULT_LIMITS, Limits
 from gearpc_agent.tools.gateway import ToolOutcome
 
 USER = uuid4()
 RTX = listed("RTX 5060")
+NO_QUOTA = TurnQuota(Redis(), Limits(chat_turns_per_minute=0, chat_turns_per_day=0))
 FOUND = ToolOutcome({"products": [RTX]})
 SEARCH = [("search_products", {"query": "rtx"})]
 
@@ -53,9 +57,13 @@ class World:
     conversation: UUID
     tools: FakeTools = field(default_factory=FakeTools)
 
-    def chat(self, model: ScriptedModel | None) -> ChatService:
+    def chat(
+        self, model: ScriptedModel | None, *, quota: TurnQuota = NO_QUOTA, limits: Limits = DEFAULT_LIMITS
+    ) -> ChatService:
         """A separate service each time, as in another process."""
-        return ChatService(self.conversations, self.turns, self.graph, self.tools, model)
+        return ChatService(
+            self.conversations, self.turns, self.graph, self.tools, model, quota, limits=limits
+        )
 
     async def saved(self) -> list[Turn]:
         found = await self.conversations.latest_turns(self.conversation, USER, before_turn_no=None, limit=50)
@@ -104,6 +112,10 @@ def run(alembic_config: Config) -> Run:
     return lambda scenario: asyncio.run(
         asyncio.wait_for(with_world(scenario), 30), loop_factory=asyncio.SelectorEventLoop
     )
+
+
+async def admitted() -> None:
+    """No limit on messages."""
 
 
 async def collect(events: AsyncIterator[ChatEvent]) -> list[ChatEvent]:
@@ -163,7 +175,10 @@ def test_conc_01_second_message_is_refused_while_the_first_is_answered(run: Run)
 def test_conc_01_simultaneous_messages_start_exactly_one_turn(run: Run) -> None:
     async def scenario(world: World) -> None:
         results = await asyncio.gather(
-            *(world.turns.begin(world.conversation, USER, uuid4(), f"message {no}") for no in range(4)),
+            *(
+                world.turns.begin(world.conversation, USER, uuid4(), f"message {no}", admitted)
+                for no in range(4)
+            ),
             return_exceptions=True,
         )
         assert sum(isinstance(result, RunningTurn) for result in results) == 1
@@ -224,11 +239,11 @@ def test_failed_turn_is_not_retried_once_the_conversation_moved_on(run: Run) -> 
     run(scenario)
 
 
-def test_tool_01_slow_answer_is_cut_off(run: Run, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(chat_module, "TURN_TIMEOUT_SECONDS", 0.2)
+def test_tool_01_slow_answer_is_cut_off(run: Run) -> None:
+    limits = DEFAULT_LIMITS.model_copy(update={"turn_timeout_seconds": 0.2})
 
     async def scenario(world: World) -> None:
-        chat = world.chat(ScriptedModel(replies=["too late"], gate=asyncio.Event()))
+        chat = world.chat(ScriptedModel(replies=["too late"], gate=asyncio.Event()), limits=limits)
         assert isinstance(
             (await collect(await chat.start(world.conversation, USER, uuid4(), "hi", TOKEN)))[-1], Failed
         )
@@ -267,7 +282,7 @@ def test_shutdown_marks_running_turns_failed(run: Run) -> None:
 def test_persist_02_crash_after_the_checkpoint_keeps_the_answer(run: Run) -> None:
     async def scenario(world: World) -> None:
         request = uuid4()
-        turn = await world.turns.begin(world.conversation, USER, request, "hi")
+        turn = await world.turns.begin(world.conversation, USER, request, "hi", admitted)
         assert isinstance(turn, RunningTurn)
         world.tools = FakeTools({"search_products": FOUND})
         model = ScriptedModel(replies=[SEARCH, f"take the {RTX['name']}"])
@@ -299,7 +314,7 @@ def test_persist_02_crash_before_the_answer_runs_the_same_turn_again(run: Run) -
         model = ScriptedModel(replies=["turn one", "turn two"])
         await collect(await world.chat(model).start(world.conversation, USER, uuid4(), "one", TOKEN))
         request = uuid4()
-        crashed = await world.turns.begin(world.conversation, USER, request, "two")
+        crashed = await world.turns.begin(world.conversation, USER, request, "two", admitted)
         assert isinstance(crashed, RunningTurn)
         await world.expire_leases()
 
@@ -314,7 +329,7 @@ def test_persist_02_crash_before_the_answer_runs_the_same_turn_again(run: Run) -
 
 def test_conversation_cannot_be_deleted_while_answering(run: Run) -> None:
     async def scenario(world: World) -> None:
-        await world.turns.begin(world.conversation, USER, uuid4(), "hi")
+        await world.turns.begin(world.conversation, USER, uuid4(), "hi", admitted)
         with pytest.raises(ConversationBusyError):
             await delete_conversation(world.conversations, world.checkpointer, world.conversation, USER)
         assert not await world.conversations.delete(world.conversation, USER)
@@ -441,5 +456,51 @@ def test_an_offer_is_kept_with_the_answer(run: Run) -> None:
         [card] = turn.offers
         assert (card.action, card.total_price, len(card.items)) == ("add_to_cart", 16_000_000, 2)
         assert events[-1].turn.offers == [card]
+
+    run(scenario)
+
+
+class CountingQuota(TurnQuota):
+    """Refuses after `places` messages."""
+
+    def __init__(self, places: int) -> None:
+        super().__init__(Redis(), DEFAULT_LIMITS)
+        self.places = places
+
+    async def take(self, user_id: UUID) -> None:
+        if not self.places:
+            raise TooManyTurnsError(retry_after=42)
+        self.places -= 1
+
+
+def test_a_message_over_the_limit_leaves_no_trace(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        chat = world.chat(ScriptedModel(replies=["one"]), quota=CountingQuota(1))
+        await collect(await chat.start(world.conversation, USER, uuid4(), "first", TOKEN))
+        refused = uuid4()
+        with pytest.raises(TooManyTurnsError):
+            await chat.start(world.conversation, USER, refused, "second", TOKEN)
+        assert [turn.user_text for turn in await world.saved()] == ["first"]
+
+        # The same request is answered once there is room again.
+        chat = world.chat(ScriptedModel(replies=["two"]), quota=CountingQuota(1))
+        assert isinstance(
+            (await collect(await chat.start(world.conversation, USER, refused, "second", TOKEN)))[-1],
+            Completed,
+        )
+
+    run(scenario)
+
+
+def test_only_what_the_llm_answers_is_counted(run: Run) -> None:
+    async def scenario(world: World) -> None:
+        quota = CountingQuota(2)
+        chat = world.chat(ScriptedModel(replies=[RuntimeError(), "answer"]), quota=quota)
+        request = uuid4()
+        for _ in range(3):  # fails, is retried, is read again
+            await collect(await chat.start(world.conversation, USER, request, "hi", TOKEN))
+        assert quota.places == 0
+        with pytest.raises(ConversationNotFoundError):
+            await chat.start(uuid4(), USER, uuid4(), "hi", TOKEN)
 
     run(scenario)

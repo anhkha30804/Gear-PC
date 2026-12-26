@@ -10,6 +10,7 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import SecretStr
 
+from gearpc_agent.limits import DEFAULT_LIMITS
 from gearpc_agent.tools import gateway as gateway_module
 from gearpc_agent.tools.gateway import UNAVAILABLE, ToolGateway, ToolsUnavailableError
 
@@ -101,17 +102,15 @@ def test_tool_01_unreachable_server_is_reported(
     shop.failing_connections = 99
     outcome = asyncio.run(gateway.call("search_products", {"query": "rtx"}, TOKEN))
     assert (outcome.data, outcome.error) == (None, UNAVAILABLE)
-    assert shop.connections == gateway_module.MAX_ATTEMPTS
+    assert shop.connections == DEFAULT_LIMITS.tool_attempts
     assert "secret-host" in caplog.text  # for us, not for the model
 
     with pytest.raises(ToolsUnavailableError):
         asyncio.run(gateway.definitions())
 
 
-def test_tool_01_slow_tool_is_cut_off(
-    shop: FakeShopTools, gateway: ToolGateway, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(gateway_module, "CALL_TIMEOUT_SECONDS", 0.1)
+def test_tool_01_slow_tool_is_cut_off(shop: FakeShopTools) -> None:
+    gateway = ToolGateway(shop.connect, DEFAULT_LIMITS.model_copy(update={"tool_timeout_seconds": 0.1}))
 
     async def hang() -> None:
         await asyncio.sleep(30)
@@ -164,13 +163,13 @@ def test_log_has_no_arguments(gateway: ToolGateway, caplog: pytest.LogCaptureFix
 def test_after_a_failure_calls_fail_at_once_for_a_while(
     shop: FakeShopTools, gateway: ToolGateway, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    shop.failing_connections = gateway_module.MAX_ATTEMPTS
+    shop.failing_connections = DEFAULT_LIMITS.tool_attempts
     assert asyncio.run(gateway.call("search_products", {"query": "rtx"}, TOKEN)).data is None
     assert asyncio.run(gateway.call("search_products", {"query": "rtx"}, TOKEN)).data is None
-    assert shop.connections == gateway_module.MAX_ATTEMPTS
+    assert shop.connections == DEFAULT_LIMITS.tool_attempts
 
     now = time.monotonic()
-    monkeypatch.setattr(time, "monotonic", lambda: now + gateway_module.PAUSE_AFTER_FAILURE_SECONDS)
+    monkeypatch.setattr(time, "monotonic", lambda: now + DEFAULT_LIMITS.tool_pause_seconds)
     assert asyncio.run(gateway.call("search_products", {"query": "rtx"}, TOKEN)).data is not None
 
 

@@ -31,9 +31,15 @@ def database_url(alembic_config: Config) -> str:
     return str(alembic_config.attributes["database_url"])
 
 
-def make_client(database_url: str, key: str | None, *replies: str | Exception) -> TestClient:
+def make_client(
+    database_url: str, key: str | None, *replies: str | Exception, turns_per_minute: int = 0
+) -> TestClient:
     settings = Settings(
-        database_url=SecretStr(database_url), llm_api_key=SecretStr(key) if key else None, llm_base_url=None
+        database_url=SecretStr(database_url),
+        llm_api_key=SecretStr(key) if key else None,
+        llm_base_url=None,
+        chat_turns_per_minute=turns_per_minute,
+        chat_turns_per_day=0,
     )
     app = create_app(settings, create_model=lambda _: ScriptedModel(replies=list(replies)))
     app.dependency_overrides[current_user] = user_from_header
@@ -122,3 +128,19 @@ def test_missing_key_disables_only_the_chat(database_url: str) -> None:
     with make_client(database_url, None) as client:
         response = send(client, new_conversation(client))
     assert (response.status_code, response.json()["message"]) == (503, "SERVICE_UNAVAILABLE")
+
+
+def test_too_many_messages_say_how_long_to_wait(database_url: str) -> None:
+    with make_client(database_url, "unused", "one", turns_per_minute=1) as client:
+        headers = {"X-User": str(uuid4())}
+        conversation_id = client.post(URL, headers=headers).json()["data"]["id"]
+        body = {"message": "hi"}
+        for expected in (200, 429):
+            response = client.post(
+                f"{URL}/{conversation_id}/chat", headers=headers, json={**body, "request_id": str(uuid4())}
+            )
+            assert response.status_code == expected
+        assert response.json()["message"] == "AI_RATE_LIMITED"
+        assert response.json()["errors"][0]["field"] == "retry_after_seconds"
+        assert 50 <= int(response.json()["errors"][0]["message"]) <= 60
+        assert response.headers["retry-after"] == response.json()["errors"][0]["message"]

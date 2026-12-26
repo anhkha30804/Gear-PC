@@ -15,9 +15,13 @@ from gearpc_agent.conversations.errors import (
     ConversationBusyError,
     ConversationNotFoundError,
     RequestConflictError,
+    TooManyTurnsError,
 )
 
 logger = logging.getLogger(__name__)
+
+# The error detail whose message is the number of seconds to wait.
+RETRY_AFTER_FIELD = "retry_after_seconds"
 
 
 class ErrorCode(Enum):
@@ -28,6 +32,7 @@ class ErrorCode(Enum):
     METHOD_NOT_ALLOWED = (HTTPStatus.METHOD_NOT_ALLOWED, "Method not allowed")
     CONFLICT = (HTTPStatus.CONFLICT, "Resource conflict")
     AI_CONVERSATION_BUSY = (HTTPStatus.CONFLICT, "The previous message is still being answered")
+    AI_RATE_LIMITED = (HTTPStatus.TOO_MANY_REQUESTS, "Too many messages")
     AI_RUN_FAILED = (HTTPStatus.BAD_GATEWAY, "The assistant could not answer")
     INTERNAL_ERROR = (HTTPStatus.INTERNAL_SERVER_ERROR, "Internal server error")
     SERVICE_UNAVAILABLE = (HTTPStatus.SERVICE_UNAVAILABLE, "Downstream service unavailable")
@@ -79,6 +84,15 @@ def register_error_handlers(app: FastAPI) -> None:
 
     for refusal in _CODE_BY_REFUSAL:
         app.add_exception_handler(refusal, handle_refusal)
+
+    @app.exception_handler(TooManyTurnsError)
+    async def handle_too_many_turns(_: Request, exc: TooManyTurnsError) -> JSONResponse:
+        # Also in the body: the website's own server does not pass headers on.
+        return error_response(
+            ErrorCode.AI_RATE_LIMITED,
+            [ErrorDetail(field=RETRY_AFTER_FIELD, message=str(exc.retry_after))],
+            headers={"Retry-After": str(exc.retry_after)},
+        )
 
     @app.exception_handler(HTTPException)
     async def handle_http(_: Request, exc: HTTPException) -> JSONResponse:

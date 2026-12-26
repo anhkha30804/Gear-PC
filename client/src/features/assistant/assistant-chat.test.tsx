@@ -171,6 +171,23 @@ it("sends a failed message again as the same request", async () => {
   expect(second.body).toEqual(first.body);
 });
 
+it.each([
+  ["42", "Bạn gửi lại được sau 42 giây."],
+  ["61", "Bạn gửi lại được sau 2 phút."],
+  ["7201", "Bạn gửi lại được sau 3 giờ."],
+])("says how long to wait after too many messages (%s s)", async (seconds, text) => {
+  routes[CHAT] = () =>
+    Response.json({data: null, message: "AI_RATE_LIMITED", errors: [{field: "retry_after_seconds", message: seconds}]}, {status: 429});
+  mount();
+  await ask("Ráp PC");
+  expect(await screen.findByText(text)).toBeInTheDocument();
+  expect(screen.queryByText("Trợ lý chưa trả lời được")).not.toBeInTheDocument();
+
+  routes[CHAT] = () => sse(started, frame("completed", turn()));
+  await userEvent.click(screen.getByRole("button", {name: "Gửi lại"}));
+  expect(await screen.findByText("Đây là bộ phù hợp.")).toBeInTheDocument();
+});
+
 it("asks a visitor to sign in and keeps the question", async () => {
   client.removeQueries({queryKey: authKeys.profile});
   routes = {};

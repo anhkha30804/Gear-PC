@@ -1,5 +1,6 @@
 """SQL for the life of a turn: started, then completed or failed. The rules hold across several processes."""
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any
 from uuid import UUID, uuid4
@@ -18,9 +19,8 @@ from gearpc_agent.conversations.errors import (
     RequestConflictError,
 )
 from gearpc_agent.conversations.repository import TURN_COLUMNS, Turn, TurnStatus
+from gearpc_agent.limits import DEFAULT_LIMITS
 
-# Longer than a turn may take (chat.TURN_TIMEOUT_SECONDS), so an expired lease means its process is gone.
-LEASE_SECONDS = 60
 MAX_TITLE_CHARS = 80
 
 
@@ -43,13 +43,24 @@ class _Previous:
 
 
 class TurnRepository:
-    def __init__(self, pool: AsyncConnectionPool[AsyncConnection[Any]]) -> None:
+    def __init__(
+        self,
+        pool: AsyncConnectionPool[AsyncConnection[Any]],
+        lease_seconds: int = DEFAULT_LIMITS.lease_seconds,
+    ) -> None:
         self._pool = pool
+        self._lease_seconds = lease_seconds
 
     async def begin(
-        self, conversation_id: UUID, user_id: UUID, request_id: UUID, user_text: str
+        self,
+        conversation_id: UUID,
+        user_id: UUID,
+        request_id: UUID,
+        user_text: str,
+        admit: Callable[[], Awaitable[None]],
     ) -> RunningTurn | Turn:
-        """A turn to answer now, or the finished turn when this request was already answered."""
+        """A turn to answer now, or the finished turn when this request was already answered. `admit` is asked
+        only when the LLM will be; what it raises leaves everything as it was."""
         async with self._pool.connection() as connection, connection.transaction():
             # 1. Lock the conversation, so two requests cannot both start a turn
             locked = await connection.execute(
@@ -67,6 +78,7 @@ class TurnRepository:
                 if previous.status == TurnStatus.COMPLETED:
                     return await self._read(connection, previous.id)
                 if previous.status == TurnStatus.FAILED and previous.is_latest:
+                    await admit()
                     return await self._retry(connection, conversation_id, previous)
                 if previous.status == TurnStatus.RUNNING:
                     raise ConversationBusyError
@@ -79,6 +91,7 @@ class TurnRepository:
             )
             if await running.fetchone() is not None:
                 raise ConversationBusyError
+            await admit()
             return await self._insert(connection, conversation_id, request_id, user_text)
 
     async def complete(
@@ -152,19 +165,19 @@ class TurnRepository:
             await cursor.execute(f"SELECT {TURN_COLUMNS} FROM conversation_turns WHERE id = %s", (turn_id,))  # noqa: S608
             return (await cursor.fetchall())[0]
 
-    @staticmethod
-    async def _retry(connection: AsyncConnection[Any], conversation_id: UUID, turn: _Previous) -> RunningTurn:
+    async def _retry(
+        self, connection: AsyncConnection[Any], conversation_id: UUID, turn: _Previous
+    ) -> RunningTurn:
         attempt = turn.attempt + 1
         await connection.execute(
             "UPDATE conversation_turns SET status = 'running', attempt = %s,"
             " lease_expires_at = now() + make_interval(secs => %s) WHERE id = %s",
-            (attempt, LEASE_SECONDS, turn.id),
+            (attempt, self._lease_seconds, turn.id),
         )
         return RunningTurn(turn.id, conversation_id, turn.turn_no, attempt)
 
-    @staticmethod
     async def _insert(
-        connection: AsyncConnection[Any], conversation_id: UUID, request_id: UUID, user_text: str
+        self, connection: AsyncConnection[Any], conversation_id: UUID, request_id: UUID, user_text: str
     ) -> RunningTurn:
         # The first message names the conversation in the user's list.
         await connection.execute(
@@ -185,7 +198,7 @@ class TurnRepository:
                     "conversation_id": conversation_id,
                     "request_id": request_id,
                     "user_text": user_text,
-                    "lease": LEASE_SECONDS,
+                    "lease": self._lease_seconds,
                 },
             )
             return (await cursor.fetchall())[0]

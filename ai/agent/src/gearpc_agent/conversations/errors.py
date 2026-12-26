@@ -14,4 +14,13 @@ class RequestConflictError(Exception):
 
 
 class ChatUnavailableError(Exception):
-    """No LLM is configured."""
+    """No LLM is configured, or messages cannot be counted."""
+
+
+class TooManyTurnsError(Exception):
+    """The customer sent as many messages as they may for now."""
+
+    def __init__(self, retry_after: int) -> None:
+        super().__init__(f"retry after {retry_after} s")
+        # In seconds.
+        self.retry_after = retry_after

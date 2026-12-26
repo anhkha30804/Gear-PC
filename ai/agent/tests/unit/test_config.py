@@ -1,7 +1,12 @@
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
 from gearpc_agent.config import Settings
+from gearpc_agent.limits import DEFAULT_LIMITS, Limits
+
+ENV_EXAMPLE = Path(__file__).parents[3] / ".env.example"
 
 
 @pytest.fixture(autouse=True)
@@ -30,3 +35,39 @@ def test_invalid_port_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("AGENT_PORT", "70000")
     with pytest.raises(ValidationError):
         Settings()
+
+
+def test_limits_are_settings_too(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AGENT_CHAT_TURNS_PER_MINUTE", "3")
+    monkeypatch.setenv("AGENT_TURN_TIMEOUT_SECONDS", "30")
+    settings = Settings()
+    assert (settings.chat_turns_per_minute, settings.lease_seconds) == (3, 45)
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [
+        ("AGENT_CHAT_TURNS_PER_DAY", "-1"),
+        ("AGENT_TURN_TIMEOUT_SECONDS", "90"),
+        ("AGENT_MAX_TOOL_ROUNDS", "9"),
+        ("AGENT_CORRECTION_TIMEOUT_SECONDS", "50"),  # above the whole turn
+    ],
+)
+def test_a_limit_that_would_break_the_assistant_is_refused(
+    monkeypatch: pytest.MonkeyPatch, name: str, value: str
+) -> None:
+    monkeypatch.setenv(name, value)
+    with pytest.raises(ValidationError):
+        Settings()
+
+
+def test_the_example_file_shows_every_setting_with_its_default() -> None:
+    example = dict(
+        line.split("=", 1)
+        for line in ENV_EXAMPLE.read_text(encoding="utf-8").splitlines()
+        if line.startswith("AGENT_")
+    )
+    assert set(example) == {f"AGENT_{name.upper()}" for name in Settings.model_fields}
+    assert {name: example[f"AGENT_{name.upper()}"] for name in Limits.model_fields} == {
+        name: str(value) for name, value in DEFAULT_LIMITS.model_dump().items()
+    }

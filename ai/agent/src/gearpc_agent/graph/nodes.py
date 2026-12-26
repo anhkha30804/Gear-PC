@@ -20,6 +20,7 @@ from gearpc_agent.context.prompt import Prompt
 from gearpc_agent.context.requirements import InvalidPatchError, Requirements, apply, describe
 from gearpc_agent.context.tokens import estimate_tokens
 from gearpc_agent.graph.state import AgentState, TurnContext, TurnWork
+from gearpc_agent.limits import Limits
 from gearpc_agent.tools import builds as build_tools
 from gearpc_agent.tools import offers as offer_tool
 from gearpc_agent.tools.compact import compact
@@ -42,12 +43,6 @@ from gearpc_agent.tools.requirements import (
 
 logger = logging.getLogger(__name__)
 
-MAX_TOOL_ROUNDS = 6
-MAX_CALLS_PER_ROUND = 4
-# Rounds in which every call failed: one is a chance to correct the arguments, two is a dead end.
-MAX_FAILED_ROUNDS = 2
-# Starting value from the design document, section 9. Checked between rounds, so the last one may exceed it.
-MAX_TOOL_TOKENS = 6_000
 LOOK_UP_PRICES = (
     "This contains no prices. Before you state a price or a total, get it with get_products, or for a whole"
     " PC with the build tools."
@@ -87,8 +82,6 @@ NO_BUTTON = (
 NOT_THE_CUSTOMER = "(Not from the customer.)"
 GET_PRODUCTS = "get_products"
 MAX_LOOKED_UP = 8
-# Per request, so that the whole turn stays within its own limit.
-CORRECTION_TIMEOUT_SECONDS = 15
 CORRECT_THIS = (
     f"{NOT_THE_CUSTOMER} Your answer states things that no tool returned in this message:\n%s\n"
     "Look them up if you can, or leave them out; do not guess. Then write the whole answer again for the"
@@ -135,7 +128,7 @@ async def ask_model(state: AgentState, runtime: Runtime[TurnContext]) -> dict[st
     else:
         # The customer already has an answer that is mostly right: a correction that fails must not lose it.
         try:
-            async with asyncio.timeout(CORRECTION_TIMEOUT_SECONDS):
+            async with asyncio.timeout(runtime.context.limits.correction_timeout_seconds):
                 reply = await _ask(work, runtime)
         except Exception as exc:
             logger.warning("Turn %s was not corrected: %s", state["turn_id"], type(exc).__name__)
@@ -144,7 +137,7 @@ async def ask_model(state: AgentState, runtime: Runtime[TurnContext]) -> dict[st
 
 
 async def _ask(work: TurnWork, runtime: Runtime[TurnContext]) -> BaseMessage:
-    model = runtime.context.model
+    model, limits = runtime.context.model, runtime.context.limits
     # Out of budget, the tools stay declared, as the messages refer to them, but may no longer be called.
     bound = model.bind_tools(
         [
@@ -155,11 +148,11 @@ async def _ask(work: TurnWork, runtime: Runtime[TurnContext]) -> BaseMessage:
             }
             for tool in (UPDATE_REQUIREMENTS, *await _shop_tools(runtime.context.tools))
         ],
-        tool_choice="auto" if _may_use_tools(work) else "none",
+        tool_choice="auto" if _may_use_tools(work, limits) else "none",
     )
     messages = _to_send(work)
     reply = await bound.ainvoke(messages)
-    if not reply.text.strip() and not (reply.tool_calls and _may_use_tools(work)):
+    if not reply.text.strip() and not (reply.tool_calls and _may_use_tools(work, limits)):
         # Seen with Gemini: it asks for one more tool although it may not. Nothing was streamed yet.
         logger.warning("No answer in the reply of the model; asking once more")
         reply = await bound.ainvoke([*messages, HumanMessage(ANSWER_NOW)])
@@ -170,9 +163,10 @@ async def _ask(work: TurnWork, runtime: Runtime[TurnContext]) -> BaseMessage:
     return reply
 
 
-def after_model(state: AgentState) -> Literal["run_tools", "check_answer"]:
+def after_model(state: AgentState, runtime: Runtime[TurnContext]) -> Literal["run_tools", "check_answer"]:
     work = state["work"]
-    return "run_tools" if _requested_calls(work) and _may_use_tools(work) else "check_answer"
+    may_use_tools = _may_use_tools(work, runtime.context.limits)
+    return "run_tools" if _requested_calls(work) and may_use_tools else "check_answer"
 
 
 async def check_answer(state: AgentState, runtime: Runtime[TurnContext]) -> dict[str, Any]:
@@ -257,9 +251,9 @@ def _evidence(work: TurnWork) -> Evidence:
 
 
 async def run_tools(state: AgentState, runtime: Runtime[TurnContext]) -> dict[str, Any]:
-    work = state["work"]
+    work, limits = state["work"], runtime.context.limits
     calls = _requested_calls(work)
-    to_run = calls[:MAX_CALLS_PER_ROUND]
+    to_run = calls[: limits.max_tool_calls_per_round]
     texts = [""] * len(to_run)
     failed = 0
 
@@ -299,7 +293,7 @@ async def run_tools(state: AgentState, runtime: Runtime[TurnContext]) -> dict[st
             failed += 1
             texts[index] = outcome.error
         else:
-            work, texts[index] = _take_in(work, call["name"], outcome.data)
+            work, texts[index] = _take_in(work, call["name"], outcome.data, limits)
     # Last, so that a card can be about the build made in the same step.
     for index, call in enumerate(to_run):
         if call["name"] == OFFER_ACTION.name:
@@ -307,12 +301,14 @@ async def run_tools(state: AgentState, runtime: Runtime[TurnContext]) -> dict[st
                 offer = await _offer(runtime.context, call, work, state["turn_id"])
                 others = tuple(other for other in work.offers if other.id != offer.id)
                 work = replace(work, offers=(*others, offer))
-                texts[index] = compact(offer_for_model(offer))
+                texts[index] = compact(offer_for_model(offer), limits.max_tool_result_tokens)
             except CannotOfferError as exc:
                 failed += 1
                 texts[index] = str(exc)
     # Every call needs its answer, or the provider rejects the conversation.
-    texts += [f"Not run: at most {MAX_CALLS_PER_ROUND} calls at once."] * (len(calls) - len(to_run))
+    texts += [f"Not run: at most {limits.max_tool_calls_per_round} calls at once."] * (
+        len(calls) - len(to_run)
+    )
     results = [
         ToolMessage(text, tool_call_id=call["id"], name=call["name"])
         for call, text in zip(calls, texts, strict=True)
@@ -385,17 +381,19 @@ def _about_cards(work: TurnWork) -> dict[str, str]:
     return {} if work.offers or work.shown_offers else {"button": NO_CARD}
 
 
-def _take_in(work: TurnWork, tool: str, data: dict[str, Any]) -> tuple[TurnWork, str]:
+def _take_in(work: TurnWork, tool: str, data: dict[str, Any], limits: Limits) -> tuple[TurnWork, str]:
     """Remembers what a tool returned, and says it to the model."""
     if tool == GET_CART:
         products, shown = cart_for_model(data, work.products)
-        return replace(work, products=products), compact(shown | _about_cards(work))
+        return replace(work, products=products), compact(
+            shown | _about_cards(work), limits.max_tool_result_tokens
+        )
     if tool not in build_tools.ABOUT_A_BUILD:
         if "verdict" in data:
             data = {"fit": build_context.fit_in_words(data["verdict"], data["checks"]), **data}
             del data["verdict"]
         products, shown = work.products.with_codes(data)
-        return replace(work, products=products), compact(shown)
+        return replace(work, products=products), compact(shown, limits.max_tool_result_tokens)
 
     cards = tuple(BuildCard.model_validate(build) for build in data["builds"])
     if tool == build_tools.BUILD_PC:
@@ -407,7 +405,7 @@ def _take_in(work: TurnWork, tool: str, data: dict[str, Any]) -> tuple[TurnWork,
     work = replace(work, products=products, builds=cards or work.builds)
     if cards and tool in build_tools.ACTIVATING:
         work = replace(work, active_build=build_context.activate(cards[0]))
-    return work, compact(shown)
+    return work, compact(shown, limits.max_tool_result_tokens)
 
 
 def _to_send(work: TurnWork) -> list[BaseMessage]:
@@ -440,11 +438,11 @@ def _guesses_the_use(work: TurnWork, known: Requirements, wanted: dict[str, Any]
     return names_no_use(_said(work))
 
 
-def _may_use_tools(work: TurnWork) -> bool:
+def _may_use_tools(work: TurnWork, limits: Limits) -> bool:
     return (
-        work.tool_rounds < MAX_TOOL_ROUNDS
-        and work.failed_rounds < MAX_FAILED_ROUNDS
-        and work.tool_tokens < MAX_TOOL_TOKENS
+        work.tool_rounds < limits.max_tool_rounds
+        and work.failed_rounds < limits.max_failed_tool_rounds
+        and work.tool_tokens < limits.max_tool_tokens
     )
 
 

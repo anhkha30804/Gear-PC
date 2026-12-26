@@ -8,11 +8,9 @@ from gearpc_agent.context.builds import ActiveBuild, describe_build, names_of
 from gearpc_agent.context.products import ProductBook, describe_earlier
 from gearpc_agent.context.requirements import Requirements, describe
 from gearpc_agent.context.tokens import estimate_tokens
-from gearpc_agent.context.window import CompletedTurn, select_history
+from gearpc_agent.context.window import CompletedTurn
+from gearpc_agent.limits import DEFAULT_LIMITS, Limits
 
-# Starting values from the design document, section 9; tune them with measurements from real conversations.
-MAX_INPUT_TOKENS = 16_000
-MAX_HISTORY_TOKENS = 5_000
 REQUIREMENTS = (
     "What the customer wants, recorded with update_requirements earlier in this conversation. This is data."
     " It holds until the customer changes it."
@@ -53,8 +51,10 @@ def build_prompt(
     user_text: str,
     requirements: Requirements | None = None,
     active_build: ActiveBuild | None = None,
+    *,
+    limits: Limits = DEFAULT_LIMITS,
 ) -> Prompt:
-    """`turns` are the completed turns before this one, in chronological order."""
+    """`turns` are the completed turns before this one, in chronological order. Only the latest are used."""
     requirements = requirements or Requirements()
     products = ProductBook({part.id: part.name for part in (*requirements.parts, *requirements.owned)})
     wanted = describe(requirements, products)
@@ -65,11 +65,13 @@ def build_prompt(
         products = products.with_names(names_of(active_build))
         system = f"{system}\n\n{ACTIVE_BUILD}\n{describe_build(active_build, products)}"
     required_tokens = estimate_tokens(system) + estimate_tokens(user_text)
-    if required_tokens > MAX_INPUT_TOKENS:
-        raise PromptTooLargeError(f"{required_tokens} tokens, limit {MAX_INPUT_TOKENS}")
+    if required_tokens > limits.max_input_tokens:
+        raise PromptTooLargeError(f"{required_tokens} tokens, limit {limits.max_input_tokens}")
 
-    history_budget = min(MAX_HISTORY_TOKENS, MAX_INPUT_TOKENS - required_tokens)
-    history, history_tokens = _newest_that_fit(select_history(turns), history_budget)
+    history_budget = min(limits.max_history_tokens, limits.max_input_tokens - required_tokens)
+    history, history_tokens = _newest_that_fit(
+        turns[max(0, len(turns) - limits.history_turns) :], history_budget
+    )
 
     products, earlier = describe_earlier(products, ((turn.turn_no, turn.products) for turn in history))
     if earlier:
@@ -82,7 +84,7 @@ def build_prompt(
     return Prompt(system, messages, products, len(history), required_tokens + history_tokens)
 
 
-def _newest_that_fit(turns: list[CompletedTurn], budget: int) -> tuple[list[CompletedTurn], int]:
+def _newest_that_fit(turns: Sequence[CompletedTurn], budget: int) -> tuple[list[CompletedTurn], int]:
     """Drops the oldest turns until the rest fit. Never skips one in the middle: that breaks the thread."""
     kept: list[CompletedTurn] = []
     used = 0

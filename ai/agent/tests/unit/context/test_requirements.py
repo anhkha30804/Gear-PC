@@ -4,7 +4,7 @@ import pytest
 from fakes import listed
 
 from gearpc_agent.context.products import ProductBook
-from gearpc_agent.context.prompt import MAX_HISTORY_TOKENS, build_prompt
+from gearpc_agent.context.prompt import build_prompt
 from gearpc_agent.context.requirements import (
     MAX_ENTRIES,
     InvalidPatchError,
@@ -14,6 +14,7 @@ from gearpc_agent.context.requirements import (
     describe,
 )
 from gearpc_agent.context.window import CompletedTurn
+from gearpc_agent.limits import DEFAULT_LIMITS
 from gearpc_agent.tools.requirements import UPDATE_REQUIREMENTS
 
 GPU = listed("RTX 5060")
@@ -96,7 +97,7 @@ def test_description(full: Requirements) -> None:
 
 
 def test_ctx_06_requirements_stay_when_history_does_not_fit(full: Requirements) -> None:
-    turns = [CompletedTurn(1, "x" * MAX_HISTORY_TOKENS * 4, "ok")]
+    turns = [CompletedTurn(1, "x" * DEFAULT_LIMITS.max_history_tokens * 4, "ok")]
     prompt = build_prompt("rules", turns, "now", full)
     assert prompt.history_turns == 0
     assert "at most 20000000 VND" in prompt.system

@@ -19,17 +19,16 @@ from gearpc_agent.context.products import ProductCard
 from gearpc_agent.context.prompt import build_prompt
 from gearpc_agent.context.requirements import Requirements
 from gearpc_agent.conversations.errors import ChatUnavailableError
+from gearpc_agent.conversations.quota import TurnQuota
 from gearpc_agent.conversations.repository import ConversationRepository, Turn
 from gearpc_agent.conversations.turns import RunningTurn, TurnRepository
 from gearpc_agent.graph.builder import AgentGraph, thread_config
 from gearpc_agent.graph.state import AgentState, TurnContext, new_turn
+from gearpc_agent.limits import DEFAULT_LIMITS, Limits
 from gearpc_agent.prompts import system_prompt
 from gearpc_agent.tools.gateway import ToolGateway
 
 logger = logging.getLogger(__name__)
-
-# Must stay below turns.LEASE_SECONDS, with room to save the answer.
-TURN_TIMEOUT_SECONDS = 45
 
 
 @dataclass(frozen=True)
@@ -73,14 +72,18 @@ class ChatService:
         graph: AgentGraph,
         tools: ToolGateway,
         model: BaseChatModel | None,
+        quota: TurnQuota,
         evidence_mode: Literal["log", "enforce"] = "enforce",
+        limits: Limits = DEFAULT_LIMITS,
     ) -> None:
         self._conversations = conversations
         self._turns = turns
         self._graph = graph
         self._tools = tools
         self._model = model
+        self._quota = quota
         self._evidence_mode = evidence_mode
+        self._limits = limits
         # asyncio keeps only weak references to tasks; without this set a running turn could vanish.
         self._tasks: set[asyncio.Task[None]] = set()
 
@@ -97,7 +100,9 @@ class ChatService:
         if self._model is None:
             raise ChatUnavailableError
         await self.recover(conversation_id, user_id)
-        turn = await self._turns.begin(conversation_id, user_id, request_id, user_text)
+        turn = await self._turns.begin(
+            conversation_id, user_id, request_id, user_text, lambda: self._quota.take(user_id)
+        )
         events: EventQueue = asyncio.Queue()
         events.put_nowait(Started(turn.id, turn.turn_no))
         if isinstance(turn, Turn):
@@ -142,7 +147,7 @@ class ChatService:
         access_token: SecretStr,
     ) -> None:
         try:
-            async with asyncio.timeout(TURN_TIMEOUT_SECONDS):
+            async with asyncio.timeout(self._limits.turn_timeout_seconds):
                 state = await self._answer(turn, user_id, user_text, model, events, access_token)
             saved = await self._turns.complete(
                 turn,
@@ -171,7 +176,9 @@ class ChatService:
         events: EventQueue,
         access_token: SecretStr,
     ) -> AgentState:
-        history = await self._conversations.history_before(turn.conversation_id, user_id, turn.turn_no)
+        history = await self._conversations.history_before(
+            turn.conversation_id, user_id, turn.turn_no, limit=self._limits.history_turns
+        )
         # They outlive the turns in `history`, and are saved by the graph itself.
         remembered = (await self._graph.aget_state(thread_config(turn.conversation_id))).values
         requirements = Requirements.model_validate(remembered.get("requirements", {}))
@@ -182,6 +189,7 @@ class ChatService:
             user_text,
             requirements,
             ActiveBuild.model_validate(active) if active else None,
+            limits=self._limits,
         )
 
         started_at = time.monotonic()
@@ -191,7 +199,7 @@ class ChatService:
         async for mode, payload in self._graph.astream(
             state,
             thread_config(turn.conversation_id),
-            context=TurnContext(model, self._tools, prompt, access_token, self._evidence_mode),
+            context=TurnContext(model, self._tools, prompt, access_token, self._evidence_mode, self._limits),
             stream_mode=["messages", "values", "custom"],
             # One checkpoint per turn: nothing in between is worth keeping, see AgentState.work.
             durability="exit",

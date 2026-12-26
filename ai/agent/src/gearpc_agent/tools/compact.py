@@ -4,17 +4,16 @@ import json
 from typing import Any
 
 from gearpc_agent.context.tokens import estimate_tokens
+from gearpc_agent.limits import DEFAULT_LIMITS
 
-MAX_RESULT_TOKENS = 2_500
 
-
-def compact(result: dict[str, Any]) -> str:
+def compact(result: dict[str, Any], max_tokens: int = DEFAULT_LIMITS.max_tool_result_tokens) -> str:
     """Drops empty fields; if still too long, whole products from the end, never part of the JSON text."""
     slim = _without_empty(result)
     text = _dump(slim)
     products = slim.get("products", [])
     omitted = 0
-    while estimate_tokens(text) > MAX_RESULT_TOKENS and len(products) > 1:
+    while estimate_tokens(text) > max_tokens and len(products) > 1:
         products = products[:-1]
         omitted += 1
         # Told to the model, so that it does not take the list for complete.

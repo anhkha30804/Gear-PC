@@ -6,12 +6,16 @@ from typing import Literal
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from gearpc_agent.limits import Limits
+
 # ai/.env in a checkout; it does not exist in an installed package, where only real variables apply.
 _ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
 
 
-class Settings(BaseSettings):
-    """Defaults are the local Compose stack. URLs that may hold a password are secret, to stay out of logs."""
+class Settings(BaseSettings, Limits):
+    """Everything in `Limits` is a setting too.
+
+    Defaults are the local Compose stack. URLs that may hold a password are secret, to stay out of logs."""
 
     model_config = SettingsConfigDict(
         env_prefix="AGENT_", env_file=_ENV_FILE, env_ignore_empty=True, extra="ignore"

@@ -14,7 +14,7 @@ from pydantic.dataclasses import dataclass as validated_dataclass
 from gearpc_agent.context.builds import BuildCard
 from gearpc_agent.context.offers import Offer
 from gearpc_agent.context.products import ProductCard
-from gearpc_agent.context.window import MAX_HISTORY_TURNS, CompletedTurn
+from gearpc_agent.context.window import CompletedTurn
 
 _PRODUCTS = "coalesce(response_payload -> 'products', '[]') AS products"
 _BUILDS = "coalesce(response_payload -> 'builds', '[]') AS builds"
@@ -106,8 +106,10 @@ class ConversationRepository:
                 )
                 return await cursor.fetchall()
 
-    async def history_before(self, conversation_id: UUID, user_id: UUID, turn_no: int) -> list[CompletedTurn]:
-        """The completed turns the prompt may use for `turn_no`, oldest first. Reads no more than it needs."""
+    async def history_before(
+        self, conversation_id: UUID, user_id: UUID, turn_no: int, *, limit: int
+    ) -> list[CompletedTurn]:
+        """The latest completed turns before `turn_no`, oldest first."""
         async with (
             self._pool.connection() as connection,
             connection.cursor(row_factory=class_row(CompletedTurn)) as cursor,
@@ -117,7 +119,7 @@ class ConversationRepository:
                 " FROM conversation_turns t JOIN conversations c ON c.id = t.conversation_id"
                 " WHERE c.id = %s AND c.user_id = %s AND t.status = 'completed' AND t.turn_no < %s"
                 " ORDER BY t.turn_no DESC LIMIT %s",
-                (conversation_id, user_id, turn_no, MAX_HISTORY_TURNS),
+                (conversation_id, user_id, turn_no, limit),
             )
             return (await cursor.fetchall())[::-1]
 

@@ -22,6 +22,7 @@ from gearpc_agent.api.auth import TokenVerifier
 from gearpc_agent.api.errors import register_error_handlers
 from gearpc_agent.config import Settings
 from gearpc_agent.conversations.chat import ChatService
+from gearpc_agent.conversations.quota import TurnQuota
 from gearpc_agent.conversations.repository import ConversationRepository
 from gearpc_agent.conversations.turns import TurnRepository
 from gearpc_agent.graph.builder import build_graph
@@ -66,11 +67,13 @@ def create_app(
                 logger.warning("AGENT_LLM_API_KEY is not set: chat answers 503, everything else works")
             chat = ChatService(
                 app.state.conversations,
-                TurnRepository(pool),
+                TurnRepository(pool, settings.lease_seconds),
                 build_graph(checkpointer),
-                ToolGateway(partial(connect, settings.mcp_url)),
+                ToolGateway(partial(connect, settings.mcp_url), settings),
                 create_model(settings) if settings.llm_api_key else None,
+                TurnQuota(redis, settings),
                 settings.evidence_mode,
+                settings,
             )
             app.state.chat = chat
             app.state.token_verifier = TokenVerifier(

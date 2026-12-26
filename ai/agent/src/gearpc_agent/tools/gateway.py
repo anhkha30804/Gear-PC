@@ -10,6 +10,8 @@ from typing import Any
 from mcp import Client
 from pydantic import SecretStr
 
+from gearpc_agent.limits import DEFAULT_LIMITS, Limits
+
 logger = logging.getLogger(__name__)
 
 GET_CART = "get_cart"
@@ -31,12 +33,7 @@ ALLOWED_TOOLS = frozenset(
 CUSTOMER_TOOLS = frozenset(
     {"build_pc", "change_build", "choose_build", "get_builds", "get_saved_builds", GET_CART}
 )
-CALL_TIMEOUT_SECONDS = 5
-# Counts the first call. Safe also for the tools that write: they carry an idempotency key, see builds.py.
-MAX_ATTEMPTS = 2
 DEFINITIONS_CACHE_SECONDS = 300
-# After a failure, further calls fail at once for this long, so one turn does not wait for every call.
-PAUSE_AFTER_FAILURE_SECONDS = 15
 MAX_ERROR_CHARS = 500
 UNAVAILABLE = "The shop's data is unavailable right now. Tell the customer you cannot check it at the moment."
 
@@ -61,10 +58,13 @@ class ToolOutcome:
 
 
 class ToolGateway:
-    def __init__(self, connect: Callable[[SecretStr | None], Client]) -> None:
+    def __init__(
+        self, connect: Callable[[SecretStr | None], Client], limits: Limits = DEFAULT_LIMITS
+    ) -> None:
         """`connect` makes a new client for every call, so a restarted server needs no reconnecting. It gets
         the customer's access token when the call is made for them."""
         self._connect = connect
+        self._limits = limits
         self._definitions: list[ToolDefinition] = []
         self._definitions_expire_at = 0.0
         self._paused_until = 0.0
@@ -123,12 +123,17 @@ class ToolGateway:
     ) -> T:
         if time.monotonic() < self._paused_until:
             raise ToolsUnavailableError
-        for attempt in range(1, MAX_ATTEMPTS + 1):
+        for attempt in range(1, self._limits.tool_attempts + 1):
             try:
-                async with asyncio.timeout(CALL_TIMEOUT_SECONDS), self._connect(access_token) as client:
+                async with (
+                    asyncio.timeout(self._limits.tool_timeout_seconds),
+                    self._connect(access_token) as client,
+                ):
                     return await use(client)
             except Exception as exc:
                 # The client reports a lost connection in many shapes, often wrapped in an ExceptionGroup.
-                logger.warning("MCP %s, attempt %d of %d failed: %r", what, attempt, MAX_ATTEMPTS, exc)
-        self._paused_until = time.monotonic() + PAUSE_AFTER_FAILURE_SECONDS
+                logger.warning(
+                    "MCP %s, attempt %d of %d failed: %r", what, attempt, self._limits.tool_attempts, exc
+                )
+        self._paused_until = time.monotonic() + self._limits.tool_pause_seconds
         raise ToolsUnavailableError

@@ -559,6 +559,12 @@
     "older": "Xem tin nhắn cũ hơn",
     "loadFailed": "Chưa mở được cuộc trò chuyện",
     "failed": "Trợ lý chưa trả lời được",
+    "limited": "Bạn đã dùng hết lượt hỏi",
+    "limitedWait": {
+      "seconds": "Bạn gửi lại được sau {count} giây.",
+      "minutes": "Bạn gửi lại được sau {count} phút.",
+      "hours": "Bạn gửi lại được sau {count} giờ."
+    },
     "unanswered": "Câu này chưa được trả lời.",
     "sendAgain": "Gửi lại",
     "signIn": "Đăng nhập",
@@ -1371,6 +1377,7 @@
     "AI_BACKEND_UNAVAILABLE": "Trợ lý AI tạm thời không khả dụng.",
     "AI_CHAT_STREAM_FAILED": "Không thể duy trì luồng trò chuyện. Vui lòng thử lại.",
     "AI_CONVERSATION_BUSY": "AI vẫn đang xử lý câu trước. Vui lòng đợi kết quả rồi gửi tiếp.",
+    "AI_RATE_LIMITED": "Bạn đã dùng hết lượt hỏi AI. Vui lòng thử lại sau.",
     "AI_RUN_FAILED": "AI không thể hoàn tất yêu cầu. Bạn có thể gửi lại câu hỏi.",
     "VALIDATION_ERROR": "Dữ liệu chưa hợp lệ.",
     "MISSING_REQUIRED_PARAMETER": "Thiếu thông tin bắt buộc.",

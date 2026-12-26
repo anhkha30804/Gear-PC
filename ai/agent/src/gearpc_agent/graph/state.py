@@ -13,6 +13,7 @@ from gearpc_agent.context.offers import Offer
 from gearpc_agent.context.products import ProductBook
 from gearpc_agent.context.prompt import Prompt
 from gearpc_agent.context.requirements import Requirements
+from gearpc_agent.limits import DEFAULT_LIMITS, Limits
 from gearpc_agent.tools.gateway import ToolGateway
 
 
@@ -74,6 +75,7 @@ class TurnContext:
     access_token: SecretStr
     # "log" only reports what an answer states without evidence.
     evidence_mode: Literal["log", "enforce"] = "enforce"
+    limits: Limits = DEFAULT_LIMITS
 
 
 def new_turn(turn_id: str) -> AgentState:

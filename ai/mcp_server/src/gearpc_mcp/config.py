@@ -20,3 +20,7 @@ class Settings(BaseSettings):
     port: int = Field(default=8100, ge=1, le=65535)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     backend_url: str = "http://localhost:8080"
+    # Below AGENT_TOOL_TIMEOUT_SECONDS, so the agent gets an answer rather than a timeout.
+    backend_timeout_seconds: float = Field(default=4, gt=0, le=30)
+    # How long the shop's categories are kept before they are read again.
+    category_cache_seconds: int = Field(default=600, ge=0)

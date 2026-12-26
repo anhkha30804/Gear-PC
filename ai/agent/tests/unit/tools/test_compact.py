@@ -2,7 +2,8 @@ import json
 from typing import Any
 
 from gearpc_agent.context.tokens import estimate_tokens
-from gearpc_agent.tools.compact import MAX_RESULT_TOKENS, compact
+from gearpc_agent.limits import DEFAULT_LIMITS
+from gearpc_agent.tools.compact import compact
 
 
 def test_empty_fields_go_but_zero_and_false_stay() -> None:
@@ -22,7 +23,7 @@ def test_ctx_06_long_result_drops_whole_products_and_says_so() -> None:
     text = compact(result)
 
     shown = json.loads(text)
-    assert estimate_tokens(text) <= MAX_RESULT_TOKENS
+    assert estimate_tokens(text) <= DEFAULT_LIMITS.max_tool_result_tokens
     assert [product["id"] for product in shown["products"]] == list(range(len(shown["products"])))
     assert 0 < len(shown["products"]) < 10
     assert shown["omitted_products"] == 10 - len(shown["products"])

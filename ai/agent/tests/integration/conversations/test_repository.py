@@ -35,7 +35,7 @@ def database_url(alembic_config: Config) -> str:
 def history(database_url: str, user_id: UUID, turn_no: int) -> list[CompletedTurn]:
     async def load() -> list[CompletedTurn]:
         async with AsyncConnectionPool(database_url, open=False) as pool:
-            return await ConversationRepository(pool).history_before(CONVERSATION, user_id, turn_no)
+            return await ConversationRepository(pool).history_before(CONVERSATION, user_id, turn_no, limit=9)
 
     # psycopg's async mode needs this loop on Windows; see EVENT_LOOP in main.py.
     return asyncio.run(load(), loop_factory=asyncio.SelectorEventLoop)

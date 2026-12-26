@@ -13,6 +13,7 @@ from gearpc_agent.graph import nodes
 from gearpc_agent.graph.builder import AgentGraph, build_graph
 from gearpc_agent.graph.nodes import EmptyAnswerError
 from gearpc_agent.graph.state import TurnContext, new_turn
+from gearpc_agent.limits import DEFAULT_LIMITS, Limits
 from gearpc_agent.prompts import system_prompt
 from gearpc_agent.tools.gateway import ToolOutcome
 from gearpc_agent.tools.requirements import ONE_PART_WANTED
@@ -30,6 +31,7 @@ async def answer(
     graph: AgentGraph | None = None,
     message: str = "now",
     evidence_mode: Literal["log", "enforce"] = "enforce",
+    limits: Limits = DEFAULT_LIMITS,
 ) -> tuple[str | None, list[str]]:
     """The answer and the pieces of text streamed on the way."""
     pieces = []
@@ -38,7 +40,7 @@ async def answer(
     async for _, payload in (graph or build_graph(InMemorySaver())).astream(
         new_turn("turn-2"),
         CONFIG,
-        context=TurnContext(model, tools, prompt, TOKEN, evidence_mode),
+        context=TurnContext(model, tools, prompt, TOKEN, evidence_mode, limits),
         stream_mode=["messages", "values"],
     ):
         if isinstance(payload, dict):
@@ -109,23 +111,23 @@ def test_ctx_05_every_call_gets_exactly_one_result() -> None:
     )
     results = [message for message in model.calls[1] if isinstance(message, ToolMessage)]
     assert [result.tool_call_id for result in results] == [call["id"] for call in request.tool_calls]
-    assert len(tools.received) == nodes.MAX_CALLS_PER_ROUND
+    assert len(tools.received) == DEFAULT_LIMITS.max_tool_calls_per_round
     assert [result.text.startswith("Not run") for result in results] == [False] * 4 + [True] * 2
 
 
 def test_tool_rounds_are_limited() -> None:
-    model = ScriptedModel(replies=[SEARCH] * nodes.MAX_TOOL_ROUNDS + ["enough"])
+    model = ScriptedModel(replies=[SEARCH] * DEFAULT_LIMITS.max_tool_rounds + ["enough"])
     tools = shop()
     assert asyncio.run(answer(model, tools))[0] == "enough"
-    assert len(tools.received) == nodes.MAX_TOOL_ROUNDS
-    assert model.tool_choices == ["auto"] * nodes.MAX_TOOL_ROUNDS + ["none"]
+    assert len(tools.received) == DEFAULT_LIMITS.max_tool_rounds
+    assert model.tool_choices == ["auto"] * DEFAULT_LIMITS.max_tool_rounds + ["none"]
 
 
 def test_a_model_that_ignores_the_limit_gets_no_more_tools() -> None:
     tools = shop()
     with pytest.raises(EmptyAnswerError):
         asyncio.run(answer(ScriptedModel(replies=[SEARCH] * 20), tools))
-    assert len(tools.received) == nodes.MAX_TOOL_ROUNDS
+    assert len(tools.received) == DEFAULT_LIMITS.max_tool_rounds
 
 
 def test_repeated_failures_end_the_search_early() -> None:
@@ -135,7 +137,7 @@ def test_repeated_failures_end_the_search_early() -> None:
 
 
 def test_large_results_end_the_search_early() -> None:
-    large = ToolOutcome({"text": "x" * nodes.MAX_TOOL_TOKENS * 3})
+    large = ToolOutcome({"text": "x" * DEFAULT_LIMITS.max_tool_tokens * 3})
     model = ScriptedModel(replies=[SEARCH, "that is plenty"])
     assert asyncio.run(answer(model, shop(large)))[0] == "that is plenty"
     assert model.tool_choices == ["auto", "none"]
@@ -152,7 +154,7 @@ def test_a_tool_asked_for_after_the_limit_is_answered_without_it() -> None:
     model = ScriptedModel(replies=[SEARCH, SEARCH, SEARCH, "cannot check"])
     tools = shop(REFUSED)
     assert asyncio.run(answer(model, tools))[0] == "cannot check"
-    assert len(tools.received) == nodes.MAX_FAILED_ROUNDS
+    assert len(tools.received) == DEFAULT_LIMITS.max_failed_tool_rounds
     assert model.calls[-1][-1].text == nodes.ANSWER_NOW
 
 
@@ -425,12 +427,21 @@ def test_a_correction_that_fails_after_a_lookup_keeps_what_is_now_proven() -> No
     assert asyncio.run(answer(model, shop()))[0] == RIGHT
 
 
-def test_a_slow_correction_is_not_waited_for(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(nodes, "CORRECTION_TIMEOUT_SECONDS", 0)
+def test_a_slow_correction_is_not_waited_for() -> None:
+    no_time = DEFAULT_LIMITS.model_copy(update={"correction_timeout_seconds": 0})
     model = ScriptedModel(replies=[SEARCH, WRONG, RIGHT])
-    assert asyncio.run(answer(model, shop()))[0] == "Card đang còn hàng."
+    assert asyncio.run(answer(model, shop(), limits=no_time))[0] == "Card đang còn hàng."
 
 
 def test_a_failure_before_the_first_answer_still_fails_the_turn() -> None:
     with pytest.raises(ConnectionError):
         asyncio.run(answer(ScriptedModel(replies=[SEARCH, ConnectionError("rate limit")]), shop()))
+
+
+@pytest.mark.parametrize("rounds", [1, 8])
+def test_the_number_of_tool_rounds_is_a_setting(rounds: int) -> None:
+    model = ScriptedModel(replies=[SEARCH] * rounds + [WRONG, RIGHT])
+    tools = shop()
+    limits = Limits(max_tool_rounds=rounds, max_tool_tokens=100_000)
+    assert asyncio.run(answer(model, tools, limits=limits))[0] == RIGHT
+    assert [name for name, _ in tools.received].count("search_products") == rounds

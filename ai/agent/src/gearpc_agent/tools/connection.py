@@ -10,7 +10,7 @@ from mcp.client.streamable_http import streamable_http_client
 from pydantic import SecretStr
 
 # The gateway sets the real, shorter limit for a whole call.
-HTTP_TIMEOUT_SECONDS = 10
+HTTP_TIMEOUT_SECONDS = 30
 
 
 def connect(url: str, access_token: SecretStr | None) -> Client:

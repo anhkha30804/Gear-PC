@@ -14,8 +14,11 @@ class BackendUnavailableError(Exception):
 
 
 class Catalog:
-    def __init__(self, http: httpx2.AsyncClient) -> None:
+    def __init__(
+        self, http: httpx2.AsyncClient, category_cache_seconds: int = CATEGORY_CACHE_SECONDS
+    ) -> None:
         self._http = http
+        self._category_cache_seconds = category_cache_seconds
         self._categories: list[dict[str, Any]] = []
         self._categories_expire_at = 0.0
 
@@ -45,7 +48,7 @@ class Catalog:
         """The top category of a hardware type; its sub-categories are included by every filter."""
         if time.monotonic() >= self._categories_expire_at:
             self._categories = await self._get("/catalog-service/categories")
-            self._categories_expire_at = time.monotonic() + CATEGORY_CACHE_SECONDS
+            self._categories_expire_at = time.monotonic() + self._category_cache_seconds
         same_type = {
             category["id"]: category
             for category in self._categories

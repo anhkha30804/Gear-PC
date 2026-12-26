@@ -559,6 +559,12 @@
     "older": "Show older messages",
     "loadFailed": "This conversation could not be opened",
     "failed": "The assistant could not answer",
+    "limited": "You have reached the message limit",
+    "limitedWait": {
+      "seconds": "You can send it again in {count, plural, one {# second} other {# seconds}}.",
+      "minutes": "You can send it again in {count, plural, one {# minute} other {# minutes}}.",
+      "hours": "You can send it again in {count, plural, one {# hour} other {# hours}}."
+    },
     "unanswered": "This message was not answered.",
     "sendAgain": "Send again",
     "signIn": "Sign in",
@@ -1371,6 +1377,7 @@
     "AI_BACKEND_UNAVAILABLE": "The AI assistant is temporarily unavailable.",
     "AI_CHAT_STREAM_FAILED": "The chat stream could not be completed. Please try again.",
     "AI_CONVERSATION_BUSY": "AI is still processing your previous message. Please wait for the result before sending another.",
+    "AI_RATE_LIMITED": "You have used all your messages to the AI. Please try again later.",
     "AI_RUN_FAILED": "AI could not complete this request. You can send the question again.",
     "VALIDATION_ERROR": "Some information is invalid.",
     "MISSING_REQUIRED_PARAMETER": "A required value is missing.",

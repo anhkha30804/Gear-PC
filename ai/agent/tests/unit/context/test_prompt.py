@@ -3,14 +3,13 @@ from fakes import listed
 
 from gearpc_agent.context.products import ProductCard
 from gearpc_agent.context.prompt import (
-    MAX_HISTORY_TOKENS,
-    MAX_INPUT_TOKENS,
     Message,
     PromptTooLargeError,
     build_prompt,
 )
 from gearpc_agent.context.tokens import BYTES_PER_TOKEN, estimate_tokens
 from gearpc_agent.context.window import CompletedTurn
+from gearpc_agent.limits import DEFAULT_LIMITS, Limits
 
 
 def turns_before(turn_no: int, text: str = "") -> list[CompletedTurn]:
@@ -50,7 +49,7 @@ def test_ctx_02_03_window(current: int, first: int, last: int) -> None:
 
 def test_ctx_06_long_history_drops_the_oldest_turns_first() -> None:
     # Two texts per turn: each turn takes a bit over 2/5 of the history budget, so two fit and three do not.
-    prompt = build_prompt("rules", turns_before(10, text_of(MAX_HISTORY_TOKENS // 5)), "now")
+    prompt = build_prompt("rules", turns_before(10, text_of(DEFAULT_LIMITS.max_history_tokens // 5)), "now")
     assert [message.content.split("a" * 9)[0] for message in prompt.messages] == [
         "user-8",
         "ai-8",
@@ -62,22 +61,22 @@ def test_ctx_06_long_history_drops_the_oldest_turns_first() -> None:
 
 def test_ctx_06_an_oversized_turn_is_not_skipped_over() -> None:
     turns = turns_before(4)
-    turns[1] = CompletedTurn(2, text_of(MAX_HISTORY_TOKENS), "ok")
+    turns[1] = CompletedTurn(2, text_of(DEFAULT_LIMITS.max_history_tokens), "ok")
     prompt = build_prompt("rules", turns, "now")
     assert [message.content for message in prompt.messages] == ["user-3", "ai-3", "now"]
 
 
 def test_ctx_06_a_long_message_leaves_less_room_for_history() -> None:
-    message = text_of(MAX_INPUT_TOKENS - 100)
+    message = text_of(DEFAULT_LIMITS.max_input_tokens - 100)
     prompt = build_prompt("rules", turns_before(10, text_of(20)), message)
     assert 0 < prompt.history_turns < 9
     assert prompt.messages[-1].content == message
-    assert prompt.estimated_tokens <= MAX_INPUT_TOKENS
+    assert prompt.estimated_tokens <= DEFAULT_LIMITS.max_input_tokens
 
 
 def test_ctx_06_a_message_that_can_never_fit_is_refused() -> None:
     with pytest.raises(PromptTooLargeError):
-        build_prompt("rules", [], text_of(MAX_INPUT_TOKENS))
+        build_prompt("rules", [], text_of(DEFAULT_LIMITS.max_input_tokens))
 
 
 def test_estimated_tokens_cover_everything_sent() -> None:
@@ -101,3 +100,9 @@ def test_products_of_earlier_turns_are_listed_only_for_turns_in_the_prompt() -> 
     assert "p1 = Card 11" in prompt.system
     assert "Card 1\n" not in prompt.system
     assert build_prompt("rules", turns_before(3), "now").system == "rules"
+
+
+@pytest.mark.parametrize(("turns", "sent"), [(1, 0), (4, 3), (50, 20)])
+def test_the_length_of_the_history_is_a_setting(turns: int, sent: int) -> None:
+    limits = Limits(context_turns=turns)
+    assert build_prompt("rules", turns_before(21), "now", limits=limits).history_turns == sent
