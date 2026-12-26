@@ -15,6 +15,7 @@ from gearpc_agent.graph.nodes import EmptyAnswerError
 from gearpc_agent.graph.state import TurnContext, new_turn
 from gearpc_agent.prompts import system_prompt
 from gearpc_agent.tools.gateway import ToolOutcome
+from gearpc_agent.tools.requirements import ONE_PART_WANTED
 
 CONFIG: RunnableConfig = {"configurable": {"thread_id": "conversation-1"}}
 RTX = listed("RTX 5060")
@@ -353,3 +354,10 @@ def test_a_button_that_is_not_there_is_corrected() -> None:
     assert text == "Bấm nút trên thẻ nhé"
     assert model.calls[2][-1].text == nodes.NO_BUTTON
     assert len(model.calls) == 4
+
+
+def test_no_pc_is_built_for_a_customer_who_asked_for_a_part() -> None:
+    model, tools = ScriptedModel(replies=[WANTS, "cards"]), builder(built())
+    asyncio.run(answer(model, tools, message="card train AI 20 triệu"))
+    assert tools.received == []
+    assert any(m.text == ONE_PART_WANTED for m in model.calls[1])

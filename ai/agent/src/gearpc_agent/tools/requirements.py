@@ -21,6 +21,22 @@ _NO_USE = """
     thi thoi tien tinh toi tong tr trieu tu tui u under van vay vnd voi want with xin
 """
 _SAYS_NO_USE = frozenset(_NO_USE.split())
+ONE_PART_WANTED = (
+    "Nothing was built: the customer asked for one kind of part, not for a PC. Find it with search_products,"
+    " with the amount they gave as max_price."
+)
+_PART = "card vga gpu cpu chip ram ssd hdd mainboard main psu nguon case cooler"
+_PARTS = frozenset(_PART.split())
+# "bộ", "máy", "ráp", "cấu hình", "dàn". Some mean other things too; the LLM then decides. Not "lắp": without
+# accents it is also the "lập" of "lập trình".
+_PC = "pc pcs build computer rig setup bo may rap cau dan"
+_WHOLE_PC = frozenset(_PC.split())
+
+
+def asks_only_for_a_part(messages: Iterable[str]) -> bool:
+    """Whether the customer named a kind of part and never a whole PC: "card train AI 20 triệu"."""
+    words = set().union(*(_words(message) for message in messages))
+    return bool(words & _PARTS) and not words & _WHOLE_PC
 
 
 def names_no_use(messages: Iterable[str]) -> bool:

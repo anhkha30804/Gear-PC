@@ -29,7 +29,14 @@ from gearpc_agent.tools.gateway import (
     ToolsUnavailableError,
 )
 from gearpc_agent.tools.offers import OFFER_ACTION
-from gearpc_agent.tools.requirements import NEEDS, NO_USE_NAMED, UPDATE_REQUIREMENTS, names_no_use
+from gearpc_agent.tools.requirements import (
+    NEEDS,
+    NO_USE_NAMED,
+    ONE_PART_WANTED,
+    UPDATE_REQUIREMENTS,
+    asks_only_for_a_part,
+    names_no_use,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -212,6 +219,10 @@ async def finish(state: AgentState) -> dict[str, Any]:
 
 
 async def _call(context: TurnContext, call: ToolCall, work: TurnWork, turn_id: str) -> ToolOutcome:
+    said = [message.text for message in work.messages if isinstance(message, HumanMessage)]
+    # Told a use and an amount, the LLM built a PC for "card train AI 20 triệu", whatever the prompt said.
+    if call["name"] == build_tools.BUILD_PC and work.active_build is None and asks_only_for_a_part(said):
+        return ToolOutcome(None, ONE_PART_WANTED)
     try:
         arguments = work.products.with_ids(call["args"])
         arguments = build_tools.fill_in(
