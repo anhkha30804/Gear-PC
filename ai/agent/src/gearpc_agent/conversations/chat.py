@@ -5,7 +5,7 @@ import logging
 import time
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
-from typing import cast
+from typing import Literal, cast
 from uuid import UUID
 
 from langchain_core.language_models import BaseChatModel
@@ -73,12 +73,14 @@ class ChatService:
         graph: AgentGraph,
         tools: ToolGateway,
         model: BaseChatModel | None,
+        evidence_mode: Literal["log", "enforce"] = "enforce",
     ) -> None:
         self._conversations = conversations
         self._turns = turns
         self._graph = graph
         self._tools = tools
         self._model = model
+        self._evidence_mode = evidence_mode
         # asyncio keeps only weak references to tasks; without this set a running turn could vanish.
         self._tasks: set[asyncio.Task[None]] = set()
 
@@ -189,7 +191,7 @@ class ChatService:
         async for mode, payload in self._graph.astream(
             state,
             thread_config(turn.conversation_id),
-            context=TurnContext(model, self._tools, prompt, access_token),
+            context=TurnContext(model, self._tools, prompt, access_token, self._evidence_mode),
             stream_mode=["messages", "values", "custom"],
             # One checkpoint per turn: nothing in between is worth keeping, see AgentState.work.
             durability="exit",
@@ -197,7 +199,7 @@ class ChatService:
             if mode == "values":
                 state = cast(AgentState, payload)
                 continue
-            if mode == "custom":  # run_tools says it starts
+            if mode == "custom":  # the graph looks something up, or has the answer corrected
                 events.put_nowait(Searching())
                 continue
             chunk = payload[0]
@@ -210,12 +212,13 @@ class ChatService:
 
         # Sizes and times only: what the user and the assistant said stays out of the log.
         logger.info(
-            "Turn %s answered: history_turns=%d estimated_input=%d tool_rounds=%d input=%s output=%s"
-            " first_token=%.1fs total=%.1fs",
+            "Turn %s answered: history_turns=%d estimated_input=%d tool_rounds=%d corrected=%s"
+            " input=%s output=%s first_token=%.1fs total=%.1fs",
             turn.id,
             prompt.history_turns,
             prompt.estimated_tokens,
             state["work"].tool_rounds,
+            state["work"].sent_back is not None,
             usage["input_tokens"] if usage else None,
             usage["output_tokens"] if usage else None,
             first_token_after or 0,

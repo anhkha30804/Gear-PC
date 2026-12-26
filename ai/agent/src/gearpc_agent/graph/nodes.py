@@ -10,8 +10,10 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 from langgraph.runtime import Runtime
 
 from gearpc_agent.context import builds as build_context
+from gearpc_agent.context.answer_check import Result, check, without
 from gearpc_agent.context.builds import ActiveBuild, BuildCard
 from gearpc_agent.context.cart import cart_for_model
+from gearpc_agent.context.evidence import Evidence, add_products, collect
 from gearpc_agent.context.offers import NO_CARD, CannotOfferError, Offer, offer_for_model, same_as_before
 from gearpc_agent.context.products import UnknownCodeError, schema_with_codes
 from gearpc_agent.context.prompt import Prompt
@@ -81,6 +83,35 @@ NO_BUTTON = (
 )
 
 
+# Put in front of what the code itself tells the LLM in the customer's place.
+NOT_THE_CUSTOMER = "(Not from the customer.)"
+GET_PRODUCTS = "get_products"
+MAX_LOOKED_UP = 8
+CORRECT_THIS = (
+    f"{NOT_THE_CUSTOMER} Your answer states things that no tool returned in this message:\n%s\n"
+    "Look them up if you can, or leave them out; do not guess. Then write the whole answer again for the"
+    " customer, in their language, without mentioning this correction."
+)
+_WHY = {
+    "price": "this amount is in no tool result",
+    "wrong_price": "this is the price of another product or build",
+    "spec": "the shop's data on this product does not say so",
+    "stock": "the shop's stock or warranty data does not say so",
+    "benchmark": "the shop has no performance measurements",
+    "fit": "the check did not confirm that all parts fit; say what is not confirmed",
+    "done": "nothing shows that this was done",
+    "promotion": "the shop returned no promotion or gift",
+}
+NOTHING_LEFT = {
+    True: "Mình chưa xác nhận được thông tin này. Bạn xem giá và tình trạng trên thẻ bên dưới nhé.",
+    False: "Mình chưa xác nhận được thông tin này với dữ liệu của shop. Bạn hỏi cụ thể hơn giúp mình nhé.",
+}
+NOTHING_LEFT_ENGLISH = {
+    True: "I could not confirm this. Please see the price and stock on the cards below.",
+    False: "I could not confirm this with the store's data. Please ask again with more detail.",
+}
+
+
 class EmptyAnswerError(Exception):
     """The model returned no text, for example because its safety filter stopped it."""
 
@@ -122,8 +153,90 @@ async def ask_model(state: AgentState, runtime: Runtime[TurnContext]) -> dict[st
     return {"work": replace(work, messages=(*work.messages, reply))}
 
 
-def after_model(state: AgentState) -> Literal["run_tools", "finish"]:
-    return "run_tools" if _requested_calls(state["work"]) and _may_use_tools(state["work"]) else "finish"
+def after_model(state: AgentState) -> Literal["run_tools", "check_answer"]:
+    work = state["work"]
+    return "run_tools" if _requested_calls(work) and _may_use_tools(work) else "check_answer"
+
+
+async def check_answer(state: AgentState, runtime: Runtime[TurnContext]) -> dict[str, Any]:
+    """Compares the answer with what the tools returned. The LLM gets one chance to correct it; after that,
+    what has no evidence is left out."""
+    work = state["work"]
+    answer = work.products.without_codes(work.messages[-1].text.strip())
+    if not answer:
+        if work.sent_back is None:
+            return {}  # finish reports it
+        answer = work.sent_back  # no correction came: use what was right in the first one
+    work, result = await _find_problems(runtime.context, work, answer)
+    problems = result.problems
+    if result.noted:
+        logger.info("Turn %s said, not checked: %s", state["turn_id"], dict(result.noted))
+    if not problems:
+        return {"work": work}
+    # The codes and the numbers only: what else was said stays out of the log.
+    found = ", ".join(f"{problem.code} {problem.said!r}" for problem in problems)
+    if runtime.context.evidence_mode == "log":
+        logger.warning("Turn %s would be corrected: %s", state["turn_id"], found)
+        return {"work": work}
+    logger.warning(
+        "Turn %s stated without evidence (%s): %s",
+        state["turn_id"],
+        "2nd" if work.sent_back else "1st",
+        found,
+    )
+    if work.sent_back is None:
+        runtime.stream_writer("searching")  # the client drops the text shown so far
+        wrong = "\n".join(dict.fromkeys(f'- "{problem.said}": {_WHY[problem.code]}' for problem in problems))
+        return {
+            "work": replace(
+                work,
+                # Without the calls it may have asked for on top: they get no answer.
+                messages=(*work.messages[:-1], AIMessage(answer), HumanMessage(CORRECT_THIS % wrong)),
+                sent_back=answer,
+            )
+        }
+    left = without(answer, problems)
+    if not left:
+        texts = NOTHING_LEFT_ENGLISH if _is_english(_asked(work)) else NOTHING_LEFT
+        left = texts[bool(work.products.named_in(answer) or work.builds or work.offers)]
+    return {"work": replace(work, verified_answer=left)}
+
+
+def after_check(state: AgentState) -> Literal["ask_model", "finish"]:
+    # The correction just asked for is the last message; the reply to it is checked again.
+    return "ask_model" if isinstance(state["work"].messages[-1], HumanMessage) else "finish"
+
+
+async def _find_problems(context: TurnContext, work: TurnWork, answer: str) -> tuple[TurnWork, Result]:
+    evidence = _evidence(work)
+    result = check(answer, evidence)
+    if result.problems and result.unread:
+        # The LLM may be right without having read it now: ask the shop before asking the LLM.
+        ids = [str(id_) for id_, name in work.products.names.items() if name in result.unread][:MAX_LOOKED_UP]
+        found = (
+            await context.tools.call(GET_PRODUCTS, {"product_ids": ids}, context.access_token)
+            if ids
+            else None
+        )
+        if found and found.data:
+            work = replace(work, looked_up=(*work.looked_up, *found.data["products"]))
+            result = check(answer, _evidence(work))
+    return work, result
+
+
+def _evidence(work: TurnWork) -> Evidence:
+    recorded = [
+        work.requirements.model_dump(mode="json", exclude_defaults=True),
+        *(offer.model_dump(mode="json") for offer in (*work.offers, *work.shown_offers)),
+    ]
+    evidence = collect(
+        [(str(m.name), m.text) for m in work.messages if isinstance(m, ToolMessage)],
+        _said(work),
+        work.products.names.values(),
+        recorded,
+    )
+    add_products(evidence, work.looked_up)
+    return evidence
 
 
 async def run_tools(state: AgentState, runtime: Runtime[TurnContext]) -> dict[str, Any]:
@@ -200,13 +313,15 @@ async def run_tools(state: AgentState, runtime: Runtime[TurnContext]) -> dict[st
 
 async def finish(state: AgentState) -> dict[str, Any]:
     reply = state["work"].messages[-1]
-    answer = reply.text.strip()
+    answer = reply.text.strip() or state["work"].verified_answer
     if not answer:
         raise EmptyAnswerError(f"finish reason: {reply.response_metadata.get('finish_reason')}")
     work = state["work"]
     products, requirements = work.products, work.requirements
     answer = products.without_codes(answer)
+    # Also of a product that was left out of the text: the card says what is right about it.
     cards = products.named_in(answer)
+    answer = work.verified_answer or answer
     return {
         "answer": answer,
         "products": [card.model_dump(mode="json") for card in cards],
@@ -219,7 +334,7 @@ async def finish(state: AgentState) -> dict[str, Any]:
 
 
 async def _call(context: TurnContext, call: ToolCall, work: TurnWork, turn_id: str) -> ToolOutcome:
-    said = [message.text for message in work.messages if isinstance(message, HumanMessage)]
+    said = _said(work)
     # Told a use and an amount, the LLM built a PC for "card train AI 20 triệu", whatever the prompt said.
     if call["name"] == build_tools.BUILD_PC and work.active_build is None and asks_only_for_a_part(said):
         return ToolOutcome(None, ONE_PART_WANTED)
@@ -287,7 +402,13 @@ def _to_send(work: TurnWork) -> list[BaseMessage]:
 
 def _asked(work: TurnWork) -> str:
     """The message being answered."""
-    return next((m.text for m in reversed(work.messages) if isinstance(m, HumanMessage)), "")
+    return next(reversed(_said(work)), "")
+
+
+def _said(work: TurnWork) -> list[str]:
+    """Every message of the customer, without what the code said in their place."""
+    texts = (message.text for message in work.messages if isinstance(message, HumanMessage))
+    return [text for text in texts if not text.startswith(NOT_THE_CUSTOMER)]
 
 
 def _is_english(text: str) -> bool:
@@ -298,7 +419,7 @@ def _guesses_the_use(work: TurnWork, known: Requirements, wanted: dict[str, Any]
     """Told only a budget, the LLM recorded office work one time in four, whatever the instructions said."""
     if known.main_needs or known.secondary_needs or not any(wanted.get(name) for name in NEEDS):
         return False
-    return names_no_use(message.text for message in work.messages if isinstance(message, HumanMessage))
+    return names_no_use(_said(work))
 
 
 def _may_use_tools(work: TurnWork) -> bool:

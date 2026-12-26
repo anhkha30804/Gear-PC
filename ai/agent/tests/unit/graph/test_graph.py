@@ -1,5 +1,5 @@
 import asyncio
-from typing import Any
+from typing import Any, Literal
 
 import pytest
 from fakes import BUILD_ID, TOKEN, FakeTools, Reply, ScriptedModel, built, listed
@@ -25,7 +25,11 @@ SEARCH: Reply = [("search_products", {"query": "rtx"})]
 
 
 async def answer(
-    model: ScriptedModel, tools: FakeTools, graph: AgentGraph | None = None, message: str = "now"
+    model: ScriptedModel,
+    tools: FakeTools,
+    graph: AgentGraph | None = None,
+    message: str = "now",
+    evidence_mode: Literal["log", "enforce"] = "enforce",
 ) -> tuple[str | None, list[str]]:
     """The answer and the pieces of text streamed on the way."""
     pieces = []
@@ -34,7 +38,7 @@ async def answer(
     async for _, payload in (graph or build_graph(InMemorySaver())).astream(
         new_turn("turn-2"),
         CONFIG,
-        context=TurnContext(model, tools, prompt, TOKEN),
+        context=TurnContext(model, tools, prompt, TOKEN, evidence_mode),
         stream_mode=["messages", "values"],
     ):
         if isinstance(payload, dict):
@@ -361,3 +365,51 @@ def test_no_pc_is_built_for_a_customer_who_asked_for_a_part() -> None:
     asyncio.run(answer(model, tools, message="card train AI 20 triệu"))
     assert tools.received == []
     assert any(m.text == ONE_PART_WANTED for m in model.calls[1])
+
+
+WRONG = "RTX 5060 giá 9.990.000đ. Card đang còn hàng."
+RIGHT = "RTX 5060 giá 14.990.000đ."
+
+
+def test_an_answer_without_evidence_is_corrected_once() -> None:
+    model = ScriptedModel(replies=[SEARCH, WRONG, RIGHT])
+    text, _ = asyncio.run(answer(model, shop()))
+
+    assert text == RIGHT
+    told = model.calls[-1][-1].text
+    assert told.startswith(nodes.NOT_THE_CUSTOMER)
+    assert "9.990.000" in told
+    assert model.tool_choices[-1] == "auto"
+
+
+def test_the_correction_may_look_something_up() -> None:
+    model = ScriptedModel(replies=[WRONG, SEARCH, RIGHT])
+    assert asyncio.run(answer(model, shop()))[0] == RIGHT
+
+
+def test_what_is_still_wrong_is_left_out() -> None:
+    model = ScriptedModel(replies=[SEARCH, WRONG, WRONG])
+    assert asyncio.run(answer(model, shop()))[0] == "Card đang còn hàng."
+    assert len(model.calls) == 3
+
+
+def test_nothing_left_says_so_in_the_language_of_the_customer() -> None:
+    wrong = "RTX 5060 giá 9.990.000đ."
+
+    def run(message: str) -> str | None:
+        model = ScriptedModel(replies=[SEARCH, wrong, wrong])
+        return asyncio.run(answer(model, shop(), message=message))[0]
+
+    assert run("giá card bao nhiêu") == nodes.NOTHING_LEFT[True]
+    assert run("how much is this card") == nodes.NOTHING_LEFT_ENGLISH[True]
+
+
+def test_the_first_answer_is_used_when_no_correction_comes() -> None:
+    model = ScriptedModel(replies=[SEARCH, WRONG, " ", " "])
+    assert asyncio.run(answer(model, shop()))[0] == "Card đang còn hàng."
+
+
+def test_log_mode_changes_nothing(caplog: pytest.LogCaptureFixture) -> None:
+    model = ScriptedModel(replies=[SEARCH, WRONG])
+    assert asyncio.run(answer(model, shop(), evidence_mode="log"))[0] == WRONG
+    assert "price '9.990.000'" in caplog.text

@@ -1,7 +1,7 @@
 """What the graph remembers between turns, and what it only needs while answering one."""
 
 from dataclasses import dataclass, field
-from typing import Annotated, Any, NotRequired, TypedDict
+from typing import Annotated, Any, Literal, NotRequired, TypedDict
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import BaseMessage
@@ -52,6 +52,12 @@ class TurnWork:
     offers: tuple[Offer, ...] = ()
     # From earlier turns.
     shown_offers: tuple[Offer, ...] = ()
+    # Products the code looked up itself to verify an answer. The LLM never sees them.
+    looked_up: tuple[dict[str, Any], ...] = ()
+    # The answer that was sent back, once, because it stated something without evidence.
+    sent_back: str | None = None
+    # The answer the customer gets, when it is not what the model wrote last.
+    verified_answer: str | None = None
     tool_rounds: int = 0
     failed_rounds: int = 0
     tool_tokens: int = 0
@@ -66,6 +72,8 @@ class TurnContext:
     prompt: Prompt
     # Lets the backend tell whose builds they are.
     access_token: SecretStr
+    # "log" only reports what an answer states without evidence.
+    evidence_mode: Literal["log", "enforce"] = "enforce"
 
 
 def new_turn(turn_id: str) -> AgentState:

@@ -70,6 +70,7 @@ def create_app(
                 build_graph(checkpointer),
                 ToolGateway(partial(connect, settings.mcp_url)),
                 create_model(settings) if settings.llm_api_key else None,
+                settings.evidence_mode,
             )
             app.state.chat = chat
             app.state.token_verifier = TokenVerifier(
