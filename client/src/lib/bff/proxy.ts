@@ -79,6 +79,8 @@ async function requestUpstream(
       signal: controller.signal,
       cache: "no-store",
     });
+    // Deletes answer 204 without a body; the browser code expects the envelope on every answer.
+    if (response.status === 204) return {status: 200, payload: envelope(null, STATIC_MESSAGE_KEYS.SUCCESS)};
     const contentType = response.headers.get("content-type") ?? "";
     if (contentType.toLowerCase().includes("text/event-stream")) {
       return {
