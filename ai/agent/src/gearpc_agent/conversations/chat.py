@@ -221,14 +221,16 @@ class ChatService:
         # Sizes and times only: what the user and the assistant said stays out of the log.
         logger.info(
             "Turn %s answered: history_turns=%d estimated_input=%d tool_rounds=%d corrected=%s"
-            " input=%s output=%s first_token=%.1fs total=%.1fs",
+            " input=%s cached=%s output=%s thinking=%s first_token=%.1fs total=%.1fs",
             turn.id,
             prompt.history_turns,
             prompt.estimated_tokens,
             state["work"].tool_rounds,
             state["work"].sent_back is not None,
             usage["input_tokens"] if usage else None,
+            usage.get("input_token_details", {}).get("cache_read", 0) if usage else None,
             usage["output_tokens"] if usage else None,
+            usage.get("output_token_details", {}).get("reasoning", 0) if usage else None,
             first_token_after or 0,
             time.monotonic() - started_at,
         )

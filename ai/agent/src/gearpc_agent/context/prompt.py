@@ -1,4 +1,9 @@
-"""Assembles what is sent to the LLM: system instructions, recent turns, then the current message."""
+"""Assembles what is sent to the LLM: system instructions, older turns, what is known about this customer, the
+latest turn, then the current message.
+
+The order decides the price. Gemini charges a tenth for the start of a request when it has seen the same one
+lately, and that start ends at the first difference. So what all customers share comes first, and what
+changes from turn to turn comes last."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -37,7 +42,10 @@ class Message:
 
 @dataclass(frozen=True)
 class Prompt:
+    # The same for every customer.
     system: str
+    # What the code knows about this one: requirements, build and products. Empty when there is nothing.
+    known: str
     messages: list[Message]
     # The products of the turns in the prompt, under the codes the prompt gives them.
     products: ProductBook
@@ -58,13 +66,12 @@ def build_prompt(
     requirements = requirements or Requirements()
     products = ProductBook({part.id: part.name for part in (*requirements.parts, *requirements.owned)})
     wanted = describe(requirements, products)
-    if wanted:
-        # Part of the required tokens: history makes room for it, never the other way round.
-        system = f"{system}\n\n{REQUIREMENTS}\n{wanted}"
+    known = [f"{REQUIREMENTS}\n{wanted}"] if wanted else []
     if active_build:
         products = products.with_names(names_of(active_build))
-        system = f"{system}\n\n{ACTIVE_BUILD}\n{describe_build(active_build, products)}"
-    required_tokens = estimate_tokens(system) + estimate_tokens(user_text)
+        known.append(f"{ACTIVE_BUILD}\n{describe_build(active_build, products)}")
+    # History makes room for what is known, never the other way round.
+    required_tokens = sum(estimate_tokens(text) for text in (system, "\n\n".join(known), user_text))
     if required_tokens > limits.max_input_tokens:
         raise PromptTooLargeError(f"{required_tokens} tokens, limit {limits.max_input_tokens}")
 
@@ -75,13 +82,15 @@ def build_prompt(
 
     products, earlier = describe_earlier(products, ((turn.turn_no, turn.products) for turn in history))
     if earlier:
-        system = f"{system}\n\n{EARLIER_PRODUCTS}\n{earlier}"
+        known.append(f"{EARLIER_PRODUCTS}\n{earlier}")
 
     messages: list[Message] = []
     for turn in history:
         messages += [Message("user", turn.user_text), Message("assistant", turn.assistant_text)]
     messages.append(Message("user", user_text))
-    return Prompt(system, messages, products, len(history), required_tokens + history_tokens)
+    return Prompt(
+        system, "\n\n".join(known), messages, products, len(history), required_tokens + history_tokens
+    )
 
 
 def _newest_that_fit(turns: Sequence[CompletedTurn], budget: int) -> tuple[list[CompletedTurn], int]:

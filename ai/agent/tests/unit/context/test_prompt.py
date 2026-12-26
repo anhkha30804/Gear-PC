@@ -81,7 +81,7 @@ def test_ctx_06_a_message_that_can_never_fit_is_refused() -> None:
 
 def test_estimated_tokens_cover_everything_sent() -> None:
     prompt = build_prompt("rules", turns_before(5), "now")
-    parts = [prompt.system, *(message.content for message in prompt.messages)]
+    parts = [prompt.system, prompt.known, *(message.content for message in prompt.messages)]
     assert prompt.estimated_tokens == sum(estimate_tokens(part) for part in parts)
 
 
@@ -96,10 +96,10 @@ def test_products_of_earlier_turns_are_listed_only_for_turns_in_the_prompt() -> 
     for turn in (turns[0], turns[-1]):
         turn.products.append(ProductCard.model_validate(listed(f"Card {turn.turn_no}")))
     prompt = build_prompt("rules", turns, "now")
-    assert prompt.system.startswith("rules\n\n")
-    assert "p1 = Card 11" in prompt.system
-    assert "Card 1\n" not in prompt.system
-    assert build_prompt("rules", turns_before(3), "now").system == "rules"
+    assert prompt.system == "rules"
+    assert "p1 = Card 11" in prompt.known
+    assert "Card 1\n" not in prompt.known
+    assert build_prompt("rules", turns_before(3), "now").known == ""
 
 
 @pytest.mark.parametrize(("turns", "sent"), [(1, 0), (4, 3), (50, 20)])

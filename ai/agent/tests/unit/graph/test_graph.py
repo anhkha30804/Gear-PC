@@ -9,10 +9,11 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import InMemorySaver
 
 from gearpc_agent.context.prompt import build_prompt
+from gearpc_agent.context.requirements import Requirements
 from gearpc_agent.context.window import CompletedTurn
 from gearpc_agent.graph import nodes
 from gearpc_agent.graph.builder import AgentGraph, build_graph
-from gearpc_agent.graph.nodes import EmptyAnswerError
+from gearpc_agent.graph.nodes import NOT_THE_CUSTOMER, EmptyAnswerError, _to_messages
 from gearpc_agent.graph.state import TurnContext, new_turn
 from gearpc_agent.limits import DEFAULT_LIMITS, Limits
 from gearpc_agent.prompts import system_prompt
@@ -286,12 +287,33 @@ def test_the_build_is_kept_for_the_next_turn_and_as_cards() -> None:
 
 
 def test_the_model_is_told_when_the_build_no_longer_follows_the_wishes() -> None:
-    more_ram: Reply = [("update_requirements", {"min_ram_gb": 32})]
+    look: tuple[str, dict[str, Any]] = ("get_builds", {"versions": [1]})
+    more_ram: Reply = [("update_requirements", {"min_ram_gb": 32}), look]
     note: Reply = [("update_requirements", {"add_other": ["quiet"]})]
     model = ScriptedModel(replies=[WANTS, more_ram, note, "done"])
-    asyncio.run(answer(model, builder(built())))
+    found = ToolOutcome({"builds": [built()]})
+    asyncio.run(answer(model, FakeTools({"build_pc": found, "get_builds": found})))
     texts = [message.text for message in model.calls[-1] if isinstance(message, ToolMessage)]
-    assert [nodes.BUILD_AGAIN in text for text in texts] == [False, False, True, False]
+    assert [nodes.BUILD_AGAIN in text for text in texts] == [False, False, True, False, False]
+
+
+def test_the_code_builds_when_nothing_is_left_to_decide() -> None:
+    """The LLM often only recorded the wishes, and was then asked once more to hear that it wants a build."""
+    first: Reply = [("update_requirements", {"budget": 20_000_000, "add_main_needs": ["coding"]})]
+    changed: Reply = [("update_requirements", {"budget": 25_000_000})]
+    tools, graph = builder(built()), build_graph(InMemorySaver())
+    model = ScriptedModel(replies=[first, "here", changed, "and here"])
+    asyncio.run(answer(model, tools, graph, "máy lập trình 20 triệu"))
+    asyncio.run(answer(model, tools, graph, "25 triệu đi"))
+
+    assert [arguments["budget"] for _, arguments in tools.received] == [20_000_000, 25_000_000]
+    assert len(model.calls) == 4
+    asked, *results = model.calls[1][-3:]
+    assert isinstance(asked, AIMessage)
+    assert [call["id"] for call in asked.tool_calls] == [
+        result.tool_call_id for result in results if isinstance(result, ToolMessage)
+    ]
+    assert nodes.BUILD_AGAIN not in model.calls[3][-2].text
 
 
 def test_looking_at_other_versions_does_not_switch_to_them() -> None:
@@ -495,3 +517,25 @@ def test_the_accessories_get_a_second_card_in_a_later_turn(stock: int, totals: l
     offers = graph.get_state(CONFIG).values["offers"]
     assert [offer["total_price"] for offer in offers] == totals
     assert said in model.calls[1][-1].text
+
+
+def test_what_changes_comes_after_what_a_later_turn_sends_again() -> None:
+    """Gemini charges a tenth for a start it has seen: the rules, and the turns that are over."""
+    turns = [CompletedTurn(1, "hello", "older answer"), CompletedTurn(2, "and?", "answer")]
+    wanted = Requirements(budget=20_000_000)
+    messages = _to_messages(build_prompt("rules", turns, "now", wanted))
+    known = messages[3]
+    assert known.text.startswith(NOT_THE_CUSTOMER) and "20000000" in known.text
+    # The latest answer stays next to the message that replies to it.
+    others = [message.text for message in messages if message is not known]
+    assert others == ["rules", "hello", "older answer", "and?", "answer", "now"]
+
+
+def test_the_code_does_not_build_over_a_build_that_was_just_chosen() -> None:
+    choose: Reply = [("choose_build", {"version": 1})]
+    budget: Reply = [("update_requirements", {"budget": 30_000_000})]
+    found = ToolOutcome({"builds": [built()]})
+    tools = FakeTools({"build_pc": found, "choose_build": found})
+    model = ScriptedModel(replies=[WANTS, choose, budget, "back to the first"])
+    asyncio.run(answer(model, tools))
+    assert [name for name, _ in tools.received] == ["build_pc", "choose_build"]

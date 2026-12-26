@@ -1,5 +1,5 @@
 import asyncio
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 from uuid import UUID, uuid4
@@ -8,6 +8,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fakes import TOKEN, FakeTools, ScriptedModel, built, listed
+from langchain_core.messages import BaseMessage
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from psycopg import AsyncConnection
 from psycopg.rows import DictRow, dict_row
@@ -36,6 +37,7 @@ from gearpc_agent.conversations.quota import TurnQuota
 from gearpc_agent.conversations.repository import ConversationRepository, Turn
 from gearpc_agent.conversations.turns import RunningTurn, TurnRepository
 from gearpc_agent.graph.builder import AgentGraph, build_graph, thread_config
+from gearpc_agent.graph.nodes import NOT_THE_CUSTOMER
 from gearpc_agent.graph.state import TurnContext, new_turn
 from gearpc_agent.limits import DEFAULT_LIMITS, Limits
 from gearpc_agent.tools.gateway import ToolOutcome
@@ -45,6 +47,11 @@ RTX = listed("RTX 5060")
 NO_QUOTA = TurnQuota(Redis(), Limits(chat_turns_per_minute=0, chat_turns_per_day=0))
 FOUND = ToolOutcome({"products": [RTX]})
 SEARCH = [("search_products", {"query": "rtx"})]
+
+
+def known(messages: Sequence[BaseMessage]) -> str:
+    """What the code told the model about this customer."""
+    return next(message.text for message in messages if message.text.startswith(NOT_THE_CUSTOMER))
 
 
 @dataclass
@@ -391,7 +398,7 @@ def test_named_products_are_saved_and_known_in_the_next_turn(run: Run) -> None:
         [card] = first[-1].turn.products
         assert (str(card.id), card.price_from, card.slug) == (RTX["id"], RTX["price_from"], RTX["slug"])
         assert [turn.products for turn in await world.saved()] == [[card], []]
-        assert "p1 = RTX 5060" in model.calls[2][0].text
+        assert "p1 = RTX 5060" in known(model.calls[2])
         assert world.tools.received[-1] == ("get_products", {"product_ids": [RTX["id"]]})
 
     run(scenario)
@@ -409,7 +416,7 @@ def test_state_01_persist_01_budget_outlives_the_window_and_a_restart(run: Run) 
             assert isinstance(events[-1], Completed)
         last = model.calls[-1]
         assert "question-1" not in [message.text for message in last]
-        assert "at most 20000000 VND for whole PC" in last[0].text
+        assert "at most 20000000 VND for whole PC" in known(last)
 
     run(scenario)
 
@@ -430,7 +437,7 @@ def test_a_build_is_saved_as_a_card_and_stays_under_discussion(run: Run) -> None
         assert [build.version for build in first.builds] == [1, 2]
         assert first.builds == events[-1].turn.builds
         assert second.builds == []
-        assert "Version 1:" in model.calls[-1][0].text
+        assert "Version 1:" in known(model.calls[-1])
         # The customer's token is used, never kept.
         async with world.pool.connection() as connection:
             for table in ("checkpoint_blobs", "checkpoint_writes"):

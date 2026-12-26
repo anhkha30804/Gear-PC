@@ -30,6 +30,8 @@ _FILLED_IN: dict[str, frozenset[str] | None] = {
 }
 # The builder can hold these to a brand; anything else stays with the LLM to respect or mention.
 _BRAND = re.compile(rf"\s*({'|'.join(set(get_args(PartType)) - {'hdd'})})\s*:\s*(.+?)\s*", re.IGNORECASE)
+_WHOLE_PC = re.compile(r"\b(pc|computer|máy|bộ|build)\b", re.IGNORECASE)
+SCREEN_MATTERS_ABOVE = 35_000_000
 NO_BUILD_YET = "There is no build in this conversation yet. Use build_pc to make one."
 
 
@@ -92,6 +94,22 @@ def is_outdated_by(before: Requirements, after: Requirements) -> bool:
         return requirements.model_dump(exclude={"parts", "other", "budget_for"})
 
     return relevant(before) != relevant(after)
+
+
+def is_ready_to_build(before: Requirements, after: Requirements, active: ActiveBuild | None) -> bool:
+    """Whether what the customer just said leaves nothing to decide or ask: the next step is build_pc. False
+    when in doubt, and the LLM decides."""
+    if not after.budget or not after.main_needs or not is_outdated_by(before, after):
+        return False
+    if active:
+        return True
+    if after.budget_for and not _WHOLE_PC.search(after.budget_for):
+        return False
+    # The questions that come first because their answer changes the PC a lot.
+    heavy_games = "gaming_aaa" in after.main_needs and after.budget > SCREEN_MATTERS_ABOVE
+    heavy_games = "gaming_aaa" in after.main_needs and after.budget > SCREEN_MATTERS_ABOVE
+    ask_screen = heavy_games and not after.resolution
+    return not ask_screen and not ("ai" in after.main_needs and not after.ai_work)
 
 
 def _wishes(requirements: Requirements) -> dict[str, Any]:

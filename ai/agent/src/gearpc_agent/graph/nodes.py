@@ -291,6 +291,20 @@ async def run_tools(state: AgentState, runtime: Runtime[TurnContext]) -> dict[st
             except InvalidPatchError as exc:
                 failed += 1
                 texts[index] = str(exc)
+    if (
+        # Not after another step: "back to bộ 1" chose that build, then recorded its budget again.
+        work.tool_rounds == 0
+        and [call["name"] for call in calls] == [UPDATE_REQUIREMENTS.name]
+        and build_tools.is_ready_to_build(work.requirements, requirements, work.active_build)
+        and not asks_only_for_a_part(_said(work))
+    ):
+        # In one turn of six the LLM was asked once more only to call this.
+        build = ToolCall(name=build_tools.BUILD_PC, args={}, id=f"{calls[0]['id']}-build", type="tool_call")
+        asked = AIMessage(work.messages[-1].text, tool_calls=[*calls, build])
+        asked.additional_kwargs = work.messages[-1].additional_kwargs
+        work = replace(work, messages=(*work.messages[:-1], asked))
+        calls, to_run = [*calls, build], [*to_run, build]
+        texts = [texts[0].removesuffix(f"\n{BUILD_AGAIN}"), ""]
     work = replace(work, requirements=requirements)
 
     shop_calls = [
@@ -507,10 +521,12 @@ async def _shop_tools(tools: ToolGateway) -> list[ToolDefinition]:
 
 
 def _to_messages(prompt: Prompt) -> tuple[BaseMessage, ...]:
-    return (
-        SystemMessage(prompt.system),
-        *(
-            HumanMessage(message.content) if message.role == "user" else AIMessage(message.content)
-            for message in prompt.messages
-        ),
+    *history, now = (
+        HumanMessage(message.content) if message.role == "user" else AIMessage(message.content)
+        for message in prompt.messages
     )
+    known = [HumanMessage(f"{NOT_THE_CUSTOMER} {prompt.known}")] if prompt.known else []
+    # Before the latest turn, not after it: with the data between an answer and the "is it done?" that
+    # follows, the LLM lost the thread and answered without reading the cart.
+    older, latest = history[:-2], history[-2:]
+    return (SystemMessage(prompt.system), *older, *known, *latest, now)

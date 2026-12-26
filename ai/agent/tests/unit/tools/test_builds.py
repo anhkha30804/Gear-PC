@@ -5,7 +5,7 @@ from fakes import built, listed
 
 from gearpc_agent.context.builds import BuildCard, activate
 from gearpc_agent.context.requirements import Requirements
-from gearpc_agent.tools.builds import MissingInformationError, fill_in, for_model, not_used
+from gearpc_agent.tools.builds import MissingInformationError, fill_in, for_model, is_ready_to_build, not_used
 from gearpc_agent.tools.gateway import ToolDefinition
 
 ACTIVE = activate(BuildCard.model_validate(built(version=3)))
@@ -90,3 +90,23 @@ def test_the_model_does_not_see_what_the_code_fills_in() -> None:
     assert seen == {"type": "object", "properties": {"version": {}}, "required": []}
     assert for_model(ToolDefinition("build_pc", "", schema)).parameters["properties"] == {}
     assert for_model(ToolDefinition("search_products", "", schema)).parameters == schema
+
+
+@pytest.mark.parametrize(
+    ("wishes", "ready"),
+    [
+        ({"budget": 20_000_000, "main_needs": ["coding"]}, True),
+        ({"budget": 20_000_000, "main_needs": ["coding"], "budget_for": "whole PC"}, True),
+        ({"budget": 20_000_000}, False),
+        ({"budget": 20_000_000, "main_needs": ["ai"], "budget_for": "graphics card"}, False),
+        # The customer is asked first.
+        ({"budget": 45_000_000, "main_needs": ["gaming_aaa"]}, False),
+        ({"budget": 45_000_000, "main_needs": ["gaming_aaa"], "resolution": "1440p"}, True),
+        ({"budget": 45_000_000, "main_needs": ["ai"]}, False),
+        ({"budget": 45_000_000, "main_needs": ["ai"], "ai_work": "light"}, True),
+    ],
+)
+def test_the_code_builds_only_when_nothing_is_left_to_ask(wishes: dict[str, Any], ready: bool) -> None:
+    after = Requirements.model_validate(wishes)
+    assert is_ready_to_build(Requirements(), after, None) is ready
+    assert not is_ready_to_build(after, after.model_copy(update={"other": ["quiet"]}), ACTIVE)

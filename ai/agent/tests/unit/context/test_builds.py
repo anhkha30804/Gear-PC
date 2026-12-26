@@ -59,8 +59,8 @@ def test_the_build_under_discussion_is_in_the_prompt_without_prices() -> None:
     prompt = build_prompt("rules", [], "now", None, activate(card))
     assert (
         "Version 4:\ncpu: p1 = Ryzen 5 5600X\ngpu: p2 = RTX 3080 10GB\ncase: owned = My old case"
-        in prompt.system
+        in prompt.known
     )
-    assert "000000" not in prompt.system
+    assert "000000" not in prompt.known
     assert str(prompt.products.id_of("p2")) == BEST["parts"][1]["product_id"]
-    assert describe_build(activate(card), prompt.products) in prompt.system
+    assert describe_build(activate(card), prompt.products) in prompt.known

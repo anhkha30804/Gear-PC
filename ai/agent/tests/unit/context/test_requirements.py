@@ -100,16 +100,16 @@ def test_ctx_06_requirements_stay_when_history_does_not_fit(full: Requirements) 
     turns = [CompletedTurn(1, "x" * DEFAULT_LIMITS.max_history_tokens * 4, "ok")]
     prompt = build_prompt("rules", turns, "now", full)
     assert prompt.history_turns == 0
-    assert "at most 20000000 VND" in prompt.system
+    assert "at most 20000000 VND" in prompt.known
     assert str(prompt.products.id_of("p1")) == GPU["id"]
 
 
 def test_chosen_part_is_listed_once_when_also_named_in_an_earlier_turn(full: Requirements) -> None:
     turn = CompletedTurn(1, "hi", "RTX 3050, RTX 5060", list(BOOK.cards.values())[::-1])
-    system = build_prompt("rules", [turn], "now", full).system
-    assert system.count("RTX 5060") == 1
-    assert "p2 = RTX 3050" in system
-    assert "named, in this order: p2, p1" in system
+    known = build_prompt("rules", [turn], "now", full).known
+    assert known.count("RTX 5060") == 1
+    assert "p2 = RTX 3050" in known
+    assert "named, in this order: p2, p1" in known
 
 
 def test_tool_schema_has_no_references() -> None:
