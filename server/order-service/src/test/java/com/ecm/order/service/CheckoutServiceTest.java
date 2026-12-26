@@ -140,7 +140,11 @@ class CheckoutServiceTest {
     }
 
     private static CreateOrderRequest request(UUID paymentMethod) {
-        return new CreateOrderRequest("key-1", SHIPPING, paymentMethod, null, "Receiver", "0912345678", "2 Typed Street", null, "note");
+        return new CreateOrderRequest("key-1", SHIPPING, paymentMethod, null, "Receiver", "0912345678", "2 Typed Street", null, "note", null);
+    }
+
+    private static CreateOrderRequest selecting(UUID... variants) {
+        return new CreateOrderRequest("key-1", SHIPPING, COD, null, "Receiver", "0912345678", "2 Typed Street", null, null, List.of(variants));
     }
 
     private Order savedOrder() {
@@ -190,13 +194,32 @@ class CheckoutServiceTest {
         service.placeOrder(request(COD), CUSTOMER, TOKEN);
 
         verify(statusService).recordInitial(any(Order.class));
-        verify(cartItemRepository).deleteByCartId(CART_ID);
+        verify(cartItemRepository).deleteItems(CART_ID, List.of(VARIANT));
         verify(outbox).reserveStock(any(Order.class), anyList());
     }
 
     @Test
+    void onlyTheSelectedLinesAreOrderedAndLeaveTheCart() {
+        when(cartItemRepository.findByCartId(CART_ID)).thenReturn(List.of(cartLine(VARIANT, 2), cartLine(OTHER_VARIANT, 1)));
+
+        OrderDetailResponse response = service.placeOrder(selecting(VARIANT), CUSTOMER, TOKEN);
+
+        verify(catalogClient).getCartVariantDetails(List.of(VARIANT));
+        assertEquals(2_000_000L, savedOrder().getSubtotalAmount());
+        assertEquals(1, response.items().size());
+        verify(cartItemRepository).deleteItems(CART_ID, List.of(VARIANT));
+    }
+
+    @Test
+    void aSelectedLineThatLeftTheCartRejectsTheOrder() {
+        assertEquals(OrderErrorCode.CART_ITEM_NOT_FOUND,
+                rejected(() -> service.placeOrder(selecting(VARIANT, OTHER_VARIANT), CUSTOMER, TOKEN)).getErrorCode());
+        verify(orderRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
     void aSavedAddressSuppliesTheRecipient() {
-        CreateOrderRequest withAddress = new CreateOrderRequest("key-1", SHIPPING, COD, ADDRESS, null, null, null, null, null);
+        CreateOrderRequest withAddress = new CreateOrderRequest("key-1", SHIPPING, COD, ADDRESS, null, null, null, null, null, null);
 
         service.placeOrder(withAddress, CUSTOMER, TOKEN);
 
@@ -208,9 +231,9 @@ class CheckoutServiceTest {
 
     @Test
     void anAddressThatIsNotTheCustomerOrIsMixedWithTypedDetailsIsRejected() {
-        CreateOrderRequest unknown = new CreateOrderRequest("key-1", SHIPPING, COD, UUID.randomUUID(), null, null, null, null, null);
-        CreateOrderRequest mixed = new CreateOrderRequest("key-1", SHIPPING, COD, ADDRESS, "Receiver", null, null, null, null);
-        CreateOrderRequest nothing = new CreateOrderRequest("key-1", SHIPPING, COD, null, null, null, null, null, null);
+        CreateOrderRequest unknown = new CreateOrderRequest("key-1", SHIPPING, COD, UUID.randomUUID(), null, null, null, null, null, null);
+        CreateOrderRequest mixed = new CreateOrderRequest("key-1", SHIPPING, COD, ADDRESS, "Receiver", null, null, null, null, null);
+        CreateOrderRequest nothing = new CreateOrderRequest("key-1", SHIPPING, COD, null, null, null, null, null, null, null);
 
         for (CreateOrderRequest bad : List.of(unknown, mixed, nothing)) {
             assertEquals(OrderErrorCode.INVALID_RECIPIENT, rejected(() -> service.placeOrder(bad, CUSTOMER, TOKEN)).getErrorCode());
@@ -259,7 +282,7 @@ class CheckoutServiceTest {
 
         assertEquals(OrderErrorCode.DISCOUNT_NOT_APPLICABLE, rejected(() -> service.placeOrder(request(COD), CUSTOMER, TOKEN)).getErrorCode());
         verify(orderRepository, never()).saveAndFlush(any());
-        verify(cartItemRepository, never()).deleteByCartId(any());
+        verify(cartItemRepository, never()).deleteItems(any(), any());
     }
 
     @Test

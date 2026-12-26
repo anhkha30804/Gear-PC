@@ -23,6 +23,7 @@ import org.mockito.ArgumentCaptor;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -257,6 +258,15 @@ class CartServiceTest {
 
         verify(cartItemRepository).deleteItem(CART_ID, VARIANT);
         verify(catalogClient, never()).getCartVariantDetails(anyList());
+    }
+
+    @Test
+    void severalLinesAreRemovedAtOnce() {
+        UUID other = UUID.randomUUID();
+
+        service.removeItems(CUSTOMER, Set.of(VARIANT, other));
+
+        verify(cartItemRepository).deleteItems(CART_ID, Set.of(VARIANT, other));
     }
 
     @Test

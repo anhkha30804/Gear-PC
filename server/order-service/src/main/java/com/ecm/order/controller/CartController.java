@@ -18,8 +18,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Set;
 import java.util.UUID;
 
 @RestController
@@ -53,6 +55,11 @@ public class CartController {
     @DeleteMapping("/items/{variantId}")
     public ApiResponse<CartResponse> removeItem(@PathVariable UUID variantId, Authentication authentication) {
         return ApiResponse.success(cartService.removeItem(CurrentCustomer.id(authentication), variantId));
+    }
+
+    @DeleteMapping("/items")
+    public ApiResponse<CartResponse> removeItems(@RequestParam Set<UUID> variantIds, Authentication authentication) {
+        return ApiResponse.success(cartService.removeItems(CurrentCustomer.id(authentication), variantIds));
     }
 
     @DeleteMapping

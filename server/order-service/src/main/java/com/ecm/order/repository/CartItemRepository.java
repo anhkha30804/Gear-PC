@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,6 +21,10 @@ public interface CartItemRepository extends JpaRepository<CartItem, CartItemId> 
     @Modifying
     @Query("delete from CartItem i where i.cartId = :cartId and i.variantId = :variantId")
     void deleteItem(@Param("cartId") UUID cartId, @Param("variantId") UUID variantId);
+
+    @Modifying
+    @Query("delete from CartItem i where i.cartId = :cartId and i.variantId in :variantIds")
+    void deleteItems(@Param("cartId") UUID cartId, @Param("variantIds") Collection<UUID> variantIds);
 
     @Modifying
     @Query("delete from CartItem i where i.cartId = :cartId")

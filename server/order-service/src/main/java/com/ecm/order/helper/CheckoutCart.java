@@ -14,11 +14,12 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** The cart of a customer as checkout uses it: locked, turned into order lines, and emptied once the order is saved. */
+/** The cart of a customer as checkout uses it: locked, turned into order lines, and rid of them once the order is saved. */
 @Component
 @RequiredArgsConstructor
 public class CheckoutCart {
@@ -31,19 +32,29 @@ public class CheckoutCart {
     public record Contents(Cart cart, List<OrderItem> items, Map<UUID, CartVariantDetailsResponse> variants) {
     }
 
-    /** Locks the cart and snapshots its lines; fails when it holds nothing, or a line that cannot be bought now in the stock available. */
-    public Contents lockAndSnapshot(UUID customerId) {
+    /**
+     * Locks the cart and snapshots the selected lines, or all of them when {@code variantIds} is null. Fails when the cart
+     * holds nothing, when a selected line is gone, or when a line cannot be bought now in the stock available.
+     */
+    public Contents lockAndSnapshot(UUID customerId, List<UUID> variantIds) {
         Cart cart = cartRepository.lockByCustomerId(customerId).orElseThrow(() -> new BusinessException(OrderErrorCode.CART_EMPTY));
         List<CartItem> cartItems = cartItemRepository.findByCartId(cart.getId());
         if (cartItems.isEmpty()) {
             throw new BusinessException(OrderErrorCode.CART_EMPTY);
+        }
+        if (variantIds != null) {
+            Set<UUID> selected = Set.copyOf(variantIds);
+            cartItems = cartItems.stream().filter(item -> selected.contains(item.getVariantId())).toList();
+            if (cartItems.size() < selected.size()) {
+                throw new BusinessException(OrderErrorCode.CART_ITEM_NOT_FOUND);
+            }
         }
         Map<UUID, CartVariantDetailsResponse> variants = variantLookup.details(cartItems.stream().map(CartItem::getVariantId).toList()).stream()
                 .collect(Collectors.toMap(CartVariantDetailsResponse::id, Function.identity()));
         return new Contents(cart, OrderLines.snapshot(cartItems, variants), variants);
     }
 
-    public void empty(Cart cart) {
-        cartItemRepository.deleteByCartId(cart.getId());
+    public void removeOrdered(Contents contents) {
+        cartItemRepository.deleteItems(contents.cart().getId(), contents.items().stream().map(OrderItem::getProductVariantId).toList());
     }
 }

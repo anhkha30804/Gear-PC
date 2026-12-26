@@ -5,11 +5,14 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
  * The delivery details are either a saved address ({@code customerAddressId}) or the recipient name, phone and
  * address typed in; the service checks which.
+ *
+ * @param variantIds the cart lines to order, the others stay in the cart; left out, the whole cart is ordered
  */
 public record CreateOrderRequest(
         @NotBlank(message = "Idempotency key is required")
@@ -36,5 +39,8 @@ public record CreateOrderRequest(
         @Size(max = 50, message = "Discount code cannot exceed 50 characters")
         String discountCode,
 
-        String note) {
+        String note,
+
+        @Size(min = 1, message = "Select at least one item")
+        List<@NotNull UUID> variantIds) {
 }

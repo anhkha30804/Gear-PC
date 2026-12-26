@@ -54,8 +54,8 @@ public class CheckoutService {
             return existingOrder(existing, customerId);
         }
 
-        // 2. The cart of the customer must hold something that can be bought now, in the stock available
-        CheckoutCart.Contents cart = checkoutCart.lockAndSnapshot(customerId);
+        // 2. The selected part of the cart must hold something that can be bought now, in the stock available
+        CheckoutCart.Contents cart = checkoutCart.lockAndSnapshot(customerId, request.variantIds());
         List<OrderItem> items = cart.items();
 
         // 3. Delivery details, shipping method and payment method
@@ -72,12 +72,12 @@ public class CheckoutService {
         long itemDiscounts = discounts.itemDiscounts().stream().mapToLong(ItemDiscountApplyResponse::discountAmount).sum();
         OrderWriter.Amounts amounts = OrderWriter.Amounts.of(grossSubtotal - itemDiscounts, discounts.orderDiscountAmount(), shippingMethod.getFee());
 
-        // 6. Save the order, its lines and its first status row, and empty the cart
+        // 6. Save the order, its lines and its first status row, and take the lines out of the cart
         Order order = orderWriter.save(request, customerId, recipient, shippingMethod, paymentMethod, discounts, amounts);
         items.forEach(item -> item.setOrderId(order.getId()));
         List<OrderItem> savedItems = orderItemRepository.saveAll(items);
         orderStatusService.recordInitial(order);
-        checkoutCart.empty(cart.cart());
+        checkoutCart.removeOrdered(cart);
 
         // 7. Reserve the stock through the outbox, in the same transaction as the order
         orderOutbox.reserveStock(order, savedItems);

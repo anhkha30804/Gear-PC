@@ -21,6 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -119,6 +120,15 @@ public class CartService {
             throw new BusinessException(OrderErrorCode.CART_ITEM_NOT_FOUND);
         }
         cartItemRepository.deleteItem(cart.getId(), variantId);
+        return toResponse(cart);
+    }
+
+    /** Removes several lines at once; one that is already gone is skipped. */
+    @Transactional
+    public CartResponse removeItems(UUID customerId, Set<UUID> variantIds) {
+        Cart cart = cartRepository.lockByCustomerId(customerId)
+                .orElseThrow(() -> new BusinessException(OrderErrorCode.CART_ITEM_NOT_FOUND));
+        cartItemRepository.deleteItems(cart.getId(), variantIds);
         return toResponse(cart);
     }
 
