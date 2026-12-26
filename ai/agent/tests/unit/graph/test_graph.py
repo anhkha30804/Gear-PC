@@ -413,3 +413,24 @@ def test_log_mode_changes_nothing(caplog: pytest.LogCaptureFixture) -> None:
     model = ScriptedModel(replies=[SEARCH, WRONG])
     assert asyncio.run(answer(model, shop(), evidence_mode="log"))[0] == WRONG
     assert "price '9.990.000'" in caplog.text
+
+
+def test_a_failed_correction_does_not_lose_the_answer() -> None:
+    model = ScriptedModel(replies=[SEARCH, WRONG, ConnectionError("rate limit")])
+    assert asyncio.run(answer(model, shop()))[0] == "Card đang còn hàng."
+
+
+def test_a_correction_that_fails_after_a_lookup_keeps_what_is_now_proven() -> None:
+    model = ScriptedModel(replies=[RIGHT, SEARCH, ConnectionError("rate limit")])
+    assert asyncio.run(answer(model, shop()))[0] == RIGHT
+
+
+def test_a_slow_correction_is_not_waited_for(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(nodes, "CORRECTION_TIMEOUT_SECONDS", 0)
+    model = ScriptedModel(replies=[SEARCH, WRONG, RIGHT])
+    assert asyncio.run(answer(model, shop()))[0] == "Card đang còn hàng."
+
+
+def test_a_failure_before_the_first_answer_still_fails_the_turn() -> None:
+    with pytest.raises(ConnectionError):
+        asyncio.run(answer(ScriptedModel(replies=[SEARCH, ConnectionError("rate limit")]), shop()))

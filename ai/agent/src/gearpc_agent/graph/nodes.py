@@ -87,6 +87,8 @@ NO_BUTTON = (
 NOT_THE_CUSTOMER = "(Not from the customer.)"
 GET_PRODUCTS = "get_products"
 MAX_LOOKED_UP = 8
+# Per request, so that the whole turn stays within its own limit.
+CORRECTION_TIMEOUT_SECONDS = 15
 CORRECT_THIS = (
     f"{NOT_THE_CUSTOMER} Your answer states things that no tool returned in this message:\n%s\n"
     "Look them up if you can, or leave them out; do not guess. Then write the whole answer again for the"
@@ -127,7 +129,22 @@ async def prepare(state: AgentState, runtime: Runtime[TurnContext]) -> dict[str,
 
 
 async def ask_model(state: AgentState, runtime: Runtime[TurnContext]) -> dict[str, Any]:
-    work, model = state["work"], runtime.context.model
+    work = state["work"]
+    if work.sent_back is None:
+        reply: BaseMessage = await _ask(work, runtime)
+    else:
+        # The customer already has an answer that is mostly right: a correction that fails must not lose it.
+        try:
+            async with asyncio.timeout(CORRECTION_TIMEOUT_SECONDS):
+                reply = await _ask(work, runtime)
+        except Exception as exc:
+            logger.warning("Turn %s was not corrected: %s", state["turn_id"], type(exc).__name__)
+            reply = AIMessage("")
+    return {"work": replace(work, messages=(*work.messages, reply))}
+
+
+async def _ask(work: TurnWork, runtime: Runtime[TurnContext]) -> BaseMessage:
+    model = runtime.context.model
     # Out of budget, the tools stay declared, as the messages refer to them, but may no longer be called.
     bound = model.bind_tools(
         [
@@ -150,7 +167,7 @@ async def ask_model(state: AgentState, runtime: Runtime[TurnContext]) -> dict[st
         logger.warning("The answer points to a button that is not there; asking once more")
         runtime.stream_writer("searching")  # the client drops the text shown so far
         reply = await bound.ainvoke([*messages, AIMessage(reply.text), HumanMessage(NO_BUTTON)])
-    return {"work": replace(work, messages=(*work.messages, reply))}
+    return reply
 
 
 def after_model(state: AgentState) -> Literal["run_tools", "check_answer"]:
@@ -313,7 +330,8 @@ async def run_tools(state: AgentState, runtime: Runtime[TurnContext]) -> dict[st
 
 async def finish(state: AgentState) -> dict[str, Any]:
     reply = state["work"].messages[-1]
-    answer = reply.text.strip() or state["work"].verified_answer
+    # The first answer, when no correction came.
+    answer = reply.text.strip() or state["work"].sent_back
     if not answer:
         raise EmptyAnswerError(f"finish reason: {reply.response_metadata.get('finish_reason')}")
     work = state["work"]
