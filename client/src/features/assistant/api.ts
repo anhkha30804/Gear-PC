@@ -1,49 +1,59 @@
-import {aiFetch} from "@/lib/api/client";
-import {streamChat} from "./stateful-api";
-export {getAssistantModels, streamChat} from "./stateful-api";
-import type {CompareDataDto, ConsultDataDto, EvaluateDataDto, SearchDataDto} from "@/features/assistant/contracts/dto";
-import {mapCompareData, mapConsultData, mapEvaluateData, mapSearchData} from "@/features/assistant/mappers";
-import {
-  compareRequestSchema,
-  consultRequestSchema,
-  evaluateRequestSchema,
-  semanticSearchRequestSchema,
-} from "@/features/assistant/contracts/requests";
-import type {ChatData} from "@/features/assistant/contracts/responses";
-export type {ChatData, CompareData, ConsultData, EvaluateData, SearchData} from "@/features/assistant/contracts/responses";
-import type {AgentActivityEvent} from "./contracts/stateful";
-import {parseRequest} from "@/lib/api/parse-request";
+import {aiFetch, aiStreamFetch} from "@/lib/api/client";
+import {ApiClientError, normalizeMessage} from "@/lib/api/envelope";
+import {STATIC_MESSAGE_KEYS, type ApiResponse} from "@/lib/api/contracts/common";
+import {parseSse} from "@/lib/api/sse";
+import type {ChatEvent, Conversation, Page, Turn} from "./contracts";
 
-export type ChatStreamHandlers = {
-  onRunAdmitted?: (conversationId: string, runId: string) => void;
-  onStart?: (conversationId: string) => void;
-  onStatus?: (status: AgentActivityEvent) => void;
-  onDelta?: (delta: string, replace?: boolean) => void;
-  /** Called when the SSE stream is interrupted and the client falls back to polling the saved result. */
-  onReconnecting?: () => void;
-  onComplete?: (data: ChatData) => void;
-};
+const CONVERSATIONS = "/conversations";
+export const CONVERSATION_PAGE_SIZE = 20;
 
-export function chat(message: string, conversationId?: string) {
-  return streamChat(message, conversationId);
+const pathOf = (conversationId: string) => `${CONVERSATIONS}/${encodeURIComponent(conversationId)}`;
+
+export function createConversation(signal?: AbortSignal) {
+  return aiFetch<Conversation>(CONVERSATIONS, {method: "POST", signal});
 }
 
-export function semanticSearch(query: string) {
-  const payload = parseRequest(semanticSearchRequestSchema, {query});
-  return aiFetch<SearchDataDto>("/search", {method: "POST", body: JSON.stringify(payload)}).then(mapSearchData);
+export function listConversations(page: number, signal?: AbortSignal) {
+  return aiFetch<Page<Conversation>>(`${CONVERSATIONS}?page=${page}&size=${CONVERSATION_PAGE_SIZE}`, {signal});
 }
 
-export function consult(query: string) {
-  const payload = parseRequest(consultRequestSchema, {query});
-  return aiFetch<ConsultDataDto>("/consult", {method: "POST", body: JSON.stringify(payload)}).then(mapConsultData);
+export function deleteConversation(conversationId: string) {
+  return aiFetch<null>(pathOf(conversationId), {method: "DELETE"});
 }
 
-export function compare(productIds: string[], question?: string) {
-  const payload = parseRequest(compareRequestSchema, {product_ids: productIds, question: question || null});
-  return aiFetch<CompareDataDto>("/compare", {method: "POST", body: JSON.stringify(payload)}).then(mapCompareData);
+/** The latest turns, oldest first, or the ones before `beforeTurnNo`. */
+export function listTurns(conversationId: string, {beforeTurnNo, signal}: {beforeTurnNo?: number; signal?: AbortSignal} = {}) {
+  const query = beforeTurnNo ? `?before_turn_no=${beforeTurnNo}` : "";
+  return aiFetch<Page<Turn>>(`${pathOf(conversationId)}/turns${query}`, {signal});
 }
 
-export function evaluate(productId: string, question?: string) {
-  const payload = parseRequest(evaluateRequestSchema, {product_id: productId, question: question || null});
-  return aiFetch<EvaluateDataDto>("/evaluate", {method: "POST", body: JSON.stringify(payload)}).then(mapEvaluateData);
+/** Sends a message and yields the answer as it is written. The same `requestId` never makes a second turn. */
+export async function* sendMessage(
+  conversationId: string,
+  {requestId, message}: {requestId: string; message: string},
+  signal: AbortSignal,
+): AsyncGenerator<ChatEvent> {
+  const response = await aiStreamFetch(`${pathOf(conversationId)}/chat`, {
+    method: "POST",
+    body: JSON.stringify({request_id: requestId, message}),
+    signal,
+  });
+  for await (const {event, data: body} of parseSse<ApiResponse<unknown>>(response.body!)) {
+    switch (event) {
+      case "start":
+        yield {type: "start", turnNo: (body.data as {turn_no: number}).turn_no};
+        break;
+      case "searching":
+        yield {type: "searching"};
+        break;
+      case "delta":
+        yield {type: "delta", text: (body.data as {text: string}).text};
+        break;
+      case "completed":
+        yield {type: "completed", turn: body.data as Turn};
+        return;
+      case "error":
+        throw new ApiClientError(502, normalizeMessage(body.message, STATIC_MESSAGE_KEYS.AI_RUN_FAILED), body.errors);
+    }
+  }
 }

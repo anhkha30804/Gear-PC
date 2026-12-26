@@ -270,7 +270,7 @@ function CompareTray({
   const compareHref = `/assistant?productIds=${encodeURIComponent(ids.join(","))}`;
   return (
     <div
-      className="sticky bottom-4 z-20 mt-7 rounded-2xl border border-primary/20 bg-background/95 p-3 shadow-xl shadow-slate-950/10 backdrop-blur sm:p-4"
+      className="sticky bottom-20 z-20 mt-7 rounded-2xl border border-primary/20 bg-background/95 p-3 shadow-xl shadow-slate-950/10 backdrop-blur sm:p-4"
       role="region"
       aria-label={t("compareTray")}
     >

@@ -5,7 +5,6 @@ import {loginRequestSchema} from "@/features/auth/contracts/requests";
 import {parseRequest} from "./parse-request";
 import {createDiscountRequestSchema} from "@/features/admin/contracts/commerce";
 import {createOrderRequestSchema, discountPreviewRequestSchema} from "@/features/orders/contracts/requests";
-import {chatRequestSchema, compareRequestSchema, evaluateRequestSchema} from "@/features/assistant/contracts/requests";
 import {ApiMessageKey} from "@/lib/domain/message-keys";
 import {DiscountScope, DiscountType} from "@/lib/domain/commerce-enums";
 
@@ -27,7 +26,7 @@ describe("request schemas", () => {
   it("rejects invalid cart quantities and incomplete orders before the BFF call", () => {
     const id = "550e8400-e29b-41d4-a716-446655440000";
     expect(addToCartRequestSchema.safeParse({productVariantId: "not-a-uuid", quantity: 0}).success).toBe(false);
-    const order = {idempotencyKey: "k1", shippingMethodId: id, paymentMethodId: id};
+    const order = {idempotencyKey: "k1", shippingMethodId: id, paymentMethodId: id, variantIds: [id]};
     // no saved address and no typed-in recipient
     expect(createOrderRequestSchema.safeParse(order).success).toBe(false);
     // a saved address, or the whole recipient, is enough; a mix is not
@@ -69,12 +68,5 @@ describe("request schemas", () => {
         items: [{productVariantId: id, quantity: 1, unitPrice: 1000}],
       }).success,
     ).toBe(true);
-  });
-
-  it("matches the AI request contract instead of accepting arbitrary IDs", () => {
-    const productId = "550e8400-e29b-41d4-a716-446655440000";
-    expect(chatRequestSchema.safeParse({message: "find a laptop"}).success).toBe(true);
-    expect(compareRequestSchema.safeParse({product_ids: [productId, productId]}).success).toBe(false);
-    expect(evaluateRequestSchema.safeParse({product_id: "not-a-uuid"}).success).toBe(false);
   });
 });

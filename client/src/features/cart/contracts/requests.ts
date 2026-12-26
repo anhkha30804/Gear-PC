@@ -17,3 +17,10 @@ export const updateCartItemRequestSchema = z
 
 export type AddToCartRequest = z.infer<typeof addToCartRequestSchema>;
 export type UpdateCartItemRequest = z.infer<typeof updateCartItemRequestSchema>;
+
+/** Several items the customer confirmed together: all are added, once per key, and only at the total they saw. */
+export type AddAllToCartRequest = {
+  idempotencyKey: string;
+  expectedTotal: number;
+  items: AddToCartRequest[];
+};

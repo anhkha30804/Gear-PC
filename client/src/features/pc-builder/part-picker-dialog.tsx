@@ -12,7 +12,7 @@ import {Input} from "@/components/ui/input";
 import {Pagination} from "@/components/ui/pagination";
 import {Separator} from "@/components/ui/separator";
 import {Skeleton} from "@/components/ui/skeleton";
-import {AI_FEATURES_ENABLED} from "@/lib/config/features";
+import {BUILDER_SUGGESTIONS_ENABLED} from "@/lib/config/features";
 import {getBrands, getCandidates, getComponentPage} from "./api";
 import {CheckVerdict, coreSlots, PickerSort, type Selection, type Slot} from "./contracts";
 import type {BuilderCopy} from "./copy";
@@ -59,8 +59,8 @@ export function PartPickerDialog({
   const [hideConflicts, setHideConflicts] = useState(false);
   const [page, setPage] = useState(0);
 
-  // Only core parts are checked against each other, and only while the AI service's rules are available.
-  const isChecked = AI_FEATURES_ENABLED && slot ? coreSlots.includes(slot) : false;
+  // Only core parts are checked against each other, and only once a service can judge many candidates at a time.
+  const isChecked = BUILDER_SUGGESTIONS_ENABLED && slot ? coreSlots.includes(slot) : false;
 
   const keyword = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
 

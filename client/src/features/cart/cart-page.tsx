@@ -1,31 +1,28 @@
 "use client";
 
-import {Minus, Plus, ShoppingCart, Trash2} from "lucide-react";
+import {IconShoppingCart} from "@tabler/icons-react";
 import {useLocale, useTranslations} from "next-intl";
-import Image from "next/image";
+import {useState} from "react";
 
-import {Button} from "@/components/ui/button";
-import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card";
+import {Button, buttonVariants} from "@/components/ui/button";
+import {Card, CardContent} from "@/components/ui/card";
+import {Checkbox} from "@/components/ui/checkbox";
+import {ConfirmAction} from "@/components/ui/confirm-action";
 import {ErrorMessage} from "@/components/ui/error-message";
 import {CartPageSkeleton} from "@/components/ui/loading-skeletons";
-import {Input} from "@/components/ui/input";
-import {ConfirmAction} from "@/components/ui/confirm-action";
-import {Skeleton} from "@/components/ui/skeleton";
+import {useProfile} from "@/features/auth/queries";
 import {Link} from "@/i18n/navigation";
 import {ApiClientError} from "@/lib/api/envelope";
 import {isStaffRole} from "@/lib/auth/roles";
 import {formatMoney} from "@/lib/format";
-import {useProfile} from "@/features/auth/queries";
-import {CatalogCategoryIcon} from "@/features/catalog/components/catalog-category-icon";
+import {cn} from "@/lib/utils";
 
-import {MAX_CART_LINE_QUANTITY} from "@/lib/api/contracts/primitives";
+import {CART_CHECKBOX, CART_COLUMNS, CartLine} from "./cart-line";
+import {useCart, useRemoveCartItems, useUpdateCartItem} from "./queries";
+import {checkoutHref, isBuyable} from "./selection";
 
-import {useCart, useClearCart, useRemoveCartItem, useUpdateCartItem} from "./queries";
-
-/** A line holds at most what is in stock, and never more than the cart limit. */
-const maxQuantity = (stock: number) => Math.min(stock, MAX_CART_LINE_QUANTITY);
-
-export function CartPage() {
+/** Nothing is ticked at first, except what the customer just chose to buy (`initialSelection`). */
+export function CartPage({initialSelection = []}: {initialSelection?: string[]}) {
   const t = useTranslations("cart");
   const common = useTranslations("common");
   const locale = useLocale();
@@ -34,11 +31,45 @@ export function CartPage() {
   const requiresLogin = profile.isError && profile.error instanceof ApiClientError && profile.error.status === 401;
   const query = useCart(profile.isSuccess && !isStaff);
   const update = useUpdateCartItem();
-  const remove = useRemoveCartItem();
-  const clear = useClearCart();
-  const cart = query.data;
-  const items = cart?.items ?? [];
-  const mutationError = update.error ?? remove.error ?? clear.error;
+  const remove = useRemoveCartItems();
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(() => new Set(initialSelection));
+  const items = query.data?.items ?? [];
+  const buyable = items.filter(isBuyable);
+  const selected = buyable.filter((item) => ticked.has(item.productVariantId));
+  const selectedIds = selected.map((item) => item.productVariantId);
+  const total = selected.reduce((sum, item) => sum + item.subtotal, 0);
+  const allSelected = buyable.length > 0 && selected.length === buyable.length;
+
+  function tick(variantIds: string[], checked: boolean) {
+    setTicked((current) => {
+      const next = new Set(current);
+      variantIds.forEach((id) => (checked ? next.add(id) : next.delete(id)));
+      return next;
+    });
+  }
+
+  const selectAll = {
+    checked: allSelected,
+    indeterminate: selected.length > 0 && !allSelected,
+    disabled: buyable.length === 0,
+    onCheckedChange: (checked: boolean) => tick(buyable.map((item) => item.productVariantId), checked),
+  };
+  const removeSelected = (
+    <ConfirmAction
+      title={t("confirmRemoveSelectedTitle", {count: selected.length})}
+      description={t("confirmRemoveSelectedDescription")}
+      confirmLabel={t("remove")}
+      cancelLabel={common("back")}
+      onConfirm={() => remove.mutateAsync(selectedIds)}
+      variant="ghost"
+      size="sm"
+      disabled={selected.length === 0}
+      className="hover:text-destructive"
+    >
+      {t("removeSelected")}
+    </ConfirmAction>
+  );
+
   if (profile.isPending) return <CartPageSkeleton />;
   if (profile.isError && !requiresLogin)
     return (
@@ -51,7 +82,7 @@ export function CartPage() {
       <section className="page-wrap py-16">
         <Card className="border-primary/20 bg-primary/[0.03]">
           <CardContent className="flex flex-col items-center justify-center p-12 text-center">
-            <ShoppingCart className="size-10 text-primary" />
+            <IconShoppingCart className="size-10 text-primary" />
             <h1 className="mt-4 text-2xl font-semibold">{t("signInRequiredTitle")}</h1>
             <p className="mt-2 max-w-lg text-sm leading-6 text-muted-foreground">{t("signInRequiredDescription")}</p>
             <Link
@@ -69,7 +100,7 @@ export function CartPage() {
       <section className="page-wrap py-16">
         <Card className="border-primary/20 bg-primary/[0.03]">
           <CardContent className="flex flex-col items-center justify-center p-12 text-center">
-            <ShoppingCart className="size-10 text-primary" />
+            <IconShoppingCart className="size-10 text-primary" />
             <h1 className="mt-4 text-2xl font-semibold">{t("staffTitle")}</h1>
             <p className="mt-2 max-w-lg text-sm leading-6 text-muted-foreground">{t("staffDescription")}</p>
             <Link
@@ -84,193 +115,95 @@ export function CartPage() {
     );
 
   return (
-    <section className="page-wrap py-12 sm:py-16">
-      <div className="mb-10 space-y-3">
-        <p className="eyebrow">{t("totalItems")}</p>
-        <h1 className="text-4xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("description")}</p>
-      </div>
-      {query.isPending ? <CartPageSkeleton /> : null}
-      {query.isError ? (
-        <div className="space-y-4">
-          <ErrorMessage error={query.error} />
-          <Button variant="outline" onClick={() => void query.refetch()}>
-            {common("retry")}
-          </Button>
-        </div>
-      ) : null}
-      {!query.isPending && !query.isError && items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed p-16 text-center">
-          <ShoppingCart className="mx-auto size-10 text-muted-foreground" />
-          <p className="mt-4 font-medium">{t("empty")}</p>
-          <Link href="/products" className="mt-4 inline-block text-sm font-medium hover:underline">
-            {t("browseCatalog")}
-          </Link>
-        </div>
-      ) : null}
-      {!query.isPending && !query.isError && items.length > 0 ? (
-        <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-          <Card>
-            <CardHeader className="flex-row items-center justify-between">
-              <CardTitle>
-                {items.length} · {t("totalItems")}
-              </CardTitle>
-              <ConfirmAction
-                title={t("confirmClearTitle")}
-                description={t("confirmClearDescription")}
-                confirmLabel={t("clear")}
-                cancelLabel={common("back")}
-                onConfirm={() => clear.mutateAsync()}
-                variant="ghost"
-                confirmVariant="destructive"
-                size="sm"
-              >
-                {t("clear")}
-              </ConfirmAction>
-            </CardHeader>
-            <CardContent className="divide-y">
-              {items.map((item, index) => (
-                <div key={item.productVariantId ?? index} className="flex gap-4 py-5 first:pt-0 last:pb-0">
-                  <div className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-muted/60">
-                    {item.imageUrl ? (
-                      <Image src={item.imageUrl} alt={item.productName ?? ""} fill sizes="80px" unoptimized className="object-cover" />
-                    ) : (
-                      <CatalogCategoryIcon
-                        categoryName={item.productName ?? item.model}
-                        className="size-10 text-primary/35"
-                        strokeWidth={1.45}
-                      />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex justify-between gap-3">
-                      <div>
-                        <p className="font-medium">{item.productName || t("unavailableItem")}</p>
-                        {item.variantLabel ? <p className="text-sm text-foreground/80">{item.variantLabel}</p> : null}
-                        <p className="text-sm text-muted-foreground">{item.model ?? item.sku}</p>
-                        {item.available ? null : <p className="mt-1 text-sm font-medium text-destructive">{t("unavailable")}</p>}
-                      </div>
-                      {item.available ? <p className="font-semibold">{formatMoney(item.subtotal, locale)}</p> : null}
-                    </div>
-                    <div className="mt-4 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-1">
-                        <Button
-                          size="icon-sm"
-                          variant="outline"
-                          aria-label={t("decreaseQuantity")}
-                          disabled={!item.available || (item.quantity ?? 1) <= 1 || update.isPending}
-                          onClick={() =>
-                            item.productVariantId &&
-                            update.mutate({
-                              variantId: item.productVariantId,
-                              quantity: Math.max(1, Math.min((item.quantity ?? 1) - 1, maxQuantity(item.stockQuantity) || 1)),
-                            })
-                          }
-                        >
-                          <Minus className="size-3" />
-                        </Button>
-                        <Input
-                          aria-label={t("quantity")}
-                          disabled={!item.available}
-                          className="h-8 w-14 text-center"
-                          type="number"
-                          min={1}
-                          max={maxQuantity(item.stockQuantity)}
-                          value={item.quantity ?? 1}
-                          onChange={(event) => {
-                            if (item.productVariantId)
-                              update.mutate({
-                                variantId: item.productVariantId,
-                                quantity: Math.max(1, Math.min(Number(event.target.value) || 1, maxQuantity(item.stockQuantity))),
-                              });
-                          }}
-                        />
-                        <Button
-                          size="icon-sm"
-                          variant="outline"
-                          aria-label={t("increaseQuantity")}
-                          disabled={!item.available || update.isPending || (item.quantity ?? 0) >= maxQuantity(item.stockQuantity)}
-                          onClick={() =>
-                            item.productVariantId &&
-                            update.mutate({
-                              variantId: item.productVariantId,
-                              quantity: Math.min(maxQuantity(item.stockQuantity), (item.quantity ?? 1) + 1),
-                            })
-                          }
-                        >
-                          <Plus className="size-3" />
-                        </Button>
-                        {item.available ? (
-                          <span className="ml-2 text-xs text-muted-foreground">{t("stock", {count: item.stockQuantity ?? 0})}</span>
-                        ) : null}
-                        {item.available && item.quantity > item.stockQuantity ? (
-                          <span className="ml-2 text-xs font-medium text-destructive">{t("overStock")}</span>
-                        ) : null}
-                      </div>
-                      <ConfirmAction
-                        title={t("confirmRemoveTitle")}
-                        description={t("confirmRemoveDescription")}
-                        confirmLabel={t("remove")}
-                        cancelLabel={common("back")}
-                        onConfirm={() => (item.productVariantId ? remove.mutateAsync(item.productVariantId) : undefined)}
-                        variant="ghost"
-                        confirmVariant="destructive"
-                        size="sm"
-                        className="text-destructive hover:text-destructive"
-                        ariaLabel={t("remove")}
-                      >
-                        <Trash2 className="size-4" />
-                        {t("remove")}
-                      </ConfirmAction>
-                    </div>
-                  </div>
-                </div>
+    <div className="min-h-[70dvh] bg-muted/50">
+      <section className="page-wrap max-w-[1264px] py-6 sm:py-8">
+        <h1 className="mb-4 text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        {query.isPending ? <CartPageSkeleton /> : null}
+        {query.isError ? (
+          <div className="space-y-4">
+            <ErrorMessage error={query.error} />
+            <Button variant="outline" onClick={() => void query.refetch()}>
+              {common("retry")}
+            </Button>
+          </div>
+        ) : null}
+        {query.isSuccess && items.length === 0 ? (
+          <div className="flex flex-col items-center rounded-lg border bg-card px-6 py-20 text-center">
+            <IconShoppingCart className="size-12 text-muted-foreground" stroke={1.5} aria-hidden="true" />
+            <p className="mt-4 font-medium">{t("empty")}</p>
+            <Link href="/products" className={cn(buttonVariants({size: "field"}), "mt-5")}>
+              {t("browseCatalog")}
+            </Link>
+          </div>
+        ) : null}
+        {items.length > 0 ? (
+          <>
+            <div
+              className={cn("hidden items-center gap-x-4 rounded-lg border bg-card px-6 py-4 text-center text-sm text-muted-foreground lg:grid", CART_COLUMNS)}
+            >
+              <Checkbox className={CART_CHECKBOX} aria-label={t("selectAll", {count: buyable.length})} {...selectAll} />
+              <span className="text-left text-foreground">{t("product")}</span>
+              <span>{t("unitPrice")}</span>
+              <span>{t("quantity")}</span>
+              <span>{t("amount")}</span>
+              <span>{t("actions")}</span>
+            </div>
+            <div className="flex items-center justify-between rounded-lg border bg-card py-2 pr-2 pl-4 text-sm sm:pl-6 lg:hidden">
+              <span>{t("lineCount", {count: items.length})}</span>
+              {removeSelected}
+            </div>
+
+            <ul className="mt-3 divide-y rounded-lg border bg-card">
+              {items.map((item) => (
+                <CartLine
+                  key={item.productVariantId}
+                  item={item}
+                  checked={selectedIds.includes(item.productVariantId)}
+                  busy={update.isPending}
+                  onCheckedChange={(checked) => tick([item.productVariantId], checked)}
+                  onQuantityChange={(quantity) => update.mutate({variantId: item.productVariantId, quantity})}
+                  onRemove={() => remove.mutateAsync([item.productVariantId])}
+                />
               ))}
-            </CardContent>
-          </Card>
-          <Card className="h-fit">
-            <CardHeader>
-              <CardTitle>{t("subtotal")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-semibold">{formatMoney(cart?.subtotalAmount, locale)}</p>
-              {items.some((item) => !item.available) ? <p className="mt-3 text-sm text-muted-foreground">{t("unavailableHint")}</p> : null}
-              {mutationError ? (
-                <div className="mt-4">
-                  <ErrorMessage error={mutationError} />
+            </ul>
+            <p className="mt-3 text-xs text-muted-foreground">{t("discountHint")}</p>
+
+            <div
+              role="region"
+              aria-label={t("summary")}
+              className="sticky bottom-0 z-30 mt-3 rounded-t-lg border bg-card px-4 py-3 shadow-[0_-4px_12px_rgb(0_0_0/0.06)] sm:px-6 lg:py-4"
+            >
+              {update.error ? (
+                <div className="mb-3">
+                  <ErrorMessage error={update.error} />
                 </div>
               ) : null}
-              {profile.isPending ? (
-                <Skeleton className="mt-6 h-10 rounded-lg" />
-              ) : profile.isSuccess ? (
-                (cart?.totalItems ?? 0) === 0 ? (
-                  <Button className="mt-6 w-full" disabled>
-                    {t("checkout")}
-                  </Button>
-                ) : (
-                  <Link
-                    href="/checkout"
-                    className="mt-6 inline-flex h-10 w-full items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/85"
-                  >
-                    {t("checkout")}
+              <div className="flex items-center gap-3 sm:gap-4">
+                <label className="flex shrink-0 cursor-pointer items-center gap-2 text-sm sm:gap-3">
+                  <Checkbox className={CART_CHECKBOX} {...selectAll} />
+                  <span className="sm:hidden">{t("all")}</span>
+                  <span className="hidden sm:inline">{t("selectAll", {count: buyable.length})}</span>
+                </label>
+                <div className="hidden lg:block">{removeSelected}</div>
+                <p className="ml-auto flex flex-col items-end text-sm whitespace-nowrap sm:flex-row sm:items-center sm:gap-2" aria-live="polite">
+                  <span className="text-xs text-muted-foreground sm:hidden">{t("totalShort", {count: selected.length})}</span>
+                  <span className="hidden sm:inline">{t("total", {count: selected.length})}</span>
+                  <span className="text-base font-semibold text-primary tabular-nums sm:text-2xl">{formatMoney(total, locale)}</span>
+                </p>
+                {selected.length > 0 && !update.isPending ? (
+                  <Link href={checkoutHref(selectedIds)} className={cn(buttonVariants(), "h-10 px-5 sm:px-12")}>
+                    {t("buy")}
                   </Link>
-                )
-              ) : requiresLogin ? (
-                <Link
-                  href="/login?redirect=%2Fcheckout"
-                  className="mt-6 inline-flex h-10 w-full items-center justify-center rounded-lg border border-primary/30 bg-primary/5 px-4 py-2 text-sm font-medium text-primary hover:bg-primary/10"
-                >
-                  {t("signInToCheckout")}
-                </Link>
-              ) : (
-                <div className="mt-6">
-                  <ErrorMessage error={profile.error} />
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-      ) : null}
-    </section>
+                ) : (
+                  <Button type="button" disabled className="h-10 px-5 sm:px-12">
+                    {t("buy")}
+                  </Button>
+                )}
+              </div>
+            </div>
+          </>
+        ) : null}
+      </section>
+    </div>
   );
 }

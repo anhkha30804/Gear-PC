@@ -9,6 +9,7 @@ import {ProductReviews} from "./product-reviews";
 import {Button} from "@/components/ui/button";
 import {ErrorMessage} from "@/components/ui/error-message";
 import {ProductDetailPageSkeleton} from "@/components/ui/loading-skeletons";
+import {cartHref} from "@/features/cart/selection";
 import {Link, usePathname, useRouter} from "@/i18n/navigation";
 import {AI_FEATURES_ENABLED} from "@/lib/config/features";
 import {MAX_CART_LINE_QUANTITY} from "@/lib/api/contracts/primitives";
@@ -106,7 +107,7 @@ export function ProductDetailPage({slug}: {slug: string}) {
   }
 
   async function buyNow() {
-    if (await add()) router.push("/cart");
+    if (await add()) router.push(cartHref(selected?.id ? [selected.id] : []));
   }
 
   return (
@@ -283,7 +284,7 @@ export function ProductDetailPage({slug}: {slug: string}) {
               {addMutation.isSuccess ? (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
                   <span>{t("addedToCart")}</span>
-                  <Link href="/cart" className="font-semibold underline underline-offset-2">
+                  <Link href={cartHref(selected.id ? [selected.id] : [])} className="font-semibold underline underline-offset-2">
                     {t("viewCart")}
                   </Link>
                 </div>

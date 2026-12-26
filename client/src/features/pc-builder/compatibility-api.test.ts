@@ -16,13 +16,13 @@ const CPU = "0198b3a0-0000-7000-8000-000000000001";
 const BOARD = "0198b3a0-0000-7000-8000-000000000002";
 
 describe("checkCompatibility", () => {
-  it("asks the AI service, not the catalog, with the variant id of each slot", async () => {
-    const fetchMock = stubFetch({data: {overall: "OK", results: []}, message: "SUCCESS", errors: []});
+  it("asks the catalog, not the AI service, with the variant id of each slot", async () => {
+    const fetchMock = stubFetch({data: {overall: "OK", verdict: "INCOMPLETE", results: []}, message: "SUCCESS", errors: []});
 
     await checkCompatibility({CPU, MAINBOARD: BOARD});
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe("/api/ai/compatibility/check");
+    expect(url).toBe("/api/backend/catalog-service/compatibility/check");
     expect(init.method).toBe("POST");
     expect(JSON.parse(String(init.body))).toEqual({slots: {CPU, MAINBOARD: BOARD}});
   });
@@ -31,6 +31,7 @@ describe("checkCompatibility", () => {
     stubFetch({
       data: {
         overall: "INCOMPATIBLE",
+        verdict: "INCOMPATIBLE",
         results: [
           {
             rule: "SOCKET",

@@ -16,6 +16,8 @@ export const createOrderRequestSchema = z
     deliveryAddress: optionalText,
     discountCode: optionalText,
     note: optionalText,
+    /** The cart lines to order. The others stay in the cart. */
+    variantIds: z.array(uuid).min(1),
   })
   .strict()
   .superRefine((value, context) => {

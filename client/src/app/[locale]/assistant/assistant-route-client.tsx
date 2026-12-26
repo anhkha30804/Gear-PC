@@ -8,18 +8,7 @@ const AssistantPage = dynamic(() => import("@/features/assistant/assistant-page"
   loading: () => <AssistantPageSkeleton />,
 });
 
-export function AssistantRouteClient({
-  initialConversationId,
-  initialProductIds,
-  initialPrompt,
-  invalidBuild,
-}: {
-  initialConversationId?: string;
-  initialProductIds?: string[];
-  initialPrompt?: string;
-  invalidBuild?: boolean;
-}) {
-  return (
-    <AssistantPage key={initialConversationId ?? initialPrompt} initialConversationId={initialConversationId} initialProductIds={initialProductIds} initialPrompt={initialPrompt} invalidBuild={invalidBuild} />
-  );
+export function AssistantRouteClient(props: {conversationId?: string; initialText?: string; notice?: string}) {
+  // Another product or build to ask about starts over, also when the page is already open.
+  return <AssistantPage key={props.initialText ?? props.notice} {...props} />;
 }

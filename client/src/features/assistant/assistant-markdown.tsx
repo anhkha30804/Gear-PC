@@ -4,11 +4,11 @@ import remarkGfm from "remark-gfm";
 
 import {Link} from "@/i18n/navigation";
 import styles from "./assistant-markdown.module.css";
-import type {AssistantProduct} from "./models";
+import type {ProductCard} from "./contracts";
 import {productMentions} from "./product-mentions";
 
 /** Render model Markdown prose with inline catalog product links; cards live in a separate shelf. */
-export function AssistantMarkdown({children, products = []}: {children: string; products?: AssistantProduct[]}) {
+export function AssistantMarkdown({children, products = []}: {children: string; products?: ProductCard[]}) {
   const t = useTranslations("assistant");
   return (
     <div className={styles.content}>
@@ -22,7 +22,7 @@ export function AssistantMarkdown({children, products = []}: {children: string; 
               return (
                 <Link
                   href={href}
-                  className="-mx-0.5 inline rounded px-1 py-0.5 font-medium text-primary underline decoration-primary/35 underline-offset-3 transition-colors hover:bg-primary/10 hover:decoration-primary"
+                  className="decoration-primary/35 transition-colors hover:decoration-primary"
                 >
                   {children}
                 </Link>

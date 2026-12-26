@@ -7,7 +7,7 @@ import {BuilderPage} from "./builder-page";
 const CPU_ID = "11111111-1111-4111-8111-111111111111";
 const PRODUCT_ID = "22222222-2222-4222-8222-222222222222";
 
-vi.mock("@/lib/config/features", () => ({AI_FEATURES_ENABLED: false}));
+vi.mock("@/lib/config/features", () => ({AI_FEATURES_ENABLED: false, BUILDER_SUGGESTIONS_ENABLED: false}));
 vi.mock("next-intl", () => ({useLocale: () => "vi"}));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({children, href}: {children: React.ReactNode; href: string}) => <a href={href}>{children}</a>,

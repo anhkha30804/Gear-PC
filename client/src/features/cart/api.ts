@@ -3,6 +3,7 @@ import type {CartDto} from "@/features/cart/contracts/dto";
 import {mapCart} from "@/features/cart/mappers";
 import {
   addToCartRequestSchema,
+  type AddAllToCartRequest,
   type AddToCartRequest,
   type UpdateCartItemRequest,
   updateCartItemRequestSchema,
@@ -20,6 +21,10 @@ export async function addToCart(request: AddToCartRequest) {
   return mapCart(await backendFetch<CartDto>(`${CART}/items`, {method: "POST", body: JSON.stringify(payload)}));
 }
 
+export async function addAllToCart(request: AddAllToCartRequest) {
+  return mapCart(await backendFetch<CartDto>(`${CART}/additions`, {method: "POST", body: JSON.stringify(request)}));
+}
+
 export async function updateCartItem(variantId: string, request: UpdateCartItemRequest) {
   const payload = parseRequest(updateCartItemRequestSchema, request);
   return mapCart(
@@ -27,10 +32,6 @@ export async function updateCartItem(variantId: string, request: UpdateCartItemR
   );
 }
 
-export async function removeCartItem(variantId: string) {
-  return mapCart(await backendFetch<CartDto>(`${CART}/items/${encodeURIComponent(variantId)}`, {method: "DELETE"}));
-}
-
-export async function clearCart() {
-  return mapCart(await backendFetch<CartDto>(CART, {method: "DELETE"}));
+export async function removeCartItems(variantIds: string[]) {
+  return mapCart(await backendFetch<CartDto>(`${CART}/items?variantIds=${variantIds.map(encodeURIComponent).join(",")}`, {method: "DELETE"}));
 }

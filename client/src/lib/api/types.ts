@@ -7,14 +7,6 @@ export type {CustomerAddressRequest} from "@/features/account/contracts/requests
 export type {AddToCartRequest, UpdateCartItemRequest} from "@/features/cart/contracts/requests";
 export type {Cart, CartItem} from "@/features/cart/contracts/responses";
 export type {
-  ChatRequest,
-  CompareRequest,
-  ConsultRequest,
-  EvaluateRequest,
-  SemanticSearchRequest,
-} from "@/features/assistant/contracts/requests";
-export type {ChatData, CompareData, ConsultData, EvaluateData, SearchData} from "@/features/assistant/contracts/responses";
-export type {
   AuthResponse,
   AuthTokenPair,
   ChangePasswordRequest,

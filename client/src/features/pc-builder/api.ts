@@ -2,7 +2,6 @@ import {backendFetch} from "@/lib/api/client";
 import type {CategoryTree} from "@/features/catalog/models";
 import {CheckVerdict, coreSlots, optionalSlots, type PickerSort, type Selection, type Slot} from "./contracts";
 import type {BuildQuote, Part} from "./models";
-import {AI_FEATURES_ENABLED} from "@/lib/config/features";
 import {checkCandidates, checkCompatibility} from "./compatibility-api";
 import type {ProductDetailDto} from "@/features/catalog/contracts/dto";
 
@@ -201,7 +200,7 @@ export async function getQuote(selection: Selection, signal?: AbortSignal): Prom
   const total = resolvedParts.reduce((sum, p) => sum + p.price, 0);
   const missing = coreSlots.filter((slot) => !selection[slot]);
 
-  // The rules live in the AI service, so without it the quote carries no checks and no power estimate.
+  // The price is worth showing even when the check fails: the page then says that nothing was checked.
   const slotsPayload: Record<string, string> = {};
   for (const [slot, id] of selectedEntries) {
     slotsPayload[slot] = id;
@@ -209,8 +208,8 @@ export async function getQuote(selection: Selection, signal?: AbortSignal): Prom
 
   let checks: BuildQuote["checks"] = [];
   let power: BuildQuote["power"];
-  if (AI_FEATURES_ENABLED && Object.keys(slotsPayload).length > 0) {
-    const compatRes = await checkCompatibility(slotsPayload, signal);
+  const compatRes = selectedEntries.length > 0 ? await checkCompatibility(slotsPayload, signal).catch(() => null) : null;
+  if (compatRes) {
     power = compatRes.power;
     checks = compatRes.results.map((r) => ({
       code: r.rule,
@@ -223,5 +222,5 @@ export async function getQuote(selection: Selection, signal?: AbortSignal): Prom
     }));
   }
 
-  return {total, parts: resolvedParts, missing, checks, power};
+  return {total, parts: resolvedParts, missing, checks, verdict: compatRes?.verdict, power};
 }

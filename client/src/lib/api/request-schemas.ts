@@ -7,7 +7,6 @@
  */
 export * from "@/features/account/contracts/requests";
 export * from "@/features/admin/contracts/requests";
-export * from "@/features/assistant/contracts/requests";
 export * from "@/features/auth/contracts/requests";
 export * from "@/features/cart/contracts/requests";
 export * from "@/features/catalog/contracts/requests";

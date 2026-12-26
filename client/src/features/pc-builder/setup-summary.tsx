@@ -33,6 +33,13 @@ import {PartArt} from "./part-art";
 
 const VARIANT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const VERDICT_DOTS = {
+  VERIFIED: "bg-emerald-500",
+  INCOMPLETE: "bg-sky-500",
+  NEEDS_CHECK: "bg-amber-500",
+  INCOMPATIBLE: "bg-destructive",
+} as const;
+
 type Props = {
   t: BuilderCopy;
   selection: Selection;
@@ -99,7 +106,7 @@ export function SetupSummary({
   }
   const coreSelectedCount = coreSlots.filter((slot) => selection[slot]).length;
 
-  // Power draw as the AI service estimates it; the meter is hidden until the build has a CPU or GPU to size it by.
+  // Power draw as the catalog estimates it; the meter is hidden until the build has a CPU or GPU to size it by.
   const power = quote?.power ?? null;
   const capacity = power ? (power.psuWatts ?? power.recommendedPsuWatts) : 0;
   const loadPercentage = power && capacity > 0 ? Math.min(100, Math.round((power.estimatedWatts / capacity) * 100)) : 0;
@@ -205,23 +212,21 @@ export function SetupSummary({
             )}
 
             {/* Compatibility status card */}
-            {AI_FEATURES_ENABLED ? (
+            {quote?.verdict ? (
               <div className="space-y-1.5 rounded-xl border bg-muted/20 p-3.5 text-xs">
                 <div className="flex items-center gap-2 font-bold">
-                  <span className={cn("size-2 rounded-full", conflictCount > 0 ? "bg-destructive" : "bg-emerald-500")} />
+                  <span className={cn("size-2 rounded-full", VERDICT_DOTS[quote.verdict])} />
                   <span className={conflictCount > 0 ? "text-destructive" : "text-foreground"}>
-                    {conflictCount > 0 ? `${conflictCount} ${t.conflicts}` : `${t.compatibility}: ${t.allCompatible}`}
+                    {conflictCount > 0 ? `${conflictCount} ${t.conflicts}` : t.verdicts[quote.verdict].title}
                   </span>
                 </div>
                 <p className="text-[11px] leading-relaxed text-muted-foreground">
-                  {conflictCount > 0
-                    ? t.conflictSummaryHint
-                    : t.compatibleSummaryHint}
+                  {t.verdicts[quote.verdict].hint}
                 </p>
               </div>
-            ) : (
+            ) : ready ? (
               <p className="rounded-xl border bg-muted/20 p-3.5 text-xs leading-relaxed text-muted-foreground">{t.compatibilityPaused}</p>
-            )}
+            ) : null}
 
             {/* Selected Components List */}
             <div className="space-y-3">
@@ -304,7 +309,7 @@ export function SetupSummary({
             </div>
 
             {/* Expandable compatibility rule checks details */}
-            {AI_FEATURES_ENABLED ? (
+            {quote?.checks.length ? (
               <Collapsible className="group rounded-xl border bg-muted/10 p-3 text-xs transition-colors">
                 <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between text-left font-semibold select-none">
                   <div className="flex items-center gap-2">

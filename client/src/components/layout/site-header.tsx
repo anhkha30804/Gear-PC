@@ -78,7 +78,7 @@ export function SiteHeader({locale}: {locale: Locale}) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur">
-      <div className="storefront-wrap flex h-16 items-center justify-between">
+      <div className="storefront-wrap flex h-16 items-center justify-between gap-3">
         <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold tracking-tight" onClick={() => setOpen(false)}>
           <Image src="/icon.png" alt={common("appName")} width={36} height={36} className="size-9 rounded-xl object-contain" priority />
           <span>{common("appName")}</span>
@@ -87,7 +87,7 @@ export function SiteHeader({locale}: {locale: Locale}) {
         <CatalogMenu categories={categories.data ?? []} />
 
         <form
-          className="relative mx-4 hidden min-w-[12rem] basis-[14rem] flex-1 lg:block lg:basis-[16rem] xl:basis-[18rem] 2xl:max-w-2xl"
+          className="relative mx-1 hidden min-w-[12rem] basis-[14rem] flex-1 lg:block lg:basis-[16rem] xl:basis-[18rem] 2xl:max-w-2xl"
           onSubmit={submitSearch}
         >
           <label className="sr-only" htmlFor="site-product-search">
@@ -129,7 +129,8 @@ export function SiteHeader({locale}: {locale: Locale}) {
               )}
             >
               {Icon ? <Icon className="size-4" /> : null}
-              <span>{label}</span>
+              {/* With every label, the bar does not fit a screen narrower than this. */}
+              <span className="hidden min-[1400px]:inline">{label}</span>
               {href === "/cart" && cart.data?.totalItems ? (
                 <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold leading-none text-primary-foreground">
                   {cart.data.totalItems > 99 ? "99+" : cart.data.totalItems}

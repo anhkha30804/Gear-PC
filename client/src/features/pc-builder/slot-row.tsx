@@ -65,7 +65,7 @@ export function SlotRow({
 
   const compatibilityLabel = compatibilityCheck
     ? compatibilityCheck.status === "COMPATIBLE"
-      ? `✓ ${compatibilityCheck.message || t.allCompatible}`
+      ? `✓ ${compatibilityCheck.message || t.statuses.COMPATIBLE}`
       : compatibilityCheck.status === "INCOMPATIBLE"
         ? `⚠ ${compatibilityCheck.message || t.statuses.INCOMPATIBLE}`
         : compatibilityCheck.message || t.statuses.UNKNOWN

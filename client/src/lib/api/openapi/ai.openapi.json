@@ -1,399 +1,25 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "PC Shopping Assistant AI Service",
-    "description": "AI service for PC component recommendations and compatibility checks.",
+    "title": "GearPC Agent",
     "version": "0.1.0"
   },
   "paths": {
-    "/api/v1/health": {
+    "/health": {
       "get": {
         "tags": [
           "health"
         ],
         "summary": "Health",
-        "operationId": "health_api_v1_health_get",
+        "description": "The process answers requests. It does not check dependencies.",
+        "operationId": "health_health_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_HealthData_"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/embeddings": {
-      "post": {
-        "tags": [
-          "embeddings"
-        ],
-        "summary": "Create Embeddings",
-        "operationId": "create_embeddings_api_v1_embeddings_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EmbeddingRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_EmbeddingResponseData_"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/search": {
-      "post": {
-        "tags": [
-          "assistant"
-        ],
-        "summary": "Search",
-        "operationId": "search_api_v1_search_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SearchRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_SearchData_"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/consult": {
-      "post": {
-        "tags": [
-          "assistant"
-        ],
-        "summary": "Consult",
-        "operationId": "consult_api_v1_consult_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ConsultRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_ConsultData_"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/compare": {
-      "post": {
-        "tags": [
-          "assistant"
-        ],
-        "summary": "Compare",
-        "operationId": "compare_api_v1_compare_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CompareRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Union_CompareData__NoneType__"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/evaluate": {
-      "post": {
-        "tags": [
-          "assistant"
-        ],
-        "summary": "Evaluate",
-        "operationId": "evaluate_api_v1_evaluate_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EvaluateRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Union_EvaluateData__NoneType__"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/models": {
-      "get": {
-        "tags": [
-          "assistant"
-        ],
-        "summary": "List Models",
-        "operationId": "list_models_api_v1_models_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_PublicModelsCatalog_"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/compatibility/check": {
-      "post": {
-        "tags": [
-          "compatibility"
-        ],
-        "summary": "Check Compatibility",
-        "description": "Checks the parts chosen for a build against each other. Needs no sign-in, like the stateless search.",
-        "operationId": "check_compatibility_api_v1_compatibility_check_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CompatibilityCheckRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Union_BuildCheck__NoneType__"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/compatibility/candidates": {
-      "post": {
-        "tags": [
-          "compatibility"
-        ],
-        "summary": "Check Candidates",
-        "description": "Tells, for each variant on offer for one slot, whether it fits the parts already chosen for the others.",
-        "operationId": "check_candidates_api_v1_compatibility_candidates_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CandidateCheckRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Union_CandidateVerdicts__NoneType__"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/compatibility/prebuilt-builds": {
-      "get": {
-        "tags": [
-          "compatibility"
-        ],
-        "summary": "Get Prebuilt Builds",
-        "description": "Returns prebuilt conflict-free PC configurations generated from catalog_db.",
-        "operationId": "get_prebuilt_builds_api_v1_compatibility_prebuilt_builds_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_list_dict_str__Any___"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/compatibility/optimize": {
-      "post": {
-        "tags": [
-          "compatibility"
-        ],
-        "summary": "Optimize Build",
-        "description": "Runs the deterministic PC optimizer live against the active catalog, honoring pinned slots.",
-        "operationId": "optimize_build_api_v1_compatibility_optimize_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/OptimizeBuildRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Union_OptimizeBuildResponse__NoneType__"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiResponse_Health_"
                 }
               }
             }
@@ -413,43 +39,64 @@
             "HTTPBearer": []
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ConversationCreateV1"
-              }
-            }
-          }
-        },
         "responses": {
           "201": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_ConversationViewV2_"
+                  "$ref": "#/components/schemas/ApiResponse_ConversationView_"
                 }
               }
             }
-          },
-          "401": {
-            "description": "Verified access token required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "List Conversations",
+        "description": "Most recently used first.",
+        "operationId": "list_conversations_api_v1_conversations_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Page"
             }
           },
-          "503": {
-            "description": "Stateful resources unavailable",
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/ApiResponse_Page_ConversationView__"
                 }
               }
             }
@@ -465,13 +112,16 @@
             }
           }
         }
-      },
+      }
+    },
+    "/api/v1/conversations/{conversation_id}/turns": {
       "get": {
         "tags": [
           "conversations"
         ],
-        "summary": "List Conversations",
-        "operationId": "list_conversations_api_v1_conversations_get",
+        "summary": "List Turns",
+        "description": "The latest turns, oldest first. For older ones, send the first `turn_no` as `before_turn_no`.",
+        "operationId": "list_turns_api_v1_conversations__conversation_id__turns_get",
         "security": [
           {
             "HTTPBearer": []
@@ -479,32 +129,43 @@
         ],
         "parameters": [
           {
-            "name": "limit",
-            "in": "query",
-            "required": false,
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
             "schema": {
-              "type": "integer",
-              "maximum": 100,
-              "minimum": 1,
-              "default": 20,
-              "title": "Limit"
+              "type": "string",
+              "format": "uuid",
+              "title": "Conversation Id"
             }
           },
           {
-            "name": "cursor",
+            "name": "before_turn_no",
             "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string",
-                  "maxLength": 36
+                  "type": "integer",
+                  "maximum": 9223372036854776000,
+                  "minimum": 1
                 },
                 {
                   "type": "null"
                 }
               ],
-              "title": "Cursor"
+              "title": "Before Turn No"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Size"
             }
           }
         ],
@@ -514,40 +175,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_PageV1_ConversationViewV2__"
+                  "$ref": "#/components/schemas/ApiResponse_Page_TurnView__"
                 }
               }
             }
-          },
-          "401": {
-            "description": "Verified access token required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Stateful resources unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
           },
           "422": {
             "description": "Validation Error",
@@ -563,829 +194,12 @@
       }
     },
     "/api/v1/conversations/{conversation_id}": {
-      "get": {
-        "tags": [
-          "conversations"
-        ],
-        "summary": "Get Conversation",
-        "operationId": "get_conversation_api_v1_conversations__conversation_id__get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "conversation_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Conversation Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_ConversationViewV2_"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Verified access token required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Stateful resources unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Missing or non-owned conversation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/conversations/{conversation_id}/messages": {
-      "get": {
-        "tags": [
-          "conversations"
-        ],
-        "summary": "List Messages",
-        "operationId": "list_messages_api_v1_conversations__conversation_id__messages_get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "conversation_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Conversation Id"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 100,
-              "minimum": 1,
-              "default": 20,
-              "title": "Limit"
-            }
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 36
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Cursor"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_PageV1_MessageViewV1__"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Verified access token required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Stateful resources unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/conversations/{conversation_id}/runs": {
-      "post": {
-        "tags": [
-          "conversations"
-        ],
-        "summary": "Submit Run",
-        "operationId": "submit_run_api_v1_conversations__conversation_id__runs_post",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "conversation_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Conversation Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TurnRequestV2Body"
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_RunViewV1_"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Verified access token required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Stateful resources unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/conversations/{conversation_id}/runs/{run_id}": {
-      "get": {
-        "tags": [
-          "conversations"
-        ],
-        "summary": "Get Run",
-        "operationId": "get_run_api_v1_conversations__conversation_id__runs__run_id__get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "conversation_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Conversation Id"
-            }
-          },
-          {
-            "name": "run_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Run Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_RunViewV1_"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Verified access token required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Stateful resources unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/conversations/{conversation_id}/runs/{run_id}/cancel": {
-      "post": {
-        "tags": [
-          "conversations"
-        ],
-        "summary": "Cancel Run",
-        "operationId": "cancel_run_api_v1_conversations__conversation_id__runs__run_id__cancel_post",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "conversation_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Conversation Id"
-            }
-          },
-          {
-            "name": "run_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Run Id"
-            }
-          }
-        ],
-        "responses": {
-          "202": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_RunViewV1_"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Verified access token required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Stateful resources unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/conversations/{conversation_id}/runs/{run_id}/result": {
-      "get": {
-        "tags": [
-          "conversations"
-        ],
-        "summary": "Get Run Result",
-        "operationId": "get_run_result_api_v1_conversations__conversation_id__runs__run_id__result_get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "conversation_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Conversation Id"
-            }
-          },
-          {
-            "name": "run_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Run Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Union_RunCompletedV2__RunErrorV1__"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Verified access token required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Stateful resources unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "202": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_NoneType_"
-                }
-              }
-            },
-            "description": "Accepted"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "410": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Gone"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/conversations/{conversation_id}/runs/{run_id}/events": {
-      "get": {
-        "tags": [
-          "conversations"
-        ],
-        "summary": "Run Events",
-        "operationId": "run_events_api_v1_conversations__conversation_id__runs__run_id__events_get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "conversation_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Conversation Id"
-            }
-          },
-          {
-            "name": "run_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Run Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "text/event-stream": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Verified access token required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Stateful resources unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "410": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Gone"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/memories": {
-      "get": {
-        "tags": [
-          "memory"
-        ],
-        "summary": "List Memories",
-        "operationId": "list_memories_api_v1_memories_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_list_MemoryEntry__"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Service Unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/memories/{key}": {
-      "put": {
-        "tags": [
-          "memory"
-        ],
-        "summary": "Save Memory",
-        "operationId": "save_memory_api_v1_memories__key__put",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "key",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9_-]{0,63}$",
-              "title": "Key"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MemoryInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_MemoryEntry_"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Service Unavailable"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
       "delete": {
         "tags": [
-          "memory"
+          "conversations"
         ],
-        "summary": "Forget Memory",
-        "operationId": "forget_memory_api_v1_memories__key__delete",
+        "summary": "Delete",
+        "operationId": "delete_api_v1_conversations__conversation_id__delete",
         "security": [
           {
             "HTTPBearer": []
@@ -1393,46 +207,71 @@
         ],
         "parameters": [
           {
-            "name": "key",
+            "name": "conversation_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "pattern": "^[a-z][a-z0-9_-]{0,63}$",
-              "title": "Key"
+              "format": "uuid",
+              "title": "Conversation Id"
             }
           }
         ],
         "responses": {
-          "200": {
-            "description": "Successful Response",
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_NoneType_"
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{conversation_id}/chat": {
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Send Message",
+        "description": "Events: `start`, any `searching` and `delta`s, then `completed` or `error`. Each `data` is the usual\nenvelope. On `searching`, drop the text shown so far: the answer starts after the last one.",
+        "operationId": "send_message_api_v1_conversations__conversation_id__chat_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Conversation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
               }
-            },
-            "description": "Unauthorized"
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Service Unavailable"
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -1450,16 +289,256 @@
   },
   "components": {
     "schemas": {
-      "AccessoryRequestV1": {
+      "Action": {
+        "type": "string",
+        "enum": [
+          "save_build",
+          "add_to_cart"
+        ]
+      },
+      "ApiResponse_ConversationView_": {
         "properties": {
-          "kind": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConversationView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
             "type": "string",
-            "enum": [
-              "OWNED",
-              "PINNED",
-              "RECOMMEND"
+            "title": "Message",
+            "default": "SUCCESS"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            },
+            "type": "array",
+            "title": "Errors",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "ApiResponse[ConversationView]"
+      },
+      "ApiResponse_Health_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Health"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "SUCCESS"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            },
+            "type": "array",
+            "title": "Errors",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "ApiResponse[Health]"
+      },
+      "ApiResponse_Page_ConversationView__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Page_ConversationView_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "SUCCESS"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            },
+            "type": "array",
+            "title": "Errors",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "ApiResponse[Page[ConversationView]]"
+      },
+      "ApiResponse_Page_TurnView__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Page_TurnView_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "SUCCESS"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            },
+            "type": "array",
+            "title": "Errors",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "ApiResponse[Page[TurnView]]"
+      },
+      "BuildCard": {
+        "properties": {
+          "build_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Build Id"
+          },
+          "version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Version Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
             "title": "Kind"
+          },
+          "budget": {
+            "type": "integer",
+            "title": "Budget"
+          },
+          "total_price": {
+            "type": "integer",
+            "title": "Total Price"
+          },
+          "current_total_price": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Total Price"
+          },
+          "over_budget_by": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Over Budget By"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "verdict": {
+            "type": "string",
+            "title": "Verdict"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/BuildPart"
+            },
+            "type": "array",
+            "title": "Parts"
+          },
+          "checks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "build_id",
+          "version_id",
+          "version",
+          "kind",
+          "budget",
+          "total_price",
+          "current_total_price",
+          "over_budget_by",
+          "available",
+          "verdict",
+          "score",
+          "parts",
+          "checks"
+        ],
+        "title": "BuildCard",
+        "description": "One version of a build as the backend returned it; never what the LLM wrote."
+      },
+      "BuildPart": {
+        "properties": {
+          "part_type": {
+            "type": "string",
+            "title": "Part Type"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
           },
           "variant_id": {
             "anyOf": [
@@ -1473,1318 +552,112 @@
             ],
             "title": "Variant Id"
           },
-          "quantity": {
-            "type": "integer",
-            "const": 1,
-            "title": "Quantity",
-            "default": 1
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "kind"
-        ],
-        "title": "AccessoryRequestV1"
-      },
-      "AccessoryType": {
-        "type": "string",
-        "enum": [
-          "MONITOR",
-          "MOUSE",
-          "KEYBOARD",
-          "HEADSET"
-        ],
-        "title": "AccessoryType"
-      },
-      "AnswerPresentationV1": {
-        "properties": {
-          "narrative": {
-            "type": "string",
-            "maxLength": 4000,
-            "minLength": 1,
-            "title": "Narrative"
-          },
-          "details": {
-            "items": {
-              "type": "string",
-              "minLength": 1
-            },
-            "type": "array",
-            "maxItems": 16,
-            "title": "Details"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "narrative"
-        ],
-        "title": "AnswerPresentationV1",
-        "description": "The answer split by who owns each part, derived from validated data and never by cutting text.\n\n``narrative`` is the validated, evidence-cited explanation. ``details`` are the canonical\nblocks that structured fields (cards, build) do not already carry. ``TurnResult.answer``\nstays the complete canonical text; a client that renders ``narrative`` + ``details`` next to\nthe structured products shows every validated fact exactly once."
-      },
-      "AnswerReason": {
-        "type": "string",
-        "enum": [
-          "NO_RESULTS",
-          "PRODUCT_FOUND_BUT_SPEC_MISSING",
-          "SOURCE_UNAVAILABLE",
-          "DEPENDENCY_UNAVAILABLE",
-          "SCOPED_EXHAUSTION",
-          "INCOMPLETE_SEARCH",
-          "FACT_UNKNOWN",
-          "FACT_CONFLICT"
-        ]
-      },
-      "ApiResponse_ConsultData_": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ConsultData"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "SUCCESS",
-            "examples": [
-              "SUCCESS"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ApiResponse[ConsultData]"
-      },
-      "ApiResponse_ConversationViewV2_": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ConversationViewV2"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "SUCCESS",
-            "examples": [
-              "SUCCESS"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ApiResponse[ConversationViewV2]"
-      },
-      "ApiResponse_EmbeddingResponseData_": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EmbeddingResponseData"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "SUCCESS",
-            "examples": [
-              "SUCCESS"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ApiResponse[EmbeddingResponseData]"
-      },
-      "ApiResponse_HealthData_": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/HealthData"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "SUCCESS",
-            "examples": [
-              "SUCCESS"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ApiResponse[HealthData]"
-      },
-      "ApiResponse_MemoryEntry_": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MemoryEntry"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "SUCCESS",
-            "examples": [
-              "SUCCESS"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ApiResponse[MemoryEntry]"
-      },
-      "ApiResponse_NoneType_": {
-        "properties": {
-          "data": {
-            "type": "null",
-            "title": "Data"
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "SUCCESS",
-            "examples": [
-              "SUCCESS"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ApiResponse[NoneType]"
-      },
-      "ApiResponse_PageV1_ConversationViewV2__": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PageV1_ConversationViewV2_"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "SUCCESS",
-            "examples": [
-              "SUCCESS"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ApiResponse[PageV1[ConversationViewV2]]"
-      },
-      "ApiResponse_PageV1_MessageViewV1__": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PageV1_MessageViewV1_"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "SUCCESS",
-            "examples": [
-              "SUCCESS"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ApiResponse[PageV1[MessageViewV1]]"
-      },
-      "ApiResponse_PublicModelsCatalog_": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PublicModelsCatalog"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "SUCCESS",
-            "examples": [
-              "SUCCESS"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ApiResponse[PublicModelsCatalog]"
-      },
-      "ApiResponse_RunViewV1_": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/RunViewV1"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "SUCCESS",
-            "examples": [
-              "SUCCESS"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ApiResponse[RunViewV1]"
-      },
-      "ApiResponse_SearchData_": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SearchData"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "SUCCESS",
-            "examples": [
-              "SUCCESS"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ApiResponse[SearchData]"
-      },
-      "ApiResponse_Union_BuildCheck__NoneType__": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/BuildCheck"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "SUCCESS",
-            "examples": [
-              "SUCCESS"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ApiResponse[Union[BuildCheck, NoneType]]"
-      },
-      "ApiResponse_Union_CandidateVerdicts__NoneType__": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/CandidateVerdicts"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "SUCCESS",
-            "examples": [
-              "SUCCESS"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ApiResponse[Union[CandidateVerdicts, NoneType]]"
-      },
-      "ApiResponse_Union_CompareData__NoneType__": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/CompareData"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "SUCCESS",
-            "examples": [
-              "SUCCESS"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ApiResponse[Union[CompareData, NoneType]]"
-      },
-      "ApiResponse_Union_EvaluateData__NoneType__": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EvaluateData"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "SUCCESS",
-            "examples": [
-              "SUCCESS"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ApiResponse[Union[EvaluateData, NoneType]]"
-      },
-      "ApiResponse_Union_OptimizeBuildResponse__NoneType__": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/OptimizeBuildResponse"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "SUCCESS",
-            "examples": [
-              "SUCCESS"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ApiResponse[Union[OptimizeBuildResponse, NoneType]]"
-      },
-      "ApiResponse_Union_RunCompletedV2__RunErrorV1__": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/RunCompletedV2"
-              },
-              {
-                "$ref": "#/components/schemas/RunErrorV1"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Data"
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "SUCCESS",
-            "examples": [
-              "SUCCESS"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ApiResponse[Union[RunCompletedV2, RunErrorV1]]"
-      },
-      "ApiResponse_list_MemoryEntry__": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/MemoryEntry"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Data"
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "SUCCESS",
-            "examples": [
-              "SUCCESS"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ApiResponse[list[MemoryEntry]]"
-      },
-      "ApiResponse_list_dict_str__Any___": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Data"
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "SUCCESS",
-            "examples": [
-              "SUCCESS"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ApiResponse[list[dict[str, Any]]]"
-      },
-      "BudgetScope": {
-        "type": "string",
-        "enum": [
-          "BUILD_PC",
-          "FULL_SETUP"
-        ],
-        "title": "BudgetScope"
-      },
-      "BuildCheck": {
-        "properties": {
-          "overall": {
-            "$ref": "#/components/schemas/CheckStatus"
-          },
-          "results": {
-            "items": {
-              "$ref": "#/components/schemas/RuleResult"
-            },
-            "type": "array",
-            "title": "Results"
-          },
-          "power": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/WattageReport"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "type": "object",
-        "required": [
-          "overall",
-          "results"
-        ],
-        "title": "BuildCheck"
-      },
-      "BuildObjective": {
-        "type": "string",
-        "enum": [
-          "PERFORMANCE",
-          "BALANCED",
-          "UPGRADE_FRIENDLY"
-        ],
-        "title": "BuildObjective",
-        "description": "Specific optimization objectives yielding distinct build variations."
-      },
-      "CandidateCheckRequest": {
-        "properties": {
-          "slots": {
-            "additionalProperties": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "type": "object",
-            "maxProperties": 16,
-            "title": "Slots"
-          },
-          "slot": {
-            "type": "string",
-            "title": "Slot"
-          },
-          "candidates": {
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "type": "array",
-            "maxItems": 100,
-            "title": "Candidates"
-          }
-        },
-        "type": "object",
-        "required": [
-          "slots",
-          "slot",
-          "candidates"
-        ],
-        "title": "CandidateCheckRequest",
-        "description": "The parts already chosen, the slot being picked for, and the variants on offer for it."
-      },
-      "CandidateStatus": {
-        "type": "string",
-        "enum": [
-          "COMPATIBLE",
-          "INCOMPATIBLE",
-          "UNKNOWN"
-        ],
-        "title": "CandidateStatus"
-      },
-      "CandidateVerdicts": {
-        "properties": {
-          "verdicts": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/CandidateStatus"
-            },
-            "propertyNames": {
-              "format": "uuid"
-            },
-            "type": "object",
-            "title": "Verdicts"
-          }
-        },
-        "type": "object",
-        "required": [
-          "verdicts"
-        ],
-        "title": "CandidateVerdicts"
-      },
-      "CheckStatus": {
-        "type": "string",
-        "enum": [
-          "OK",
-          "WARNING",
-          "UNKNOWN",
-          "INCOMPATIBLE"
-        ],
-        "title": "CheckStatus"
-      },
-      "ClarificationItemV1": {
-        "properties": {
-          "item_index": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Item Index"
-          },
-          "reason": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Reason"
-          },
-          "options": {
-            "items": {
-              "$ref": "#/components/schemas/ClarificationOptionV1"
-            },
-            "type": "array",
-            "maxItems": 20,
-            "title": "Options"
-          },
-          "quantity_amount": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Quantity Amount"
-          },
-          "unit_options": {
-            "items": {
-              "type": "string",
-              "enum": [
-                "VND",
-                "GB",
-                "TB",
-                "GiB",
-                "TiB",
-                "W",
-                "FPS"
-              ]
-            },
-            "type": "array",
-            "maxItems": 7,
-            "title": "Unit Options"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "item_index",
-          "reason"
-        ],
-        "title": "ClarificationItemV1"
-      },
-      "ClarificationOptionV1": {
-        "properties": {
-          "variant_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Variant Id"
-          },
-          "sku": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Sku"
-          },
           "name": {
             "type": "string",
-            "minLength": 1,
             "title": "Name"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "variant_id",
-          "sku",
-          "name"
-        ],
-        "title": "ClarificationOptionV1"
-      },
-      "ClarificationReplyV1": {
-        "properties": {
-          "pending_message_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Pending Message Id"
           },
-          "selections": {
-            "items": {
-              "$ref": "#/components/schemas/ClarificationSelectionV1"
-            },
-            "type": "array",
-            "maxItems": 100,
-            "minItems": 1,
-            "title": "Selections"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "pending_message_id",
-          "selections"
-        ],
-        "title": "ClarificationReplyV1"
-      },
-      "ClarificationSelectionV1": {
-        "properties": {
-          "item_index": {
+          "quantity": {
             "type": "integer",
-            "minimum": 0.0,
-            "title": "Item Index"
+            "title": "Quantity"
           },
-          "variant_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Variant Id"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "item_index",
-          "variant_id"
-        ],
-        "title": "ClarificationSelectionV1"
-      },
-      "CompareData": {
-        "properties": {
-          "products": {
-            "items": {
-              "$ref": "#/components/schemas/ProductComparison"
-            },
-            "type": "array",
-            "title": "Products"
+          "unit_price": {
+            "type": "integer",
+            "title": "Unit Price"
           },
-          "answer": {
-            "type": "string",
-            "title": "Answer"
-          }
-        },
-        "type": "object",
-        "required": [
-          "answer"
-        ],
-        "title": "CompareData"
-      },
-      "CompareRequest": {
-        "properties": {
-          "product_ids": {
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "type": "array",
-            "maxItems": 5,
-            "minItems": 2,
-            "title": "Product Ids"
-          },
-          "question": {
+          "current_unit_price": {
             "anyOf": [
               {
-                "type": "string",
-                "maxLength": 1000
+                "type": "integer"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Question"
-          }
-        },
-        "type": "object",
-        "required": [
-          "product_ids"
-        ],
-        "title": "CompareRequest"
-      },
-      "CompatibilityCheckRequest": {
-        "properties": {
-          "slots": {
-            "additionalProperties": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "type": "object",
-            "maxProperties": 16,
-            "title": "Slots"
-          }
-        },
-        "type": "object",
-        "required": [
-          "slots"
-        ],
-        "title": "CompatibilityCheckRequest",
-        "description": "The variant chosen for each slot; slots that are not hardware (monitor, mouse...) have nothing to check."
-      },
-      "ComponentCategory": {
-        "type": "string",
-        "enum": [
-          "CPU",
-          "MAINBOARD",
-          "RAM",
-          "GPU",
-          "PSU",
-          "CASE",
-          "COOLER",
-          "STORAGE"
-        ],
-        "title": "ComponentCategory"
-      },
-      "ConsultData": {
-        "properties": {
-          "query": {
-            "type": "string",
-            "title": "Query"
+            "title": "Current Unit Price"
           },
-          "answer": {
-            "type": "string",
-            "title": "Answer"
+          "owned": {
+            "type": "boolean",
+            "title": "Owned"
           },
-          "products": {
-            "items": {
-              "$ref": "#/components/schemas/ProductCard"
-            },
-            "type": "array",
-            "title": "Products"
+          "available": {
+            "type": "boolean",
+            "title": "Available"
           }
         },
         "type": "object",
         "required": [
-          "query",
-          "answer"
+          "part_type",
+          "product_id",
+          "variant_id",
+          "name",
+          "quantity",
+          "unit_price",
+          "owned",
+          "available"
         ],
-        "title": "ConsultData"
+        "title": "BuildPart"
       },
-      "ConsultRequest": {
+      "ChatRequest": {
         "properties": {
-          "query": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "message": {
             "type": "string",
             "maxLength": 4000,
             "minLength": 1,
-            "title": "Query"
-          },
-          "limit": {
-            "type": "integer",
-            "maximum": 20.0,
-            "minimum": 1.0,
-            "title": "Limit",
-            "default": 5
+            "title": "Message"
           }
         },
         "type": "object",
         "required": [
-          "query"
+          "request_id",
+          "message"
         ],
-        "title": "ConsultRequest"
+        "title": "ChatRequest"
       },
-      "ConversationCreateV1": {
+      "ConversationView": {
         "properties": {
-          "title": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Title"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "title": "ConversationCreateV1"
-      },
-      "ConversationViewV2": {
-        "properties": {
-          "conversation_id": {
+          "id": {
             "type": "string",
             "format": "uuid",
-            "title": "Conversation Id"
-          },
-          "readiness": {
-            "type": "string",
-            "enum": [
-              "INITIALIZING",
-              "READY"
-            ],
-            "title": "Readiness"
-          },
-          "revision": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Revision"
+            "title": "Id"
           },
           "title": {
             "anyOf": [
               {
-                "type": "string",
-                "minLength": 1
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
             "title": "Title"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
           },
           "updated_at": {
             "type": "string",
             "format": "date-time",
             "title": "Updated At"
-          },
-          "state": {
-            "$ref": "#/components/schemas/PublicConsultationV1"
-          },
-          "build": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PublicBuildV1"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "clarification": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PublicClarificationV1"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "task_clarification": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PublicTaskClarificationV1"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "schema_version": {
-            "type": "integer",
-            "const": 2,
-            "title": "Schema Version",
-            "default": 2
-          },
-          "flexible": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PublicFlexibleStateV2"
-              },
-              {
-                "type": "null"
-              }
-            ]
           }
         },
-        "additionalProperties": false,
         "type": "object",
         "required": [
-          "conversation_id",
-          "readiness",
-          "revision",
+          "id",
           "title",
-          "updated_at",
-          "state"
+          "created_at",
+          "updated_at"
         ],
-        "title": "ConversationViewV2"
-      },
-      "DraftPendingCommandV2": {
-        "properties": {
-          "target": {
-            "type": "string",
-            "enum": [
-              "REQUIREMENTS",
-              "TASKS",
-              "CLARIFICATION"
-            ],
-            "title": "Target"
-          },
-          "action": {
-            "type": "string",
-            "enum": [
-              "REPLACE",
-              "DISCARD"
-            ],
-            "title": "Action"
-          },
-          "pending_message_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Pending Message Id"
-          },
-          "constraints_revision": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Constraints Revision"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "target",
-          "action",
-          "pending_message_id",
-          "constraints_revision"
-        ],
-        "title": "DraftPendingCommandV2"
-      },
-      "EmbeddingItem": {
-        "properties": {
-          "index": {
-            "type": "integer",
-            "title": "Index"
-          },
-          "embedding": {
-            "items": {
-              "type": "number"
-            },
-            "type": "array",
-            "title": "Embedding"
-          }
-        },
-        "type": "object",
-        "required": [
-          "index",
-          "embedding"
-        ],
-        "title": "EmbeddingItem"
-      },
-      "EmbeddingRequest": {
-        "properties": {
-          "model": {
-            "type": "string",
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "Model",
-            "default": "BAAI/bge-m3"
-          },
-          "input": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            ],
-            "title": "Input"
-          }
-        },
-        "type": "object",
-        "required": [
-          "input"
-        ],
-        "title": "EmbeddingRequest"
-      },
-      "EmbeddingResponseData": {
-        "properties": {
-          "model": {
-            "type": "string",
-            "title": "Model"
-          },
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/EmbeddingItem"
-            },
-            "type": "array",
-            "title": "Data"
-          },
-          "embedding": {
-            "items": {
-              "type": "number"
-            },
-            "type": "array",
-            "title": "Embedding"
-          },
-          "device": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Device"
-          },
-          "latency_ms": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Latency Ms"
-          }
-        },
-        "type": "object",
-        "required": [
-          "model",
-          "data",
-          "embedding"
-        ],
-        "title": "EmbeddingResponseData"
+        "title": "ConversationView"
       },
       "ErrorDetail": {
         "properties": {
-          "code": {
-            "type": "string",
-            "title": "Code"
-          },
-          "message": {
-            "type": "string",
-            "title": "Message"
-          },
           "field": {
             "anyOf": [
               {
@@ -2795,93 +668,17 @@
               }
             ],
             "title": "Field"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
           }
         },
         "type": "object",
         "required": [
-          "code",
           "message"
         ],
         "title": "ErrorDetail"
-      },
-      "ErrorResponse": {
-        "properties": {
-          "data": {
-            "type": "null",
-            "title": "Data"
-          },
-          "message": {
-            "$ref": "#/components/schemas/ResponseMessage",
-            "description": "Static frontend mapping key; request-specific details belong in errors",
-            "default": "INTERNAL_SERVER_ERROR",
-            "examples": [
-              "VALIDATION_ERROR"
-            ]
-          },
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ErrorDetail"
-            },
-            "type": "array",
-            "title": "Errors"
-          }
-        },
-        "type": "object",
-        "title": "ErrorResponse"
-      },
-      "EvaluateData": {
-        "properties": {
-          "product": {
-            "$ref": "#/components/schemas/ProductCard"
-          },
-          "answer": {
-            "type": "string",
-            "title": "Answer"
-          }
-        },
-        "type": "object",
-        "required": [
-          "product",
-          "answer"
-        ],
-        "title": "EvaluateData"
-      },
-      "EvaluateRequest": {
-        "properties": {
-          "product_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Product Id"
-          },
-          "question": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 1000
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Question"
-          }
-        },
-        "type": "object",
-        "required": [
-          "product_id"
-        ],
-        "title": "EvaluateRequest"
-      },
-      "FinalOutcome": {
-        "type": "string",
-        "enum": [
-          "ANSWERED",
-          "BUILT",
-          "INFEASIBLE",
-          "SEARCH_INCOMPLETE",
-          "INSUFFICIENT_EVIDENCE",
-          "DEPENDENCY_UNAVAILABLE"
-        ]
       },
       "HTTPValidationError": {
         "properties": {
@@ -2896,2217 +693,358 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
-      "HealthData": {
+      "Health": {
         "properties": {
           "status": {
             "type": "string",
-            "const": "ok",
-            "title": "Status"
+            "const": "UP",
+            "title": "Status",
+            "default": "UP"
           }
         },
         "type": "object",
-        "required": [
-          "status"
-        ],
-        "title": "HealthData"
+        "title": "Health"
       },
-      "MemoryEntry": {
+      "Offer": {
         "properties": {
-          "kind": {
-            "$ref": "#/components/schemas/MemoryKind"
-          },
-          "content": {
+          "id": {
             "type": "string",
-            "maxLength": 400,
-            "minLength": 1,
-            "title": "Content"
+            "format": "uuid",
+            "title": "Id"
           },
-          "key": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_-]{0,63}$",
-            "title": "Key"
+          "action": {
+            "$ref": "#/components/schemas/Action"
           },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At"
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id"
           },
-          "expires_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Expires At"
+          "version_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Id"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OfferItem"
+            },
+            "type": "array",
+            "title": "Items",
+            "default": []
+          },
+          "total_price": {
+            "type": "integer",
+            "title": "Total Price"
+          },
+          "owned": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Owned",
+            "default": []
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict"
+          },
+          "checks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Checks",
+            "default": []
           }
         },
-        "additionalProperties": false,
         "type": "object",
         "required": [
-          "kind",
-          "content",
-          "key",
-          "updated_at",
-          "expires_at"
+          "id",
+          "action",
+          "total_price"
         ],
-        "title": "MemoryEntry"
+        "title": "Offer",
+        "description": "A card with a button. Everything on it comes from the backend, never from what the LLM wrote. The\nwebsite carries it out with the customer's own token: a build is saved by `build_id` and `version_id`,\n`items` go to the cart with `id` as the idempotency key and `total_price` as the expected total."
       },
-      "MemoryInput": {
+      "OfferItem": {
         "properties": {
-          "kind": {
-            "$ref": "#/components/schemas/MemoryKind"
-          },
-          "content": {
+          "product_id": {
             "type": "string",
-            "maxLength": 400,
-            "minLength": 1,
-            "title": "Content"
+            "format": "uuid",
+            "title": "Product Id"
+          },
+          "variant_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Variant Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "unit_price": {
+            "type": "integer",
+            "title": "Unit Price"
           }
         },
-        "additionalProperties": false,
         "type": "object",
         "required": [
-          "kind",
-          "content"
+          "product_id",
+          "variant_id",
+          "name",
+          "quantity",
+          "unit_price"
         ],
-        "title": "MemoryInput"
+        "title": "OfferItem"
       },
-      "MemoryKind": {
+      "Page_ConversationView_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationView"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "has_more": {
+            "type": "boolean",
+            "title": "Has More"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "title": "Page[ConversationView]"
+      },
+      "Page_TurnView_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TurnView"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "has_more": {
+            "type": "boolean",
+            "title": "Has More"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "title": "Page[TurnView]"
+      },
+      "ProductCard": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          },
+          "price_from": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price From"
+          },
+          "price_to": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price To"
+          },
+          "in_stock": {
+            "type": "boolean",
+            "title": "In Stock"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "image_url",
+          "price_from",
+          "price_to",
+          "in_stock"
+        ],
+        "title": "ProductCard",
+        "description": "What the shop returned about a product when it was looked up; never what the LLM wrote."
+      },
+      "TurnStatus": {
         "type": "string",
         "enum": [
-          "PREFERENCE",
-          "OWNED_CONTEXT"
+          "running",
+          "completed",
+          "failed",
+          "awaiting_confirmation"
         ],
-        "title": "MemoryKind"
+        "title": "TurnStatus"
       },
-      "MessageViewV1": {
+      "TurnView": {
         "properties": {
-          "message_id": {
+          "id": {
             "type": "string",
             "format": "uuid",
-            "title": "Message Id"
+            "title": "Id"
           },
-          "run_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Run Id"
-          },
-          "sequence": {
+          "turn_no": {
             "type": "integer",
-            "minimum": 1.0,
-            "title": "Sequence"
+            "title": "Turn No"
           },
-          "role": {
+          "status": {
+            "$ref": "#/components/schemas/TurnStatus"
+          },
+          "user_text": {
             "type": "string",
-            "enum": [
-              "user",
-              "assistant"
+            "title": "User Text"
+          },
+          "assistant_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Role"
+            "title": "Assistant Text"
           },
-          "content": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Content"
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/ProductCard"
+            },
+            "type": "array",
+            "title": "Products"
+          },
+          "builds": {
+            "items": {
+              "$ref": "#/components/schemas/BuildCard"
+            },
+            "type": "array",
+            "title": "Builds"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/Offer"
+            },
+            "type": "array",
+            "title": "Offers"
           },
           "created_at": {
             "type": "string",
             "format": "date-time",
             "title": "Created At"
           },
-          "selected_product_ids": {
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "type": "array",
-            "maxItems": 5,
-            "title": "Selected Product Ids"
-          },
-          "products": {
-            "items": {
-              "$ref": "#/components/schemas/ProductCard"
-            },
-            "type": "array",
-            "title": "Products"
-          },
-          "presentation": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AnswerPresentationV1"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "message_id",
-          "run_id",
-          "sequence",
-          "role",
-          "content",
-          "created_at"
-        ],
-        "title": "MessageViewV1"
-      },
-      "OptimizeBuildRequest": {
-        "properties": {
-          "budget_vnd": {
-            "type": "integer",
-            "maximum": 500000000.0,
-            "minimum": 5000000.0,
-            "title": "Budget Vnd"
-          },
-          "use_case": {
-            "$ref": "#/components/schemas/UseCaseProfile",
-            "default": "GAMING_1440P"
-          },
-          "secondary_use_case": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/UseCaseProfile"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "secondary_use_case_weight": {
-            "type": "number",
-            "maximum": 0.5,
-            "minimum": 0.0,
-            "title": "Secondary Use Case Weight",
-            "default": 0.3
-          },
-          "objective": {
-            "$ref": "#/components/schemas/BuildObjective",
-            "default": "BALANCED"
-          },
-          "pinned_slots": {
-            "additionalProperties": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "type": "object",
-            "maxProperties": 8,
-            "title": "Pinned Slots"
-          }
-        },
-        "type": "object",
-        "required": [
-          "budget_vnd"
-        ],
-        "title": "OptimizeBuildRequest"
-      },
-      "OptimizeBuildResponse": {
-        "properties": {
-          "selection": {
-            "additionalProperties": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "type": "object",
-            "title": "Selection"
-          },
-          "total_price": {
-            "type": "integer",
-            "title": "Total Price"
-          },
-          "score": {
-            "type": "number",
-            "title": "Score"
-          },
-          "use_case": {
-            "$ref": "#/components/schemas/UseCaseProfile"
-          },
-          "objective": {
-            "$ref": "#/components/schemas/BuildObjective"
-          },
-          "compatibility_status": {
-            "type": "string",
-            "title": "Compatibility Status"
-          }
-        },
-        "type": "object",
-        "required": [
-          "selection",
-          "total_price",
-          "score",
-          "use_case",
-          "objective",
-          "compatibility_status"
-        ],
-        "title": "OptimizeBuildResponse"
-      },
-      "OwnedPartRefV1": {
-        "properties": {
-          "variant_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Variant Id"
-          },
-          "exclude_from_budget": {
-            "type": "boolean",
-            "const": true,
-            "title": "Exclude From Budget",
-            "default": true
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "variant_id"
-        ],
-        "title": "OwnedPartRefV1"
-      },
-      "PageV1_ConversationViewV2_": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/ConversationViewV2"
-            },
-            "type": "array",
-            "title": "Items"
-          },
-          "next_cursor": {
+          "completed_at": {
             "anyOf": [
               {
                 "type": "string",
-                "minLength": 1
+                "format": "date-time"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Next Cursor"
+            "title": "Completed At"
           }
         },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "items"
-        ],
-        "title": "PageV1[ConversationViewV2]"
-      },
-      "PageV1_MessageViewV1_": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/MessageViewV1"
-            },
-            "type": "array",
-            "title": "Items"
-          },
-          "next_cursor": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next Cursor"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "items"
-        ],
-        "title": "PageV1[MessageViewV1]"
-      },
-      "PendingCommandV2": {
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/DraftPendingCommandV2"
-          },
-          {
-            "$ref": "#/components/schemas/ProposalPendingCommandV2"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "target",
-          "mapping": {
-            "CLARIFICATION": "#/components/schemas/DraftPendingCommandV2",
-            "PROPOSAL": "#/components/schemas/ProposalPendingCommandV2",
-            "REQUIREMENTS": "#/components/schemas/DraftPendingCommandV2",
-            "TASKS": "#/components/schemas/DraftPendingCommandV2"
-          }
-        }
-      },
-      "PinnedPartRefV1": {
-        "properties": {
-          "variant_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Variant Id"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "variant_id"
-        ],
-        "title": "PinnedPartRefV1"
-      },
-      "ProductCard": {
-        "properties": {
-          "id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "seo_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Seo Name"
-          },
-          "list_price": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "List Price"
-          },
-          "image_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Image Url"
-          },
-          "status": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Status"
-          },
-          "in_stock": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "In Stock"
-          },
-          "category_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Category Id"
-          },
-          "specifications": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Specifications"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "title": "ProductCard"
-      },
-      "ProductComparison": {
-        "properties": {
-          "product_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Product Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "list_price": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "List Price"
-          },
-          "image_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Image Url"
-          },
-          "specifications": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Specifications"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          },
-          "status": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Status"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "title": "ProductComparison"
-      },
-      "ProposalConfirmation": {
-        "properties": {
-          "schema_version": {
-            "type": "integer",
-            "maximum": 2.0,
-            "minimum": 2.0,
-            "title": "Schema Version",
-            "default": 2
-          },
-          "proposal_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Proposal Id"
-          },
-          "proposal_hash": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "Proposal Hash"
-          },
-          "target_revision": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Target Revision"
-          },
-          "base_requirements_hash": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "Base Requirements Hash"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "proposal_id",
-          "proposal_hash",
-          "target_revision",
-          "base_requirements_hash"
-        ],
-        "title": "ProposalConfirmation"
-      },
-      "ProposalPendingCommandV2": {
-        "properties": {
-          "schema_version": {
-            "type": "integer",
-            "maximum": 2.0,
-            "minimum": 2.0,
-            "title": "Schema Version",
-            "default": 2
-          },
-          "proposal_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Proposal Id"
-          },
-          "proposal_hash": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "Proposal Hash"
-          },
-          "target_revision": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Target Revision"
-          },
-          "base_requirements_hash": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "Base Requirements Hash"
-          },
-          "target": {
-            "type": "string",
-            "const": "PROPOSAL",
-            "title": "Target"
-          },
-          "action": {
-            "type": "string",
-            "enum": [
-              "REPLACE",
-              "DISCARD"
-            ],
-            "title": "Action"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "proposal_id",
-          "proposal_hash",
-          "target_revision",
-          "base_requirements_hash",
-          "target",
-          "action"
-        ],
-        "title": "ProposalPendingCommandV2"
-      },
-      "PublicBuildPartV1": {
-        "properties": {
-          "slot": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ComponentCategory"
-              },
-              {
-                "$ref": "#/components/schemas/AccessoryType"
-              }
-            ],
-            "title": "Slot"
-          },
-          "variant_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Variant Id"
-          },
-          "synthetic_kind": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "INTEGRATED_GPU",
-                  "STOCK_COOLER"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Synthetic Kind"
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Name"
-          },
-          "spending_vnd": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Spending Vnd"
-          },
-          "is_owned": {
-            "type": "boolean",
-            "title": "Is Owned",
-            "default": false
-          },
-          "is_pinned": {
-            "type": "boolean",
-            "title": "Is Pinned",
-            "default": false
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "slot",
-          "variant_id",
-          "name",
-          "spending_vnd"
-        ],
-        "title": "PublicBuildPartV1"
-      },
-      "PublicBuildV1": {
-        "properties": {
-          "objective": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/BuildObjective"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "ranking_status": {
-            "$ref": "#/components/schemas/RankingStatus",
-            "default": "RANKED"
-          },
-          "parts": {
-            "items": {
-              "$ref": "#/components/schemas/PublicBuildPartV1"
-            },
-            "type": "array",
-            "minItems": 1,
-            "title": "Parts"
-          },
-          "total_spending_vnd": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Total Spending Vnd"
-          },
-          "stale": {
-            "type": "boolean",
-            "title": "Stale"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "objective",
-          "parts",
-          "total_spending_vnd",
-          "stale"
-        ],
-        "title": "PublicBuildV1"
-      },
-      "PublicClarificationV1": {
-        "properties": {
-          "pending_message_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Pending Message Id"
-          },
-          "constraints_revision": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Constraints Revision"
-          },
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/ClarificationItemV1"
-            },
-            "type": "array",
-            "maxItems": 100,
-            "minItems": 1,
-            "title": "Items"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "pending_message_id",
-          "constraints_revision",
-          "items"
-        ],
-        "title": "PublicClarificationV1"
-      },
-      "PublicConsultationV1": {
-        "properties": {
-          "budget_scope": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/BudgetScope"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "target_budget_vnd": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Target Budget Vnd"
-          },
-          "accessory_budget_vnd": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Accessory Budget Vnd"
-          },
-          "use_case": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/UseCaseProfile"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "target_resolution": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ResolutionTier"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "target_fps": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Target Fps"
-          },
-          "preferred_gpu_brand": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Preferred Gpu Brand"
-          },
-          "preferred_cpu_brand": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Preferred Cpu Brand"
-          },
-          "form_factor_preference": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Form Factor Preference"
-          },
-          "owned_parts": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/OwnedPartRefV1"
-            },
-            "propertyNames": {
-              "$ref": "#/components/schemas/ComponentCategory"
-            },
-            "type": "object",
-            "title": "Owned Parts"
-          },
-          "pinned_parts": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/PinnedPartRefV1"
-            },
-            "propertyNames": {
-              "$ref": "#/components/schemas/ComponentCategory"
-            },
-            "type": "object",
-            "title": "Pinned Parts"
-          },
-          "accessories": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/AccessoryRequestV1"
-            },
-            "propertyNames": {
-              "$ref": "#/components/schemas/AccessoryType"
-            },
-            "type": "object",
-            "title": "Accessories"
-          },
-          "build_stale": {
-            "type": "boolean",
-            "title": "Build Stale"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "budget_scope",
-          "target_budget_vnd",
-          "accessory_budget_vnd",
-          "use_case",
-          "target_resolution",
-          "target_fps",
-          "preferred_gpu_brand",
-          "preferred_cpu_brand",
-          "form_factor_preference",
-          "owned_parts",
-          "pinned_parts",
-          "accessories",
-          "build_stale"
-        ],
-        "title": "PublicConsultationV1"
-      },
-      "PublicFlexibleStateV2": {
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "COMPLETED",
-              "UNRESOLVED",
-              "WAITING_INPUT",
-              "DISCARDED"
-            ],
-            "title": "Status"
-          },
-          "task_message": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Task Message"
-          },
-          "task_message_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Task Message Id"
-          },
-          "constraints_revision": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Constraints Revision"
-          },
-          "answer": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Answer"
-          },
-          "task_outcomes": {
-            "items": {
-              "$ref": "#/components/schemas/PublicTaskOutcomeV2"
-            },
-            "type": "array",
-            "maxItems": 8,
-            "title": "Task Outcomes"
-          },
-          "proposal": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PublicProposalV2"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "clarification": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PublicClarificationV1"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "task_clarification": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PublicTaskClarificationV1"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "missing_fields": {
-            "items": {
-              "type": "string",
-              "minLength": 1
-            },
-            "type": "array",
-            "maxItems": 20,
-            "title": "Missing Fields"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "status",
-          "task_message",
-          "task_message_id",
-          "constraints_revision",
-          "answer",
-          "task_outcomes"
-        ],
-        "title": "PublicFlexibleStateV2"
-      },
-      "PublicModelInfo": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "label": {
-            "type": "string",
-            "title": "Label"
-          },
-          "provider": {
-            "type": "string",
-            "enum": [
-              "gemini",
-              "openai",
-              "qwen"
-            ],
-            "title": "Provider"
-          },
-          "supported_thinking_modes": {
-            "items": {
-              "$ref": "#/components/schemas/ThinkingMode"
-            },
-            "type": "array",
-            "title": "Supported Thinking Modes"
-          },
-          "default_thinking_mode": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ThinkingMode"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "is_default": {
-            "type": "boolean",
-            "title": "Is Default",
-            "default": false
-          }
-        },
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "id",
-          "label",
-          "provider"
-        ],
-        "title": "PublicModelInfo",
-        "description": "Public UI-safe projection of an enabled model."
-      },
-      "PublicModelsCatalog": {
-        "properties": {
-          "default_model_id": {
-            "type": "string",
-            "title": "Default Model Id"
-          },
-          "models": {
-            "items": {
-              "$ref": "#/components/schemas/PublicModelInfo"
-            },
-            "type": "array",
-            "minItems": 1,
-            "title": "Models"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "default_model_id",
-          "models"
-        ],
-        "title": "PublicModelsCatalog"
-      },
-      "PublicProposalChangeV2": {
-        "properties": {
-          "target": {
-            "type": "string",
-            "enum": [
-              "REQUIREMENT",
-              "GOAL",
-              "RESOURCE"
-            ],
-            "title": "Target"
-          },
-          "operation": {
-            "type": "string",
-            "enum": [
-              "SET",
-              "CLEAR"
-            ],
-            "title": "Operation"
-          },
-          "item_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Item Id"
-          },
-          "subject": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "SETUP",
-                  "WORKLOAD"
-                ]
-              },
-              {
-                "$ref": "#/components/schemas/ComponentCategory"
-              },
-              {
-                "$ref": "#/components/schemas/AccessoryType"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Subject"
-          },
-          "predicate": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Predicate"
-          },
-          "operator": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "EQ",
-                  "GTE",
-                  "LTE",
-                  "NEQ"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Operator"
-          },
-          "strength": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "HARD",
-                  "SOFT"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Strength"
-          },
-          "value": {
-            "anyOf": [
-              {
-                "oneOf": [
-                  {
-                    "$ref": "#/components/schemas/QuantityValue"
-                  },
-                  {
-                    "$ref": "#/components/schemas/TextValue"
-                  },
-                  {
-                    "$ref": "#/components/schemas/ReferenceValue"
-                  }
-                ],
-                "discriminator": {
-                  "propertyName": "kind",
-                  "mapping": {
-                    "QUANTITY": "#/components/schemas/QuantityValue",
-                    "REFERENCE": "#/components/schemas/ReferenceValue",
-                    "TEXT": "#/components/schemas/TextValue"
-                  }
-                }
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Value"
-          },
-          "variant_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Variant Id"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "target",
-          "operation",
-          "item_id"
-        ],
-        "title": "PublicProposalChangeV2"
-      },
-      "PublicProposalV2": {
-        "properties": {
-          "proposal_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Proposal Id"
-          },
-          "proposal_hash": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "Proposal Hash"
-          },
-          "target_revision": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Target Revision"
-          },
-          "base_requirements_hash": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "Base Requirements Hash"
-          },
-          "changes": {
-            "items": {
-              "$ref": "#/components/schemas/PublicProposalChangeV2"
-            },
-            "type": "array",
-            "maxItems": 180,
-            "minItems": 1,
-            "title": "Changes"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "proposal_id",
-          "proposal_hash",
-          "target_revision",
-          "base_requirements_hash",
-          "changes"
-        ],
-        "title": "PublicProposalV2"
-      },
-      "PublicTaskClarificationV1": {
-        "properties": {
-          "pending_message_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Pending Message Id"
-          },
-          "constraints_revision": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Constraints Revision"
-          },
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/TaskClarificationItemV1"
-            },
-            "type": "array",
-            "maxItems": 40,
-            "minItems": 1,
-            "title": "Items"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "pending_message_id",
-          "constraints_revision",
-          "items"
-        ],
-        "title": "PublicTaskClarificationV1"
-      },
-      "PublicTaskOutcomeV2": {
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "BUILD",
-              "COMPARE",
-              "ANSWER",
-              "EXPLAIN_SAVED_BUILD"
-            ],
-            "title": "Kind"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "COMPLETED",
-              "UNRESOLVED"
-            ],
-            "title": "Status"
-          },
-          "outcome": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FinalOutcome"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AnswerReason"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "kind",
-          "status"
-        ],
-        "title": "PublicTaskOutcomeV2"
-      },
-      "QuantityValue": {
-        "properties": {
-          "kind": {
-            "type": "string",
-            "const": "QUANTITY",
-            "title": "Kind",
-            "default": "QUANTITY"
-          },
-          "amount": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Amount"
-          },
-          "unit": {
-            "type": "string",
-            "enum": [
-              "VND",
-              "GB",
-              "TB",
-              "GiB",
-              "TiB",
-              "W",
-              "FPS"
-            ],
-            "title": "Unit"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "amount",
-          "unit"
-        ],
-        "title": "QuantityValue"
-      },
-      "RankingStatus": {
-        "type": "string",
-        "enum": [
-          "RANKED",
-          "UNRANKED"
-        ],
-        "title": "RankingStatus"
-      },
-      "ReferenceValue": {
-        "properties": {
-          "kind": {
-            "type": "string",
-            "const": "REFERENCE",
-            "title": "Kind",
-            "default": "REFERENCE"
-          },
-          "variant_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Variant Id"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "variant_id"
-        ],
-        "title": "ReferenceValue"
-      },
-      "ResolutionTier": {
-        "type": "string",
-        "enum": [
-          "1080P",
-          "1440P",
-          "4K"
-        ],
-        "title": "ResolutionTier"
-      },
-      "ResponseMessage": {
-        "type": "string",
-        "enum": [
-          "SUCCESS",
-          "HEALTH_OK",
-          "VALIDATION_ERROR",
-          "ENDPOINT_NOT_FOUND",
-          "METHOD_NOT_ALLOWED",
-          "HTTP_ERROR",
-          "INTERNAL_SERVER_ERROR",
-          "AI_CHAT_COMPLETED",
-          "AI_CHAT_STREAM_STARTED",
-          "AI_CHAT_STREAM_DELTA",
-          "AI_CHAT_STREAM_STATUS",
-          "AI_CHAT_STREAM_COMPLETED",
-          "AI_CHAT_STREAM_FAILED",
-          "AI_SEARCH_COMPLETED",
-          "AI_SEARCH_NO_RESULTS",
-          "AI_CONSULT_COMPLETED",
-          "AI_COMPARE_COMPLETED",
-          "AI_COMPARE_PARTIAL",
-          "AI_EVALUATION_COMPLETED",
-          "AI_BACKEND_UNAVAILABLE",
-          "AI_PRODUCT_NOT_FOUND",
-          "AI_CONVERSATION_CREATED",
-          "AI_CONVERSATION_RETRIEVED",
-          "AI_CONVERSATIONS_LISTED",
-          "AI_CONVERSATION_DELETED",
-          "AI_MESSAGES_LISTED",
-          "AI_RUN_ACCEPTED",
-          "AI_RUN_RETRIEVED",
-          "AI_RUN_CANCEL_REQUESTED",
-          "AI_RUN_FAILED",
-          "AI_STREAM_INTERRUPTED",
-          "AI_UNAUTHENTICATED",
-          "AI_CONVERSATION_NOT_FOUND",
-          "AI_REVISION_CONFLICT",
-          "AI_REQUEST_CONFLICT",
-          "AI_REQUEST_VERSION_UNSUPPORTED",
-          "AI_CONVERSATION_BUSY",
-          "AI_CONVERSATION_NOT_READY",
-          "AI_INPUT_REQUIRED",
-          "AI_MEMORIES_LISTED",
-          "AI_MEMORY_SAVED",
-          "AI_MEMORY_DELETED",
-          "AI_MEMORY_LIMIT_REACHED",
-          "AI_MODELS_LISTED"
-        ],
-        "title": "ResponseMessage",
-        "description": "Stable top-level keys that the frontend maps to localized messages."
-      },
-      "RuleResult": {
-        "properties": {
-          "rule": {
-            "type": "string",
-            "title": "Rule"
-          },
-          "status": {
-            "$ref": "#/components/schemas/CheckStatus"
-          },
-          "slot_a": {
-            "type": "string",
-            "title": "Slot A"
-          },
-          "slot_b": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Slot B"
-          },
-          "message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Message"
-          },
-          "suggestion": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Suggestion"
-          },
-          "missing_attributes": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Missing Attributes"
-          }
-        },
-        "type": "object",
-        "required": [
-          "rule",
+          "turn_no",
           "status",
-          "slot_a"
+          "user_text",
+          "assistant_text",
+          "products",
+          "builds",
+          "offers",
+          "created_at",
+          "completed_at"
         ],
-        "title": "RuleResult"
-      },
-      "RunCompletedV2": {
-        "properties": {
-          "conversation_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Conversation Id"
-          },
-          "run_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Run Id"
-          },
-          "sequence": {
-            "type": "integer",
-            "minimum": 1.0,
-            "title": "Sequence"
-          },
-          "event": {
-            "type": "string",
-            "const": "COMPLETED",
-            "title": "Event"
-          },
-          "result": {
-            "$ref": "#/components/schemas/TurnResultV2"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "conversation_id",
-          "run_id",
-          "sequence",
-          "event",
-          "result"
-        ],
-        "title": "RunCompletedV2"
-      },
-      "RunErrorV1": {
-        "properties": {
-          "conversation_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Conversation Id"
-          },
-          "run_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Run Id"
-          },
-          "sequence": {
-            "type": "integer",
-            "minimum": 1.0,
-            "title": "Sequence"
-          },
-          "event": {
-            "type": "string",
-            "const": "ERROR",
-            "title": "Event"
-          },
-          "code": {
-            "$ref": "#/components/schemas/StatefulErrorCode"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/RunFailureReason"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "conversation_id",
-          "run_id",
-          "sequence",
-          "event",
-          "code"
-        ],
-        "title": "RunErrorV1"
-      },
-      "RunFailureReason": {
-        "type": "string",
-        "enum": [
-          "MODEL_TIMEOUT",
-          "MODEL_UNAVAILABLE",
-          "PROCESSING_FAILED"
-        ],
-        "title": "RunFailureReason"
-      },
-      "RunStatus": {
-        "type": "string",
-        "enum": [
-          "PENDING",
-          "RUNNING",
-          "RECOVERING",
-          "WAITING_INPUT",
-          "COMPLETED",
-          "FAILED_RETRYABLE",
-          "FAILED_TERMINAL",
-          "CANCELLED"
-        ],
-        "title": "RunStatus"
-      },
-      "RunViewV1": {
-        "properties": {
-          "run_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Run Id"
-          },
-          "trace_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Trace Id"
-          },
-          "conversation_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Conversation Id"
-          },
-          "request_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Request Id"
-          },
-          "status": {
-            "$ref": "#/components/schemas/RunStatus"
-          },
-          "base_revision": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Base Revision"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "run_id",
-          "conversation_id",
-          "request_id",
-          "status",
-          "base_revision"
-        ],
-        "title": "RunViewV1"
-      },
-      "SearchData": {
-        "properties": {
-          "query": {
-            "type": "string",
-            "title": "Query"
-          },
-          "products": {
-            "items": {
-              "$ref": "#/components/schemas/ProductCard"
-            },
-            "type": "array",
-            "title": "Products"
-          }
-        },
-        "type": "object",
-        "required": [
-          "query"
-        ],
-        "title": "SearchData"
-      },
-      "SearchRequest": {
-        "properties": {
-          "query": {
-            "type": "string",
-            "maxLength": 1000,
-            "minLength": 1,
-            "title": "Query"
-          },
-          "limit": {
-            "type": "integer",
-            "maximum": 50.0,
-            "minimum": 1.0,
-            "title": "Limit",
-            "default": 10
-          }
-        },
-        "type": "object",
-        "required": [
-          "query"
-        ],
-        "title": "SearchRequest"
-      },
-      "StatefulErrorCode": {
-        "type": "string",
-        "enum": [
-          "AI_UNAUTHENTICATED",
-          "AI_CONVERSATION_NOT_FOUND",
-          "AI_REVISION_CONFLICT",
-          "AI_REQUEST_CONFLICT",
-          "AI_CONVERSATION_BUSY",
-          "AI_INPUT_REQUIRED",
-          "AI_RUN_FAILED",
-          "AI_STREAM_INTERRUPTED",
-          "AI_RUN_CANCELLED"
-        ],
-        "title": "StatefulErrorCode"
-      },
-      "TaskClarificationItemV1": {
-        "properties": {
-          "task_index": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Task Index"
-          },
-          "subject_index": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Subject Index"
-          },
-          "mention": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Mention"
-          },
-          "reason": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Reason"
-          },
-          "options": {
-            "items": {
-              "$ref": "#/components/schemas/TaskProductOptionV1"
-            },
-            "type": "array",
-            "maxItems": 100,
-            "title": "Options"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "task_index",
-          "mention",
-          "reason"
-        ],
-        "title": "TaskClarificationItemV1"
-      },
-      "TaskClarificationReplyV1": {
-        "properties": {
-          "pending_message_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Pending Message Id"
-          },
-          "constraints_revision": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Constraints Revision"
-          },
-          "selections": {
-            "items": {
-              "$ref": "#/components/schemas/TaskProductSelectionV1"
-            },
-            "type": "array",
-            "maxItems": 40,
-            "minItems": 1,
-            "title": "Selections"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "pending_message_id",
-          "constraints_revision",
-          "selections"
-        ],
-        "title": "TaskClarificationReplyV1"
-      },
-      "TaskProductOptionV1": {
-        "properties": {
-          "product_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Product Id"
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Name"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "product_id",
-          "name"
-        ],
-        "title": "TaskProductOptionV1"
-      },
-      "TaskProductSelectionV1": {
-        "properties": {
-          "task_index": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Task Index"
-          },
-          "subject_index": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Subject Index"
-          },
-          "product_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Product Id"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "task_index",
-          "subject_index",
-          "product_id"
-        ],
-        "title": "TaskProductSelectionV1"
-      },
-      "TextValue": {
-        "properties": {
-          "kind": {
-            "type": "string",
-            "const": "TEXT",
-            "title": "Kind",
-            "default": "TEXT"
-          },
-          "text": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Text"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "text"
-        ],
-        "title": "TextValue"
-      },
-      "ThinkingMode": {
-        "type": "string",
-        "enum": [
-          "off",
-          "minimal",
-          "low",
-          "medium",
-          "high",
-          "on"
-        ],
-        "title": "ThinkingMode",
-        "description": "Unified reasoning/thinking control selectable per turn from the UI."
-      },
-      "TurnRequestV2Body": {
-        "properties": {
-          "schema_version": {
-            "type": "integer",
-            "maximum": 2.0,
-            "minimum": 2.0,
-            "title": "Schema Version"
-          },
-          "conversation_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Conversation Id"
-          },
-          "request_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Request Id"
-          },
-          "expected_revision": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Expected Revision"
-          },
-          "message": {
-            "type": "string",
-            "maxLength": 4000,
-            "minLength": 1,
-            "title": "Message"
-          },
-          "model_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Model Id"
-          },
-          "thinking_mode": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ThinkingMode"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "selected_product_ids": {
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "type": "array",
-            "maxItems": 5,
-            "title": "Selected Product Ids"
-          },
-          "confirmation": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ProposalConfirmation"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "reference_reply": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ClarificationReplyV1"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "unit_reply": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/UnitClarificationReplyV1"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "task_reply": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/TaskClarificationReplyV1"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "pending_action": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PendingCommandV2"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "schema_version",
-          "conversation_id",
-          "request_id",
-          "expected_revision",
-          "message"
-        ],
-        "title": "TurnRequestV2Body"
-      },
-      "TurnResultV2": {
-        "properties": {
-          "run": {
-            "$ref": "#/components/schemas/RunViewV1"
-          },
-          "revision": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Revision"
-          },
-          "state": {
-            "$ref": "#/components/schemas/PublicConsultationV1"
-          },
-          "answer": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Answer"
-          },
-          "build": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PublicBuildV1"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "schema_version": {
-            "type": "integer",
-            "const": 2,
-            "title": "Schema Version",
-            "default": 2
-          },
-          "flexible": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PublicFlexibleStateV2"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "presentation": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AnswerPresentationV1"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "products": {
-            "items": {
-              "$ref": "#/components/schemas/ProductCard"
-            },
-            "type": "array",
-            "maxItems": 20,
-            "title": "Products"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "run",
-          "revision",
-          "state",
-          "answer"
-        ],
-        "title": "TurnResultV2"
-      },
-      "UnitClarificationReplyV1": {
-        "properties": {
-          "pending_message_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Pending Message Id"
-          },
-          "constraints_revision": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Constraints Revision"
-          },
-          "selections": {
-            "items": {
-              "$ref": "#/components/schemas/UnitSelectionV1"
-            },
-            "type": "array",
-            "maxItems": 100,
-            "minItems": 1,
-            "title": "Selections"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "pending_message_id",
-          "constraints_revision",
-          "selections"
-        ],
-        "title": "UnitClarificationReplyV1"
-      },
-      "UnitSelectionV1": {
-        "properties": {
-          "item_index": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Item Index"
-          },
-          "unit": {
-            "type": "string",
-            "enum": [
-              "VND",
-              "GB",
-              "TB",
-              "GiB",
-              "TiB",
-              "W",
-              "FPS"
-            ],
-            "title": "Unit"
-          },
-          "start": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Start"
-          },
-          "end": {
-            "type": "integer",
-            "exclusiveMinimum": 0.0,
-            "title": "End"
-          },
-          "quote": {
-            "type": "string",
-            "maxLength": 4000,
-            "minLength": 1,
-            "title": "Quote"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "item_index",
-          "unit",
-          "start",
-          "end",
-          "quote"
-        ],
-        "title": "UnitSelectionV1"
-      },
-      "UseCaseProfile": {
-        "type": "string",
-        "enum": [
-          "GAMING_1080P",
-          "GAMING_1440P",
-          "GAMING_4K",
-          "GAMING_ESPORTS",
-          "STREAMING_GAMING",
-          "CONTENT_CREATION_3D",
-          "VIDEO_EDITING",
-          "GRAPHIC_DESIGN_2D",
-          "AI_DATA_SCIENCE",
-          "SOFTWARE_DEV",
-          "WORKSTATION_SILENT",
-          "OFFICE_BUDGET"
-        ],
-        "title": "UseCaseProfile",
-        "description": "Calibrated use-case profiles for hardware weighting and envelope calculation."
+        "title": "TurnView"
       },
       "ValidationError": {
         "properties": {
@@ -5147,67 +1085,6 @@
           "type"
         ],
         "title": "ValidationError"
-      },
-      "WattageReport": {
-        "properties": {
-          "estimated_tdp_watts": {
-            "type": "integer",
-            "title": "Estimated Tdp Watts"
-          },
-          "recommended_psu_watts": {
-            "type": "integer",
-            "title": "Recommended Psu Watts"
-          },
-          "selected_psu_watts": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Selected Psu Watts"
-          },
-          "is_sufficient": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Is Sufficient"
-          },
-          "headroom_watts": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Headroom Watts"
-          },
-          "efficiency_rating_recommended": {
-            "type": "string",
-            "title": "Efficiency Rating Recommended",
-            "default": "80 Plus Bronze / Gold"
-          },
-          "note": {
-            "type": "string",
-            "title": "Note"
-          }
-        },
-        "type": "object",
-        "required": [
-          "estimated_tdp_watts",
-          "recommended_psu_watts",
-          "note"
-        ],
-        "title": "WattageReport"
       }
     },
     "securitySchemes": {
@@ -5216,15 +1093,5 @@
         "scheme": "bearer"
       }
     }
-  },
-  "tags": [
-    {
-      "name": "health",
-      "description": "Service health and readiness endpoints."
-    },
-    {
-      "name": "assistant",
-      "description": "Catalog-grounded assistant workflows, including SSE chat streaming."
-    }
-  ]
+  }
 }

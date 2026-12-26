@@ -153,16 +153,11 @@ export function AccountPageSkeleton() {
 
 export function CartPageSkeleton() {
   return (
-    <LoadingFrame className="page-wrap space-y-8 py-12 sm:py-16">
-      <div className="space-y-3">
-        <Skeleton className="h-3 w-24" />
-        <Skeleton className="h-10 w-56" />
-        <Skeleton className="h-5 w-full max-w-xl" />
-      </div>
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-        <Skeleton className="h-[30rem] rounded-2xl" />
-        <Skeleton className="h-52 rounded-2xl" />
-      </div>
+    <LoadingFrame className="page-wrap max-w-[1264px] space-y-3 py-6 sm:py-8">
+      <Skeleton className="h-8 w-40" />
+      <Skeleton className="h-13 rounded-lg" />
+      <Skeleton className="h-[24rem] rounded-lg" />
+      <Skeleton className="h-18 rounded-lg" />
     </LoadingFrame>
   );
 }
@@ -226,10 +221,14 @@ export function OrderDetailPageSkeleton() {
 
 export function AssistantPageSkeleton() {
   return (
-    <LoadingFrame className="page-wrap space-y-7 py-8 sm:py-12">
-      <Skeleton className="h-20 rounded-2xl" />
-      <Skeleton className="h-[30rem] rounded-2xl" />
-      <Skeleton className="h-36 rounded-2xl" />
+    <LoadingFrame className="mx-auto flex w-full max-w-3xl flex-col justify-end gap-4 px-4 py-5 sm:px-6">
+      <Skeleton className="h-8 w-64" />
+      <div className="grid gap-2 sm:grid-cols-2">
+        {Array.from({length: 4}, (_, index) => (
+          <Skeleton key={index} className="h-11 rounded-xl" />
+        ))}
+      </div>
+      <Skeleton className="mt-auto h-14 rounded-2xl" />
     </LoadingFrame>
   );
 }

@@ -25,11 +25,13 @@ import {useProfile} from "@/features/auth/queries";
 import {useAddresses} from "@/features/account/queries";
 import {useCart} from "@/features/cart/queries";
 import type {CartItem} from "@/features/cart/models";
+import {cartHref, checkoutHref} from "@/features/cart/selection";
 import type {OrderDetail} from "./models";
 import {VnpayAutoRedirect} from "./vnpay-pay";
 import {useCreateOrder, useDiscountPreview, usePaymentMethods, useShippingMethods} from "./queries";
 
-export function CheckoutPage() {
+/** Orders the selected cart lines, or the whole cart when none are named. */
+export function CheckoutPage({selection}: {selection: string[]}) {
   const t = useTranslations("checkout");
   const nav = useTranslations("nav");
   const common = useTranslations("common");
@@ -46,10 +48,11 @@ export function CheckoutPage() {
   const create = useCreateOrder();
   // The same key for every attempt of this checkout: a retry after a lost answer returns the order instead of a second one.
   const [idempotencyKey] = useState(() => crypto.randomUUID());
-  const allItems = cart.data?.items ?? [];
+  const cartItems = cart.data?.items ?? [];
+  const allItems = selection.length ? cartItems.filter((item) => selection.includes(item.productVariantId)) : cartItems;
   const items = allItems.filter((item) => item.available);
   const hasUnavailable = allItems.length > items.length;
-  const subtotal = cart.data?.subtotalAmount ?? 0;
+  const subtotal = items.reduce((sum, item) => sum + item.subtotal, 0);
   // `null` means use the customer's default address on first render. An empty
   // string is an explicit choice to enter a one-off address for this order.
   const [addressId, setAddressId] = useState<string | null>(null);
@@ -118,6 +121,7 @@ export function CheckoutPage() {
           paymentMethodId: selectedPayment.id,
           discountCode: voucherApplied ? appliedVoucher : undefined,
           note: note.trim() || undefined,
+          variantIds: items.map((item) => item.productVariantId),
           ...(selectedAddress
             ? {customerAddressId: selectedAddress.id}
             : {
@@ -148,7 +152,7 @@ export function CheckoutPage() {
             <h1 className="mt-4 text-2xl font-semibold">{nav("login")}</h1>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("loginRequired")}</p>
             <Link
-              href="/login?redirect=%2Fcheckout"
+              href={`/login?redirect=${encodeURIComponent(checkoutHref(selection))}`}
               className="mt-6 inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/85"
             >
               {nav("login")}
@@ -212,7 +216,7 @@ export function CheckoutPage() {
     return (
       <section className="page-wrap py-16">
         <ErrorMessage error={cart.error} />
-        <Link href="/cart" className="mt-5 inline-flex text-sm font-medium hover:underline">
+        <Link href={cartHref(selection)} className="mt-5 inline-flex text-sm font-medium hover:underline">
           {t("backToCart")}
         </Link>
       </section>
@@ -223,13 +227,13 @@ export function CheckoutPage() {
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center justify-center p-12 text-center">
             <ShoppingBag className="size-10 text-muted-foreground" />
-            <h1 className="mt-4 text-2xl font-semibold">{t("emptyCart")}</h1>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("emptyCartDescription")}</p>
+            <h1 className="mt-4 text-2xl font-semibold">{t(cartItems.length ? "nothingSelected" : "emptyCart")}</h1>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">{t(cartItems.length ? "nothingSelectedDescription" : "emptyCartDescription")}</p>
             <Link
-              href="/products"
+              href={cartItems.length ? "/cart" : "/products"}
               className="mt-6 inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
             >
-              {t("continueShopping")}
+              {t(cartItems.length ? "backToCart" : "continueShopping")}
             </Link>
           </CardContent>
         </Card>
@@ -490,7 +494,7 @@ function CheckoutItemsCard({items, lineDiscounts, locale}: {items: CartItem[]; l
           <CardTitle>{t("items")}</CardTitle>
           <CardDescription>{t("itemsDescription", {count: items.length})}</CardDescription>
         </div>
-        <Link href="/cart" className="shrink-0 text-sm font-semibold text-primary hover:underline">
+        <Link href={cartHref(items.map((item) => item.productVariantId))} className="shrink-0 text-sm font-semibold text-primary hover:underline">
           {t("editCart")}
         </Link>
       </CardHeader>

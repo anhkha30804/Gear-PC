@@ -1,6 +1,6 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
 
-import {addToCart, clearCart, getCart, removeCartItem, updateCartItem} from "./api";
+import {addToCart, getCart, removeCartItems, updateCartItem} from "./api";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -54,19 +54,17 @@ describe("cart api", () => {
     expect(result).toMatchObject({totalItems: 2, subtotalAmount: 2000});
   });
 
-  it("adds, updates, removes and clears through the same cart path", async () => {
+  it("adds, updates and removes through the same cart path", async () => {
     const fetchMock = stubFetch();
 
     await addToCart({productVariantId: VARIANT, quantity: 1});
     await updateCartItem(VARIANT, {quantity: 3});
-    await removeCartItem(VARIANT);
-    await clearCart();
+    await removeCartItems([VARIANT, "v2"]);
 
     expect(fetchMock.mock.calls.map((call) => `${call[1].method} ${call[0]}`)).toEqual([
       "POST /api/backend/order-service/cart/items",
       `PUT /api/backend/order-service/cart/items/${VARIANT}`,
-      `DELETE /api/backend/order-service/cart/items/${VARIANT}`,
-      "DELETE /api/backend/order-service/cart",
+      `DELETE /api/backend/order-service/cart/items?variantIds=${VARIANT},v2`,
     ]);
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({productVariantId: VARIANT, quantity: 1});
   });

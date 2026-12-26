@@ -2,7 +2,7 @@
 
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 
-import {addToCart, clearCart, getCart, removeCartItem, updateCartItem} from "./api";
+import {addAllToCart, addToCart, getCart, removeCartItems, updateCartItem} from "./api";
 
 export const cartKeys = {all: ["cart"] as const};
 
@@ -15,6 +15,11 @@ export function useAddToCart() {
   return useMutation({mutationFn: addToCart, onSuccess: (cart) => queryClient.setQueryData(cartKeys.all, cart)});
 }
 
+export function useAddAllToCart() {
+  const queryClient = useQueryClient();
+  return useMutation({mutationFn: addAllToCart, onSuccess: (cart) => queryClient.setQueryData(cartKeys.all, cart)});
+}
+
 export function useUpdateCartItem() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -23,12 +28,7 @@ export function useUpdateCartItem() {
   });
 }
 
-export function useRemoveCartItem() {
+export function useRemoveCartItems() {
   const queryClient = useQueryClient();
-  return useMutation({mutationFn: removeCartItem, onSuccess: (cart) => queryClient.setQueryData(cartKeys.all, cart)});
-}
-
-export function useClearCart() {
-  const queryClient = useQueryClient();
-  return useMutation({mutationFn: clearCart, onSuccess: (cart) => queryClient.setQueryData(cartKeys.all, cart)});
+  return useMutation({mutationFn: removeCartItems, onSuccess: (cart) => queryClient.setQueryData(cartKeys.all, cart)});
 }

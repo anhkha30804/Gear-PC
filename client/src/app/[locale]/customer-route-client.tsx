@@ -30,12 +30,12 @@ export function AccountRouteClient() {
   return <AccountPage />;
 }
 
-export function CartRouteClient() {
-  return <CartPage />;
+export function CartRouteClient({initialSelection}: {initialSelection: string[]}) {
+  return <CartPage initialSelection={initialSelection} />;
 }
 
-export function CheckoutRouteClient() {
-  return <CheckoutPage />;
+export function CheckoutRouteClient({selection}: {selection: string[]}) {
+  return <CheckoutPage selection={selection} />;
 }
 
 export function OrdersRouteClient() {

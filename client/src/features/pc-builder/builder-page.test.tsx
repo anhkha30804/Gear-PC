@@ -25,7 +25,7 @@ const testData = vi.hoisted(() => {
   return {ids, parts};
 });
 
-vi.mock("@/lib/config/features", () => ({AI_FEATURES_ENABLED: true}));
+vi.mock("@/lib/config/features", () => ({AI_FEATURES_ENABLED: true, BUILDER_SUGGESTIONS_ENABLED: true}));
 vi.mock("next-intl", () => ({useLocale: () => "vi"}));
 vi.mock("@/features/catalog/api", () => ({
   getCategories: async () => [

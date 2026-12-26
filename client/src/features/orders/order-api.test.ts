@@ -80,6 +80,7 @@ describe("order api", () => {
       customerAddressId: ID,
       discountCode: "",
       note: " leave ",
+      variantIds: [ID],
     });
 
     expect(fetchMock.mock.calls[0][0]).toBe("/api/backend/order-service/orders");
@@ -89,6 +90,7 @@ describe("order api", () => {
       paymentMethodId: ID2,
       customerAddressId: ID,
       note: "leave",
+      variantIds: [ID],
     });
     expect(placed).toMatchObject({invoiceNumber: "INV-ABCDEFGHJK", totalAmount: 31900});
     expect(placed.items[0]).toMatchObject({variantLabel: "Color: Blue", lineTotal: 1900});
@@ -97,7 +99,7 @@ describe("order api", () => {
   it("does not call the backend for a delivery that is neither a saved address nor a full recipient", async () => {
     const fetchMock = stubFetch(order);
 
-    await expect(createOrder({idempotencyKey: "k1", shippingMethodId: ID2, paymentMethodId: ID2, recipientName: "A"})).rejects.toThrow();
+    await expect(createOrder({idempotencyKey: "k1", shippingMethodId: ID2, paymentMethodId: ID2, recipientName: "A", variantIds: [ID]})).rejects.toThrow();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

@@ -1,5 +1,5 @@
 import {z} from "zod";
-import {aiFetch} from "@/lib/api/client";
+import {aiFetch, backendFetch} from "@/lib/api/client";
 import {CheckVerdict, type BuildGoal, type BuildObjective, type Selection, type UseCaseProfile} from "./contracts";
 
 export const CompatibilityStatus = {
@@ -12,7 +12,7 @@ export type CompatibilityStatus = (typeof CompatibilityStatus)[keyof typeof Comp
 
 const statusSchema = z.enum(["OK", "WARNING", "UNKNOWN", "INCOMPATIBLE"]);
 
-/** One check between two slots, as the AI service sends it (snake_case) and as the page reads it. */
+/** One check between two slots, as the catalog sends it (snake_case) and as the page reads it. */
 export const ruleResultSchema = z
   .object({
     rule: z.string(),
@@ -48,8 +48,13 @@ const powerSchema = z
     sufficient: power.is_sufficient ?? null,
   }));
 
+/** Only VERIFIED may be told to a customer as "compatible". */
+const verdictSchema = z.enum(["VERIFIED", "INCOMPLETE", "NEEDS_CHECK", "INCOMPATIBLE"]);
+export type CompatibilityVerdict = z.infer<typeof verdictSchema>;
+
 export const compatibilityResponseSchema = z.object({
   overall: statusSchema,
+  verdict: verdictSchema,
   results: z.array(ruleResultSchema),
   power: powerSchema.nullable().optional(),
 });
@@ -60,12 +65,11 @@ export type CompatibilityCheckRequest = {
 };
 
 /**
- * Checks the chosen parts against each other with the AI service's rule engine (POST /compatibility/check). The
- * service reads each variant's specs from the catalog itself, so only the variant id of every slot is sent. It needs
- * no sign-in, so a visitor who is not logged in gets the same answer.
+ * Checks the chosen parts against each other with the catalog's rules. It reads each variant's specs itself, so
+ * only the variant id of every slot is sent. It needs no sign-in, so a visitor gets the same answer.
  */
 export async function checkCompatibility(slots: Record<string, string>, signal?: AbortSignal): Promise<CompatibilityResponse> {
-  const payload = await aiFetch<unknown>("/compatibility/check", {
+  const payload = await backendFetch<unknown>("/catalog-service/compatibility/check", {
     method: "POST",
     body: JSON.stringify({slots}),
     signal,
