@@ -65,6 +65,8 @@ services:
       # Topics that already exist keep their own setting: run docker/kafka/set-retention.sh once for them.
       KAFKA_LOG_RETENTION_HOURS: "720"
       KAFKA_OFFSETS_RETENTION_MINUTES: "43200"
+      # The default is a fixed heap of 1 GB, far more than this shop needs
+      KAFKA_HEAP_OPTS: "-Xms128m -Xmx384m"
     ports:
       - "29092:29092"
     volumes:
@@ -101,6 +103,7 @@ services:
         condition: service_healthy
     environment:
       BOOTSTRAP_SERVERS: kafka:9092
+      HEAP_OPTS: "-Xms64m -Xmx384m" # the default allows 2 GB
       GROUP_ID: pcshop-connect
       CONFIG_STORAGE_TOPIC: pcshop_connect_configs
       OFFSET_STORAGE_TOPIC: pcshop_connect_offsets

@@ -220,6 +220,8 @@ mvn test
 
 ## Running the Services
 
+`run-all.ps1` builds and starts everything. It runs the jars with JVM options that keep memory low (see `$DefaultJvmOptions` in the script); started by hand with Maven as below, each service uses much more memory.
+
 Open a separate terminal for each service. Start them in the following order:
 
 ```powershell
