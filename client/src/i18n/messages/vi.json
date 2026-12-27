@@ -542,13 +542,13 @@
     "emptyTitle": "Bạn đang tìm gear gì?",
     "emptyDescription": "Hỏi bằng lời bình thường. Sản phẩm, giá và tồn kho lấy trực tiếp từ gearPC.",
     "starters": {
-      "build": "Ráp PC chơi game khoảng 25 triệu",
+      "build": "Build PC chơi game khoảng 25 triệu",
       "part": "Tìm card màn hình dưới 10 triệu",
-      "work": "Ráp PC lập trình và làm văn phòng 15 triệu",
+      "work": "Build PC lập trình và làm văn phòng 15 triệu",
       "saved": "Xem các bộ máy mình đã lưu"
     },
     "messageLabel": "Tin nhắn cho trợ lý",
-    "placeholder": "Hỏi về linh kiện, ráp PC…",
+    "placeholder": "Hỏi về linh kiện, build PC…",
     "send": "Gửi",
     "disclaimer": "AI có thể nhầm. Hãy xem lại thẻ trước khi mua.",
     "thinking": "Đang soạn câu trả lời…",
