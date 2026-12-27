@@ -27,7 +27,7 @@ docker exec pcshop-postgres createdb -U postgres assistant_db
 Every route except `/health` needs an access token from identity-service, so that service and Redis must be running.
 
 The LLM is Gemini, called directly in production or through a local router in tests. The two differ only in
-`AGENT_LLM_BASE_URL` and `AGENT_LLM_API_KEY`; see `.env.example`.
+`AGENT_LLM_BASE_URL` and `AGENT_LLM_API_KEYS` (a JSON array); see `.env.example`.
 
 To change settings, copy `.env.example` to `.env`: it lists every setting, among them how many messages a customer
 may send a minute and a day, timeouts, token budgets and tool rounds. Restart the service afterwards.

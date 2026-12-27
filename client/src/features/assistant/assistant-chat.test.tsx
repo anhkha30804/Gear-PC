@@ -171,6 +171,14 @@ it("sends a failed message again as the same request", async () => {
   expect(second.body).toEqual(first.body);
 });
 
+it("says that the server is busy and lets the customer try again", async () => {
+  routes[CHAT] = () => sse(started, frame("error", null, "AI_SERVER_BUSY"));
+  mount();
+  await ask("Ráp PC");
+  expect(await screen.findByText("Server đang bận, vui lòng thử lại sau ít phút.")).toBeInTheDocument();
+  expect(screen.getByRole("button", {name: "Gửi lại"})).toBeInTheDocument();
+});
+
 it.each([
   ["42", "Bạn gửi lại được sau 42 giây."],
   ["61", "Bạn gửi lại được sau 2 phút."],

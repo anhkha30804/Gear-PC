@@ -44,6 +44,15 @@ def test_limits_are_settings_too(monkeypatch: pytest.MonkeyPatch) -> None:
     assert (settings.chat_turns_per_minute, settings.lease_seconds) == (3, 45)
 
 
+def test_api_keys_are_an_array(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AGENT_LLM_API_KEYS", '["first", " second ", "", "first"]')
+    settings = Settings()
+    assert [key.get_secret_value() for key in settings.llm_api_keys] == ["first", "second"]
+    assert "first" not in repr(settings)
+    monkeypatch.setenv("AGENT_LLM_API_KEYS", "")
+    assert Settings().llm_api_keys == []
+
+
 @pytest.mark.parametrize(
     ("name", "value"),
     [

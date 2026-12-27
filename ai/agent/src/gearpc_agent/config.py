@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from gearpc_agent.limits import Limits
@@ -32,7 +32,9 @@ class Settings(BaseSettings, Limits):
     llm_model: str = "gemini-3.5-flash-lite"
     # How long the model thinks before it answers; more is slower and costs more.
     llm_effort: Literal["minimal", "low", "medium", "high"] = "low"
-    llm_api_key: SecretStr | None = None
+    # A JSON array. The first is used until Gemini refuses it, then the next. Quotas belong to a Google
+    # project, so keys of the same project do not add up.
+    llm_api_keys: list[SecretStr] = []
     # Only for a gateway in front of Gemini; empty means Google's own API.
     llm_base_url: str | None = None
     # What to do with an answer that states a price or specification no tool returned: have it corrected, or
@@ -40,3 +42,9 @@ class Settings(BaseSettings, Limits):
     evidence_mode: Literal["log", "enforce"] = "enforce"
     # An IP address, because on Windows "localhost" first tries IPv6 and loses time on it.
     mcp_url: str = "http://127.0.0.1:8100/mcp"
+
+    @field_validator("llm_api_keys")
+    @classmethod
+    def drop_blank_and_repeated_keys(cls, keys: list[SecretStr]) -> list[SecretStr]:
+        values = dict.fromkeys(key.get_secret_value().strip() for key in keys)
+        return [SecretStr(value) for value in values if value]

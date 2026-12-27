@@ -15,6 +15,7 @@ from pydantic import SecretStr
 
 from gearpc_agent.api.auth import access_token, current_user
 from gearpc_agent.config import Settings
+from gearpc_agent.llm.rotation import ModelBusyError
 from gearpc_agent.main import create_app
 
 URL = "/api/v1/conversations"
@@ -36,12 +37,12 @@ def make_client(
 ) -> TestClient:
     settings = Settings(
         database_url=SecretStr(database_url),
-        llm_api_key=SecretStr(key) if key else None,
+        llm_api_keys=[SecretStr(key)] if key else [],
         llm_base_url=None,
         chat_turns_per_minute=turns_per_minute,
         chat_turns_per_day=0,
     )
-    app = create_app(settings, create_model=lambda _: ScriptedModel(replies=list(replies)))
+    app = create_app(settings, create_model=lambda *_: ScriptedModel(replies=list(replies)))
     app.dependency_overrides[current_user] = user_from_header
     app.dependency_overrides[access_token] = lambda: TOKEN
     return TestClient(app, backend_options={"loop_factory": asyncio.SelectorEventLoop})
@@ -88,6 +89,17 @@ def test_failure_is_an_event_without_internal_details(client: TestClient) -> Non
     name, body = parse(response.text)[-1]
     assert (name, body["data"], body["message"]) == ("error", None, "AI_RUN_FAILED")
     assert "secret" not in response.text
+
+
+def test_a_busy_model_has_its_own_key(database_url: str) -> None:
+    with make_client(database_url, "unused", ModelBusyError("internal reason"), "now it works") as client:
+        conversation_id, request_id = new_conversation(client), str(uuid4())
+        response = send(client, conversation_id, request_id=request_id)
+        name, body = parse(response.text)[-1]
+        assert (name, body["message"]) == ("error", "AI_SERVER_BUSY")
+        assert "internal" not in response.text
+        # The same message can be sent again.
+        assert parse(send(client, conversation_id, request_id=request_id).text)[-1][0] == "completed"
 
 
 @pytest.mark.parametrize("message", ["", "   ", "a" * 4_001, "a\x00b"])

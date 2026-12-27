@@ -43,8 +43,10 @@ class Limits(BaseModel):
     # Gemini counts its hidden thinking here too, so this is more than the visible answer needs.
     llm_max_output_tokens: int = Field(default=4_000, ge=500)
     llm_timeout_seconds: int = Field(default=30, ge=5)
-    # Counts the first request.
+    # Counts the first request. Being refused for a key is not an attempt: the next key is tried.
     llm_attempts: int = Field(default=2, ge=1, le=5)
+    # All customers together. One answer takes several requests.
+    llm_requests_per_minute: int = Field(default=20, ge=1)
 
     @model_validator(mode="after")
     def fit_together(self) -> Self:

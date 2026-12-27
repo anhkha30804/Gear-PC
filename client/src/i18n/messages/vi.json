@@ -1381,6 +1381,7 @@
     "AI_CONVERSATION_BUSY": "AI vẫn đang xử lý câu trước. Vui lòng đợi kết quả rồi gửi tiếp.",
     "AI_RATE_LIMITED": "Bạn đã dùng hết lượt hỏi AI. Vui lòng thử lại sau.",
     "AI_RUN_FAILED": "AI không thể hoàn tất yêu cầu. Bạn có thể gửi lại câu hỏi.",
+    "AI_SERVER_BUSY": "Server đang bận, vui lòng thử lại sau ít phút.",
     "VALIDATION_ERROR": "Dữ liệu chưa hợp lệ.",
     "MISSING_REQUIRED_PARAMETER": "Thiếu thông tin bắt buộc.",
     "MALFORMED_JSON": "Không đọc được yêu cầu.",

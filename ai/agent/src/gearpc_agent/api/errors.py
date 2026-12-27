@@ -33,6 +33,7 @@ class ErrorCode(Enum):
     CONFLICT = (HTTPStatus.CONFLICT, "Resource conflict")
     AI_CONVERSATION_BUSY = (HTTPStatus.CONFLICT, "The previous message is still being answered")
     AI_RATE_LIMITED = (HTTPStatus.TOO_MANY_REQUESTS, "Too many messages")
+    AI_SERVER_BUSY = (HTTPStatus.SERVICE_UNAVAILABLE, "The assistant is busy, try again in a few minutes")
     AI_RUN_FAILED = (HTTPStatus.BAD_GATEWAY, "The assistant could not answer")
     INTERNAL_ERROR = (HTTPStatus.INTERNAL_SERVER_ERROR, "Internal server error")
     SERVICE_UNAVAILABLE = (HTTPStatus.SERVICE_UNAVAILABLE, "Downstream service unavailable")

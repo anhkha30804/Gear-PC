@@ -40,7 +40,7 @@ EVENT_LOOP = "asyncio:SelectorEventLoop" if sys.platform == "win32" else "auto"
 
 
 def create_app(
-    settings: Settings, create_model: Callable[[Settings], BaseChatModel] = create_chat_model
+    settings: Settings, create_model: Callable[[Settings, Redis], BaseChatModel] = create_chat_model
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -63,14 +63,14 @@ def create_app(
             await checkpointer.setup()
             app.state.checkpointer = checkpointer
             app.state.conversations = ConversationRepository(pool)
-            if settings.llm_api_key is None:
-                logger.warning("AGENT_LLM_API_KEY is not set: chat answers 503, everything else works")
+            if not settings.llm_api_keys:
+                logger.warning("AGENT_LLM_API_KEYS is not set: chat answers 503, everything else works")
             chat = ChatService(
                 app.state.conversations,
                 TurnRepository(pool, settings.lease_seconds),
                 build_graph(checkpointer),
                 ToolGateway(partial(connect, settings.mcp_url), settings),
-                create_model(settings) if settings.llm_api_key else None,
+                create_model(settings, redis) if settings.llm_api_keys else None,
                 TurnQuota(redis, settings),
                 settings.evidence_mode,
                 settings,

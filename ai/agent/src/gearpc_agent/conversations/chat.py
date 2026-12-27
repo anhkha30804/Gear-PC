@@ -25,6 +25,7 @@ from gearpc_agent.conversations.turns import RunningTurn, TurnRepository
 from gearpc_agent.graph.builder import AgentGraph, thread_config
 from gearpc_agent.graph.state import AgentState, TurnContext, new_turn
 from gearpc_agent.limits import DEFAULT_LIMITS, Limits
+from gearpc_agent.llm.rotation import ModelBusyError
 from gearpc_agent.prompts import system_prompt
 from gearpc_agent.tools.gateway import ToolGateway
 
@@ -57,6 +58,9 @@ class Completed:
 @dataclass(frozen=True)
 class Failed:
     """Sending the same request again retries the turn."""
+
+    # The model takes no more requests for now; nothing is broken.
+    busy: bool = False
 
 
 type ChatEvent = Started | Searching | Delta | Completed | Failed
@@ -160,6 +164,9 @@ class ChatService:
         except asyncio.CancelledError:
             await self._fail(turn, events)
             raise
+        except ModelBusyError as exc:
+            logger.warning("Turn %s refused: %s", turn.id, exc)
+            await self._fail(turn, events, busy=True)
         except Exception:
             # Whatever went wrong, the turn must not stay running and the client must be told.
             logger.exception("Turn %s failed", turn.id)
@@ -236,13 +243,13 @@ class ChatService:
         )
         return state
 
-    async def _fail(self, turn: RunningTurn, events: EventQueue) -> None:
+    async def _fail(self, turn: RunningTurn, events: EventQueue, *, busy: bool = False) -> None:
         try:
             await self._turns.fail(turn)
         except Exception:
             # The database is unreachable: `recover` settles the turn once its lease runs out.
             logger.exception("Turn %s could not be marked failed", turn.id)
-        events.put_nowait(Failed())
+        events.put_nowait(Failed(busy))
 
 
 async def _read(events: EventQueue) -> AsyncIterator[ChatEvent]:

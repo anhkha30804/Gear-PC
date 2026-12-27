@@ -12,7 +12,7 @@ from gearpc_agent.api.auth import AccessToken, CurrentUser
 from gearpc_agent.api.conversations import Chat, TurnView
 from gearpc_agent.api.envelope import ApiResponse, ErrorDetail
 from gearpc_agent.api.errors import ErrorCode
-from gearpc_agent.conversations.chat import ChatEvent, Completed, Delta, Searching, Started
+from gearpc_agent.conversations.chat import ChatEvent, Completed, Delta, Failed, Searching, Started
 
 MAX_MESSAGE_CHARS = 4_000
 
@@ -73,8 +73,8 @@ def _describe(event: ChatEvent) -> tuple[str, BaseModel]:
             return "delta", ApiResponse(data=DeltaView(text=event.text))
         case Completed():
             return "completed", ApiResponse(data=TurnView.model_validate(event.turn))
-        case _:
-            code = ErrorCode.AI_RUN_FAILED
+        case Failed():
+            code = ErrorCode.AI_SERVER_BUSY if event.busy else ErrorCode.AI_RUN_FAILED
             return "error", ApiResponse[None](
                 message=code.name, errors=[ErrorDetail(message=code.default_message)]
             )

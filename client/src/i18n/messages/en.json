@@ -1381,6 +1381,7 @@
     "AI_CONVERSATION_BUSY": "AI is still processing your previous message. Please wait for the result before sending another.",
     "AI_RATE_LIMITED": "You have used all your messages to the AI. Please try again later.",
     "AI_RUN_FAILED": "AI could not complete this request. You can send the question again.",
+    "AI_SERVER_BUSY": "The server is busy. Please try again in a few minutes.",
     "VALIDATION_ERROR": "Some information is invalid.",
     "MISSING_REQUIRED_PARAMETER": "A required value is missing.",
     "MALFORMED_JSON": "The request could not be read.",
