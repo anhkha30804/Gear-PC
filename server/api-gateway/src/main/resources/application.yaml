@@ -87,7 +87,8 @@ spring:
                   args:
                     parts: "1"
             - id: promotion-service
-              uri: lb://promotion-service
+              # The discounts live in order-service; the web keeps calling them under their old path
+              uri: lb://order-service
               predicates:
                 - name: Path
                   args:

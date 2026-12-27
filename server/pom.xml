@@ -33,7 +33,6 @@
         <module>catalog-service</module>
         <module>order-service</module>
         <module>payment-service</module>
-        <module>promotion-service</module>
         <module>search-service</module>
         <module>media-service</module>
         <module>sync-service</module>

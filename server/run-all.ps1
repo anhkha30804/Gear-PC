@@ -10,11 +10,11 @@ $PortWaitTimeoutSeconds = 180
 $PortPollIntervalSeconds = 3
 $ServiceStartDelaySeconds = 5
 # Memory: SerialGC needs far less than G1 for a small heap, and the first JIT level is enough for light work. Without
-# a limit each JVM may take a quarter of the machine for its heap. Measured 2026-12-26 on promotion-service: 454 -> 345-375 MB.
+# a limit each JVM may take a quarter of the machine for its heap. Measured 2026-12-26 on the former promotion-service: 454 -> 345-375 MB.
 $DefaultJvmOptions = '-Xms32m -Xmx256m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:MinHeapFreeRatio=20 -XX:MaxHeapFreeRatio=40'
 # The PC builder in catalog-service computes a lot: without the second JIT level a suggestion takes twice as long.
 $JvmOptions = @{ 'catalog-service' = '-Xmx256m' }
-$BusinessServices = @('identity-service', 'catalog-service', 'order-service', 'payment-service', 'promotion-service', 'search-service', 'sync-service', 'media-service')
+$BusinessServices = @('identity-service', 'catalog-service', 'order-service', 'payment-service', 'search-service', 'sync-service', 'media-service')
 
 function Wait-ForPort([int]$Port, [int]$TimeoutSeconds) {
     $deadline = (Get-Date).AddSeconds($TimeoutSeconds)

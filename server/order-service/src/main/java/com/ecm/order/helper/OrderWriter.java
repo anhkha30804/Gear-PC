@@ -3,11 +3,11 @@ package com.ecm.order.helper;
 import com.ecm.common.exception.BusinessException;
 import com.ecm.common.exception.CommonErrorCode;
 import com.ecm.order.dto.request.CreateOrderRequest;
-import com.ecm.order.dto.response.DiscountApplyResponse;
 import com.ecm.order.dto.response.PaymentMethodResponse;
 import com.ecm.order.entity.Order;
 import com.ecm.order.entity.OrderStatus;
 import com.ecm.order.entity.ShippingMethod;
+import com.ecm.order.promotion.dto.response.ApplyDiscountResponse;
 import com.ecm.order.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -35,7 +35,7 @@ public class OrderWriter {
 
     /** An online order waits for its payment; a cash-on-delivery order waits for the shop to confirm it. A concurrent submit of the same key is a conflict. */
     public Order save(CreateOrderRequest request, UUID customerId, RecipientResolver.Recipient recipient, ShippingMethod shippingMethod,
-                      PaymentMethodResponse paymentMethod, DiscountApplyResponse discounts, Amounts amounts) {
+                      PaymentMethodResponse paymentMethod, ApplyDiscountResponse discounts, Amounts amounts) {
         OrderStatus initialStatus = COD_PAYMENT_METHOD_CODE.equals(paymentMethod.code())
                 ? OrderStatus.PENDING_CONFIRMATION : OrderStatus.PENDING_PAYMENT;
         try {

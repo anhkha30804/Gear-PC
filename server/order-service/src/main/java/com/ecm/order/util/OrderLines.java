@@ -1,12 +1,12 @@
 package com.ecm.order.util;
 
 import com.ecm.common.exception.BusinessException;
-import com.ecm.order.dto.request.ApplyDiscountRequest.DiscountCartItemRequest;
 import com.ecm.order.dto.response.CartVariantDetailsResponse;
-import com.ecm.order.dto.response.DiscountApplyResponse;
 import com.ecm.order.entity.CartItem;
 import com.ecm.order.entity.OrderItem;
 import com.ecm.order.exception.OrderErrorCode;
+import com.ecm.order.promotion.dto.request.ApplyDiscountRequest.DiscountCartItemRequest;
+import com.ecm.order.promotion.dto.response.ApplyDiscountResponse;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,14 +46,14 @@ public final class OrderLines {
         return items;
     }
 
-    /** The lines as the Promotion Service wants them, each with the category of its product. */
+    /** The lines as they are priced for discounts, each with the category of its product. */
     public static List<DiscountCartItemRequest> forDiscounts(List<OrderItem> items, Map<UUID, CartVariantDetailsResponse> variants) {
         return items.stream().map(item -> new DiscountCartItemRequest(item.getProductVariantId(), item.getQuantity(),
                 item.getUnitPrice(), variants.get(item.getProductVariantId()).categoryId())).toList();
     }
 
     /** Records on each line the discount that applies to it, and how much it takes off. */
-    public static void applyDiscounts(List<OrderItem> items, DiscountApplyResponse discounts) {
+    public static void applyDiscounts(List<OrderItem> items, ApplyDiscountResponse discounts) {
         Map<UUID, OrderItem> byVariant = items.stream().collect(Collectors.toMap(OrderItem::getProductVariantId, Function.identity()));
         discounts.itemDiscounts().forEach(itemDiscount -> {
             OrderItem item = byVariant.get(itemDiscount.productVariantId());

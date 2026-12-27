@@ -16,6 +16,13 @@ public interface CatalogServiceClient {
     @GetMapping("/cart-variant-details")
     ApiResponse<List<CartVariantDetailsResponse>> getCartVariantDetails(@RequestParam("ids") List<UUID> ids);
 
+    /** The categories that are in use (ACTIVE), as a flat list. */
+    @GetMapping("/categories")
+    ApiResponse<List<CategoryRef>> getActiveCategories();
+
     @GetMapping("/trace-test/ping")
     ApiResponse<String> ping();
+
+    record CategoryRef(UUID id) {
+    }
 }

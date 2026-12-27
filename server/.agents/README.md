@@ -1,9 +1,9 @@
 # Backend Agent Rules
 
 Coding conventions for the `backend/` microservices reactor
-(`discovery-server`, `api-gateway`, `common-lib`, and the 7 business services:
+(`discovery-server`, `api-gateway`, `common-lib`, and the 6 business services:
 `identity-service`, `catalog-service`, `order-service`, `payment-service`,
-`promotion-service`, `search-service`, `media-service`). Read these before writing or
+`search-service`, `media-service`). Read these before writing or
 reviewing code in this project — they encode decisions already made, so follow them
 instead of re-deriving your own convention.
 

@@ -8,8 +8,6 @@ import com.ecm.order.client.PaymentServiceClient;
 import com.ecm.order.dto.request.CreateOrderRequest;
 import com.ecm.order.dto.response.AddressResponse;
 import com.ecm.order.dto.response.CartVariantDetailsResponse;
-import com.ecm.order.dto.response.DiscountApplyResponse;
-import com.ecm.order.dto.response.ItemDiscountApplyResponse;
 import com.ecm.order.dto.response.OrderDetailResponse;
 import com.ecm.order.dto.response.PaymentMethodResponse;
 import com.ecm.order.entity.Cart;
@@ -28,6 +26,8 @@ import com.ecm.order.helper.OrderOutbox;
 import com.ecm.order.helper.PaymentLookup;
 import com.ecm.order.helper.RecipientResolver;
 import com.ecm.order.mapper.OrderMapper;
+import com.ecm.order.promotion.dto.response.ApplyDiscountResponse;
+import com.ecm.order.promotion.dto.response.ApplyDiscountResponse.ItemDiscountResponse;
 import com.ecm.order.repository.CartItemRepository;
 import com.ecm.order.repository.CartRepository;
 import com.ecm.order.repository.OrderItemRepository;
@@ -134,9 +134,9 @@ class CheckoutServiceTest {
         when(catalogClient.getCartVariantDetails(anyList())).thenReturn(ApiResponse.success(List.of(variants)));
     }
 
-    private void discounts(long itemDiscount, long orderDiscount, List<ItemDiscountApplyResponse> lines) {
-        when(discountService.apply(any(), anyList(), anyLong(), any()))
-                .thenReturn(new DiscountApplyResponse(null, itemDiscount + orderDiscount, null, orderDiscount, lines));
+    private void discounts(long itemDiscount, long orderDiscount, List<ItemDiscountResponse> lines) {
+        when(discountService.apply(any(), anyList(), anyLong()))
+                .thenReturn(new ApplyDiscountResponse(null, itemDiscount + orderDiscount, null, orderDiscount, lines));
     }
 
     private static CreateOrderRequest request(UUID paymentMethod) {
@@ -171,7 +171,7 @@ class CheckoutServiceTest {
 
     @Test
     void theOrderSnapshotsTheLinesAndTheMoneyFollowsTheFormula() {
-        discounts(100_000L, 50_000L, List.of(new ItemDiscountApplyResponse(VARIANT, UUID.randomUUID(), 100_000L)));
+        discounts(100_000L, 50_000L, List.of(new ItemDiscountResponse(VARIANT, UUID.randomUUID(), 100_000L)));
 
         OrderDetailResponse response = service.placeOrder(request(COD), CUSTOMER, TOKEN);
 
@@ -278,7 +278,7 @@ class CheckoutServiceTest {
 
     @Test
     void aRejectedDiscountCodeCreatesNoOrder() {
-        when(discountService.apply(any(), anyList(), anyLong(), any())).thenThrow(new BusinessException(OrderErrorCode.DISCOUNT_NOT_APPLICABLE));
+        when(discountService.apply(any(), anyList(), anyLong())).thenThrow(new BusinessException(OrderErrorCode.DISCOUNT_NOT_APPLICABLE));
 
         assertEquals(OrderErrorCode.DISCOUNT_NOT_APPLICABLE, rejected(() -> service.placeOrder(request(COD), CUSTOMER, TOKEN)).getErrorCode());
         verify(orderRepository, never()).saveAndFlush(any());
@@ -311,7 +311,7 @@ class CheckoutServiceTest {
     @Test
     void theItemDiscountIsStoredOnItsLine() {
         UUID discountId = UUID.randomUUID();
-        discounts(100_000L, 0L, List.of(new ItemDiscountApplyResponse(VARIANT, discountId, 100_000L)));
+        discounts(100_000L, 0L, List.of(new ItemDiscountResponse(VARIANT, discountId, 100_000L)));
 
         service.placeOrder(request(COD), CUSTOMER, TOKEN);
 

@@ -2,7 +2,7 @@
 
 How to map between JPA entities and DTOs across all services in this backend. Applies to
 every business service module (`identity-service`, `catalog-service`, `order-service`,
-`payment-service`, `promotion-service`, `search-service`, `media-service`). Pairs with
+`payment-service`, `search-service`, `media-service`). Pairs with
 [`controller-style.md`](./controller-style.md) (DTOs never expose entities) and
 [`exception-handling.md`](./exception-handling.md).
 

@@ -28,6 +28,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/orders").hasRole("CUSTOMER")
                         .requestMatchers("/orders/**").hasRole("CUSTOMER")
                         .requestMatchers("/cart/**").hasRole("CUSTOMER")
+                        .requestMatchers(HttpMethod.POST, "/discounts/apply").authenticated()
+                        // The codes the home page shows, also to a visitor who has not signed in
+                        .requestMatchers(HttpMethod.GET, "/discounts/available").permitAll()
+                        .requestMatchers("/discounts/**").hasRole("EMPLOYEE")
                         .anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(ApiResponseSecurityHandler.INSTANCE)

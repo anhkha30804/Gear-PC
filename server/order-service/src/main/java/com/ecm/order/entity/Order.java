@@ -31,7 +31,7 @@ public class Order {
     private UUID customerId;
 
     /**
-     * ref -> Promotion Service (discounts.id), no cross-DB FK.
+     * ref -> discounts.id of the promotion package; no FK, so that it can move to a database of its own.
      */
     @Column(name = "order_discount_id")
     private UUID orderDiscountId;

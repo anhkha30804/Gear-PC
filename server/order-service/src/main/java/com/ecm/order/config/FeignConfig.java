@@ -14,8 +14,8 @@ public class FeignConfig {
     private static final int BAD_REQUEST = 400;
 
     /**
-     * A 400 stays a Feign exception, because it is the other service rejecting the request (for example an invalid
-     * discount code) and the caller decides what that means; every other failure is a failed call.
+     * A 400 stays a Feign exception, because it is the other service rejecting the request
+     * and the caller decides what that means; every other failure is a failed call.
      */
     @Bean
     public ErrorDecoder feignErrorDecoder() {

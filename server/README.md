@@ -26,7 +26,6 @@ ghcr.io/pc-shopping-assistant-org/backend-identity-service
 ghcr.io/pc-shopping-assistant-org/backend-catalog-service
 ghcr.io/pc-shopping-assistant-org/backend-order-service
 ghcr.io/pc-shopping-assistant-org/backend-payment-service
-ghcr.io/pc-shopping-assistant-org/backend-promotion-service
 ghcr.io/pc-shopping-assistant-org/backend-search-service
 ghcr.io/pc-shopping-assistant-org/backend-media-service
 ghcr.io/pc-shopping-assistant-org/backend-sync-service
@@ -114,8 +113,7 @@ See [Running the Services](#running-the-services) for the exact commands.
               +-------------------+-------------------+
               |                   |                   |
         Identity :8081      Catalog :8082       Order :8083
-        Payment :8084       Promotion :8085     Search :8086
-        Media :8087
+        Payment :8084       Search :8086        Media :8087
               |                   |                   |
               +-------------------+-------------------+
                                   |
@@ -135,9 +133,8 @@ See [Running the Services](#running-the-services) for the exact commands.
 | `common-lib`        | Shared backend infrastructure and response handling |
 | `identity-service`  | Registration, authentication, JWT, and email OTP    |
 | `catalog-service`   | Product catalog                                     |
-| `order-service`     | Orders and order events                             |
+| `order-service`     | Orders, order events, and discounts (`promotion` package) |
 | `payment-service`   | Payment processing                                  |
-| `promotion-service` | Promotions                                          |
 | `search-service`    | Product search                                      |
 | `sync-service`      | Keeps the product search index in step with the catalog |
 | `media-service`     | Media management                                    |
@@ -186,7 +183,7 @@ Check container status:
 docker compose ps
 ```
 
-PostgreSQL automatically creates these databases: `identity_db`, `catalog_db`, `order_db`, `payment_db`, `promotion_db`, `search_db`, and `media_db`.
+PostgreSQL automatically creates these databases: `identity_db`, `catalog_db`, `order_db`, `payment_db`, `search_db`, and `media_db`.
 
 ### 2. Configure Environment Variables
 
@@ -235,7 +232,6 @@ mvn -pl identity-service spring-boot:run
 mvn -pl catalog-service spring-boot:run
 mvn -pl order-service spring-boot:run
 mvn -pl payment-service spring-boot:run
-mvn -pl promotion-service spring-boot:run
 mvn -pl search-service spring-boot:run
 mvn -pl sync-service spring-boot:run
 mvn -pl media-service spring-boot:run
@@ -272,7 +268,6 @@ The services require PostgreSQL and Eureka at startup. `catalog-service` and `or
 | Catalog     | `8082` | http://localhost:8082/actuator/health |
 | Order       | `8083` | http://localhost:8083/actuator/health |
 | Payment     | `8084` | http://localhost:8084/actuator/health |
-| Promotion   | `8085` | http://localhost:8085/actuator/health |
 | Search      | `8086` | http://localhost:8086/actuator/health |
 | Media       | `8087` | http://localhost:8087/actuator/health |
 
@@ -305,6 +300,8 @@ http://localhost:8080/search-service/**
 http://localhost:8080/sync-service/**
 http://localhost:8080/media-service/**
 ```
+
+`/promotion-service/**` is the old path of the discounts: they are part of `order-service` now, and the gateway sends it there. A database volume from before that change still has its discounts in `promotion_db`: start `order-service` once, then run `scripts/copy-discounts-to-order-db.sh`.
 
 The gateway forwards concise paths without removing a prefix. Therefore, a controller mapped to `/auth` in `identity-service` receives the same `/auth` path after routing.
 
@@ -442,7 +439,6 @@ backend/
 ├── media-service/
 ├── order-service/
 ├── payment-service/
-├── promotion-service/
 ├── search-service/
 ├── sync-service/
 ├── docker/

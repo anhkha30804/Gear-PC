@@ -72,7 +72,6 @@ jobs:
             server/catalog-service/target/catalog-service-*.jar
             server/order-service/target/order-service-*.jar
             server/payment-service/target/payment-service-*.jar
-            server/promotion-service/target/promotion-service-*.jar
             server/search-service/target/search-service-*.jar
             server/media-service/target/media-service-*.jar
             server/sync-service/target/sync-service-*.jar
@@ -101,7 +100,6 @@ jobs:
           - catalog-service
           - order-service
           - payment-service
-          - promotion-service
           - search-service
           - media-service
           - sync-service

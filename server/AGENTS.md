@@ -1,8 +1,8 @@
 # Backend — Agent Guide
 
 This is the microservices backend for the PC Shopping Assistant project: an API gateway,
-a Eureka discovery server, a shared `common-lib`, and 7 business services (identity,
-catalog, order, payment, promotion, search, media). Spring Boot 4 / Java 25, single
+a Eureka discovery server, a shared `common-lib`, and 6 business services (identity,
+catalog, order with the discounts, payment, search, media). Spring Boot 4 / Java 25, single
 Maven reactor rooted at this directory's `pom.xml`.
 
 ## Read this first

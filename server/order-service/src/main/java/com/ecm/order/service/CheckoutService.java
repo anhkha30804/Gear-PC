@@ -3,8 +3,6 @@ package com.ecm.order.service;
 import com.ecm.common.exception.BusinessException;
 import com.ecm.common.exception.CommonErrorCode;
 import com.ecm.order.dto.request.CreateOrderRequest;
-import com.ecm.order.dto.response.DiscountApplyResponse;
-import com.ecm.order.dto.response.ItemDiscountApplyResponse;
 import com.ecm.order.dto.response.OrderDetailResponse;
 import com.ecm.order.dto.response.PaymentMethodResponse;
 import com.ecm.order.entity.Order;
@@ -18,6 +16,8 @@ import com.ecm.order.helper.OrderWriter;
 import com.ecm.order.helper.PaymentLookup;
 import com.ecm.order.helper.RecipientResolver;
 import com.ecm.order.mapper.OrderMapper;
+import com.ecm.order.promotion.dto.response.ApplyDiscountResponse;
+import com.ecm.order.promotion.dto.response.ApplyDiscountResponse.ItemDiscountResponse;
 import com.ecm.order.repository.OrderItemRepository;
 import com.ecm.order.repository.OrderRepository;
 import com.ecm.order.repository.ShippingMethodRepository;
@@ -65,11 +65,11 @@ public class CheckoutService {
 
         // 4. Discounts: at most one per line and one voucher for the order
         long grossSubtotal = items.stream().mapToLong(item -> item.getUnitPrice() * item.getQuantity()).sum();
-        DiscountApplyResponse discounts = discountService.apply(request.discountCode(), OrderLines.forDiscounts(items, cart.variants()), grossSubtotal, bearerToken);
+        ApplyDiscountResponse discounts = discountService.apply(request.discountCode(), OrderLines.forDiscounts(items, cart.variants()), grossSubtotal);
         OrderLines.applyDiscounts(items, discounts);
 
         // 5. Money
-        long itemDiscounts = discounts.itemDiscounts().stream().mapToLong(ItemDiscountApplyResponse::discountAmount).sum();
+        long itemDiscounts = discounts.itemDiscounts().stream().mapToLong(ItemDiscountResponse::discountAmount).sum();
         OrderWriter.Amounts amounts = OrderWriter.Amounts.of(grossSubtotal - itemDiscounts, discounts.orderDiscountAmount(), shippingMethod.getFee());
 
         // 6. Save the order, its lines and its first status row, and take the lines out of the cart

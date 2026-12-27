@@ -2,9 +2,11 @@
 
 Recommended package layout for every business service in this backend
 (`identity-service`, `catalog-service`, `order-service`, `payment-service`,
-`promotion-service`, `search-service`, `media-service`). Package-by-**layer**, not
+`search-service`, `media-service`). Package-by-**layer**, not
 package-by-feature — each service is already a single bounded context, so an extra
-feature-level split adds indirection without real benefit at this size. Pairs with
+feature-level split adds indirection without real benefit at this size. The one exception is
+`com.ecm.order.promotion`, the former promotion-service: it has these layers of its own, and only
+`OrderDiscountService` uses it, so it can become a service again. Pairs with
 [`controller-style.md`](./controller-style.md), [`mapper-style.md`](./mapper-style.md),
 and [`exception-handling.md`](./exception-handling.md).
 
