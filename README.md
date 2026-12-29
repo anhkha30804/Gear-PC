@@ -41,18 +41,16 @@ The interface is available in two languages: `/vi` and `/en`.
     <td width="50%"><img src="assets/screenshots/build-pc.png" alt="PC builder page"><br><p align="center"><b>PC builder</b>: pick parts, see the price at once</p></td>
   </tr>
   <tr>
-    <td><img src="assets/screenshots/products.png" alt="Product list"><br><p align="center"><b>Products</b>: filter by category and brand</p></td>
-    <td><img src="assets/screenshots/product-detail.png" alt="Product page"><br><p align="center"><b>Product page</b></p></td>
+    <td width="50%"><img src="assets/screenshots/products.png" alt="Product list"><br><p align="center"><b>Products</b>: filter by category and brand</p></td>
+    <td width="50%"><img src="assets/screenshots/product-detail.png" alt="Product page"><br><p align="center"><b>Product page</b></p></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="assets/screenshots/admin-dashboard.png" alt="Admin dashboard" width="70%"><br><p align="center"><b>Admin</b>: operations overview</p></td>
+    <td width="50%"><img src="assets/screenshots/admin-dashboard.png" alt="Admin dashboard"><br><p align="center"><b>Admin</b>: operations overview</p></td>
+    <td width="50%"><img src="assets/screenshots/employee-dashboard.png" alt="Employee dashboard"><br><p align="center"><b>Employee</b>: everyday tasks</p></td>
   </tr>
   <tr>
-    <td><img src="assets/screenshots/employee-dashboard.png" alt="Employee dashboard"><br><p align="center"><b>Employee</b>: everyday tasks</p></td>
-    <td><img src="assets/screenshots/employee-orders.png" alt="Employee order management"><br><p align="center"><b>Employee</b>: order processing</p></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><img src="assets/screenshots/employee-products.png" alt="Employee product management" width="70%"><br><p align="center"><b>Employee</b>: product management</p></td>
+    <td width="50%"><img src="assets/screenshots/employee-orders.png" alt="Employee order management"><br><p align="center"><b>Employee</b>: order processing</p></td>
+    <td width="50%"><img src="assets/screenshots/employee-products.png" alt="Employee product management"><br><p align="center"><b>Employee</b>: product management</p></td>
   </tr>
 </table>
 
