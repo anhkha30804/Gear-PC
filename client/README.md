@@ -1,133 +1,139 @@
-# GearPC — Web Frontend
+# GearPC Web
 
-Next.js 16 App Router frontend for the GearPC PC hardware storefront.
+The storefront and staff workspace of GearPC, a PC hardware shop. Built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, TanStack Query and next-intl.
 
-## Local development
+## What is in it
 
-The frontend expects the backend API on `http://localhost:8080`. Copy
-`.env.example` to `.env.local` only if you need to override the defaults.
+| Area | Features |
+|---|---|
+| Storefront | Browsing, search and filters, product pages with variants, reviews, cart |
+| PC builder | Part by part selection, live prices, compatibility check, save and share |
+| Account | Sign-up with OTP, sign-in (including Google), password recovery, profile, addresses |
+| Checkout and orders | Discount codes, VNPAY payment, order history, cancellation, reviews |
+| AI assistant | Chat, consultation, comparison and product evaluation (off by default) |
+| Employee | Orders, invoices, catalog, discounts, suppliers, payments, customers, reviews |
+| Admin | Dashboard, sales reports, employee accounts, search index |
 
-AI features are off by default. That hides the assistant and product comparison,
-redirects `/assistant` to the home page, answers `/api/ai/*` with a 503, and stops the PC builder's
-compatibility checks, presets and auto-optimize. To turn them on, set
-`NEXT_PUBLIC_AI_ENABLED=true` when building or running `yarn dev`, and point
-`AI_API_URL` at an AI service with the same API (default `http://localhost:8080/ai-service/api/v1`, the agent behind the API gateway).
-The switch lives in `src/lib/config/features.ts`.
+Pages exist in Vietnamese (`/vi`) and English (`/en`). All data comes from live APIs; there is no runtime mock data.
 
-```bash
+## Architecture
+
+The browser only talks to this application. Its route handlers act as a backend for frontend (BFF):
+
+```mermaid
+flowchart LR
+    browser[Browser] -- "/api/backend/*" --> bff["Next.js route handlers"]
+    browser -- "/api/ai/*" --> bff
+    bff --> gw["API Gateway :8080"]
+    gw --> services[Java services]
+    gw -- "/ai-service/**" --> agent[AI agent]
+```
+
+The route handlers:
+
+- keep access and refresh tokens in HttpOnly cookies, out of reach of page scripts;
+- refresh an expired access token and retry once;
+- preserve the `{data, message, errors}` response envelope, where `message` is a fixed key and details stay in `errors`;
+- pass the assistant's server-sent events through as they arrive.
+
+Protected pages rely on the backend's role checks. A missing or expired session leads to sign-in; a signed-in user without the role sees a forbidden page.
+
+## Getting started
+
+Requirements: Node.js 22 and the backend on `http://localhost:8080` (see the [backend README](../server/README.md)).
+
+```powershell
 corepack enable
-corepack yarn install
-corepack yarn dev
 ```
 
-Open `http://localhost:3000/vi` (or `/en`). Customer flows are live API calls;
-there is no runtime mock data.
-
-To enable Google Login, create a Google Identity Services web client and set
-the same runtime `GOOGLE_CLIENT_ID` in frontend and backend. The public allowlisted
-value is read through `/api/config`, not embedded by `NEXT_PUBLIC_*` at build time.
-The backend verifies the ID token and links it to
-an existing local account; local registration remains required for the phone
-and address fields in this MVP.
-
-## Implemented surfaces
-
-- Storefront: product browse/search/filter, product detail with active variant
-  gallery, review read model, and add-to-cart.
-- Account: OTP registration, login/logout, password recovery/change, profile,
-  normalized saved addresses and default-address selection.
-- Checkout and orders: voucher validation, shipping/payment selection, order
-  creation, online payment-intent boundary, order history/search/detail/status,
-  cancellation and completed-order reviews.
-- AI assistant (off by default): chat, semantic search, consultation, comparison and product
-  evaluation at `/vi/assistant` or `/en/assistant`.
-- Admin workspace: role-gated dashboard, revenue/top-selling statistics,
-  catalog/customer/employee/order/discount/supplier/payment/review lists,
-  detail views, invoice search, supported status mutations and the documented
-  category/brand/product/variant/employee/discount/supplier CRUD surfaces under
-  `/vi/admin` or `/en/admin`.
-
-Protected pages use the HttpOnly access cookie and rely on backend role
-authorization. A missing/expired session is redirected to sign in; an account
-without an admin role receives a visible forbidden state.
-
-## API contract and BFF
-
-Browser code calls same-origin `/api/backend/*` and `/api/ai/*` route handlers.
-The handlers forward to the fixed upstream services, keep auth tokens in
-HttpOnly cookies, perform one refresh retry on a backend `401`, and preserve
-the exact `{data, message, errors}` response envelope. The top-level message is
-always a static mapping key; request-specific details stay in `errors`.
-
-## OpenAPI types-only workflow
-
-Committed snapshots live in `src/lib/api/openapi/`; generated TypeScript lives
-in `src/lib/api/generated/` and must not be hand edited.
-
-```bash
-# With backend and AI running locally:
-corepack yarn api:refresh
-corepack yarn api:generate
-corepack yarn api:check
+```powershell
+yarn install
 ```
 
-`openapi-typescript` generates schemas and operation/path types only. Feature
-adapters use a small BFF HTTP client instead of a generated runtime client.
+```powershell
+yarn dev
+```
 
-## Contract organization
+Open `http://localhost:3000/vi`.
 
-Runtime request validation and app-facing response aliases are colocated with
-their bounded context:
+## Configuration
+
+Copy `.env.example` to `.env.local` only to override a default.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `BACKEND_API_URL` | `http://localhost:8080` | API gateway |
+| `AI_API_URL` | `http://localhost:8080/ai-service/api/v1` | AI agent, behind the gateway |
+| `NEXT_PUBLIC_AI_ENABLED` | off | Turns the AI features on |
+| `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` | Public address of this application |
+| `GOOGLE_CLIENT_ID` | empty | Shows Google sign-in; set the same value in the backend |
+
+### AI features
+
+With the switch off, the assistant, the "Ask AI" buttons and product comparison are hidden, `/assistant` redirects to the home page and `/api/ai/*` answers 503. To turn them on:
+
+```powershell
+$env:NEXT_PUBLIC_AI_ENABLED='true'; yarn dev
+```
+
+The value is read at build time, so set it before `yarn build` too. The switch is in `src/lib/config/features.ts`. The same file keeps the PC builder's ready-made builds and auto-optimize off, as no service provides them yet. The compatibility check comes from the catalog service and does not depend on the AI.
+
+### Google sign-in
+
+Create a Google Identity Services web client. The web app reads `GOOGLE_CLIENT_ID` at runtime through `/api/config`. The backend verifies the ID token and links it to an existing account, so a customer registers once to provide a phone number and address.
+
+## Project layout
 
 ```text
-src/features/<context>/contracts/
-  requests.ts    # Zod schemas + inferred request types
-  dto.ts         # transport aliases over generated OpenAPI schemas
-  responses.ts   # stable frontend-owned response model exports
-  models.ts      # UI/query models; never mirror OpenAPI optionals blindly
-  mappers.ts     # DTO -> model normalization at the adapter boundary
+src/
+  app/          routes, including the BFF handlers in app/api
+  features/     one folder per domain: catalog, cart, orders, assistant, admin, ...
+  components/   shared layout and UI components
+  lib/          API client, configuration, domain enums, BFF proxy
+  i18n/         Vietnamese and English messages
+e2e/            Playwright layout tests
 ```
 
-The current contexts are `auth`, `account`, `cart`, `orders`, `catalog`,
-`assistant`, and `admin` (admin requests are split into catalog, commerce, and
-analytics modules). Shared request primitives and the common response envelope
-live in `src/lib/api/contracts/`, while generated OpenAPI access is isolated in
-`src/lib/api/generated/types.ts`.
-Generated types are intentionally confined to `contracts/dto.ts` (and request
-filter aliases at the adapter boundary). API adapters map DTOs before returning
-data to queries and components, so OpenAPI regeneration cannot silently change
-the UI model. `src/lib/api/request-schemas.ts` and `src/lib/api/types.ts` remain
-compatibility barrels for older imports; new code should import the focused
-context contract.
+### Contracts
 
-Domain enums follow the same rule under `src/lib/domain/` and are grouped by
-account, catalog, commerce, assistant, and API message keys. The old
-`src/lib/domain/enums.ts` path is a compatibility barrel only.
+Each domain keeps its request validation and response models together:
 
-## Verification
-
-```bash
-corepack yarn lint
-corepack yarn next typegen
-corepack yarn typecheck
-corepack yarn api:check
-corepack yarn test:run
-corepack yarn build
+```text
+src/features/<domain>/contracts/
+  requests.ts    Zod schemas and request types
+  dto.ts         transport types from the generated OpenAPI schemas
+  responses.ts   response models owned by the frontend
 ```
 
-GitHub Actions runs these gates on every push, pull request and merge queue
-(`merge_group`), plus manual dispatch. Corepack uses the pinned Yarn version;
-type generation runs before TypeScript on a clean checkout. Tests/OpenAPI checks
-use local fixtures and committed snapshots, not live backend/AI credentials.
+Generated types stop at `dto.ts`. API adapters map them to the models the UI uses, so regenerating them cannot silently change the interface. Shared request types and the response envelope live in `src/lib/api/contracts/`.
 
-New CI runs cancel older runs of the same workflow on the same branch or PR,
-including release branches.
+## API types
 
-Only a push/manual dispatch on `release/vX.Y.Z` (or `release/vX.Y.Z-rc.N`)
-builds/publishes an image tagged `X.Y.Z` (or `X.Y.Z-rc.N`) and `sha-<full commit>`.
-For example, `release/v1.0.0` publishes `web-frontend:1.0.0`. PRs, other branches/tags and merge queues
-verify only. Select the published web tag in the server's `infra/.release.env`,
-then run the infra release workflow to deploy; see `../infra/README.md` for SSH setup.
-Runtime endpoints and Google config come from server
-`infra/.env.docker`; Docker context excludes all `.env*`, with no deployment env
-build arguments. Select `Verify Next.js application` as a required branch check.
+OpenAPI snapshots are committed in `src/lib/api/openapi/`, and the types generated from them in `src/lib/api/generated/`. Do not edit the generated files. With the backend and the AI running:
+
+```powershell
+yarn api:sync
+```
+
+```powershell
+yarn api:check
+```
+
+## Testing
+
+| Command | What it checks |
+|---|---|
+| `yarn lint` | ESLint |
+| `yarn next typegen` then `yarn typecheck` | TypeScript |
+| `yarn api:check` | Generated types match the snapshots |
+| `yarn test:run` | Vitest unit and component tests |
+| `yarn test:e2e` | Playwright layout tests of the assistant, with a stubbed API |
+| `yarn build` | Production build |
+
+Before the first `yarn test:e2e`, run `yarn playwright install chromium`.
+
+## Deployment
+
+`Dockerfile` builds a standalone image that serves port 3000 as a non-root user. Backend addresses and the Google client ID are read at runtime; `NEXT_PUBLIC_*` values are fixed when the image is built.
+
+The workflow `.github/workflows/client.yml` runs the checks above and publishes `web-frontend` to GHCR from `main` and `release/vX.Y.Z` branches. It is currently disabled on GitHub.
