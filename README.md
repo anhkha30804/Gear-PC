@@ -1,6 +1,6 @@
 <div align="center">
 
-# gearPC
+# GearPC
 
 **An online PC hardware store with a PC builder that checks compatibility, and an AI assistant that answers from the store's real data.**
 
@@ -15,7 +15,7 @@
 
 [Features](#features) · [Architecture](#architecture) · [Getting started](#getting-started) · [Configuration](#configuration) · [Testing](#testing)
 
-<img src="assets/screenshots/home.png" alt="gearPC home page" width="900">
+<img src="assets/screenshots/home.png" alt="GearPC home page" width="900">
 
 </div>
 
@@ -28,7 +28,8 @@
 | **AI assistant** | Ask in Vietnamese for builds that fit a need and a budget, compare and evaluate products |
 | **Orders** | Discount codes, VNPAY payment (sandbox), tracking, cancellation and refunds |
 | **Accounts** | Sign-up with email OTP, Google sign-in, password recovery, address book |
-| **Admin** | Revenue overview, reports, products, orders, customers, employees, discounts, search index |
+| **Employee** | Orders, invoices, products, categories, brands, discounts, suppliers, payments, customers, reviews |
+| **Admin** | Revenue overview, sales reports, employee accounts, search index |
 
 The interface is available in two languages: `/vi` and `/en`.
 
@@ -45,6 +46,13 @@ The interface is available in two languages: `/vi` and `/en`.
   </tr>
   <tr>
     <td colspan="2" align="center"><img src="assets/screenshots/admin-dashboard.png" alt="Admin dashboard" width="70%"><br><p align="center"><b>Admin</b>: operations overview</p></td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/employee-dashboard.png" alt="Employee dashboard"><br><p align="center"><b>Employee</b>: everyday tasks</p></td>
+    <td><img src="assets/screenshots/employee-orders.png" alt="Employee order management"><br><p align="center"><b>Employee</b>: order processing</p></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="assets/screenshots/employee-products.png" alt="Employee product management" width="70%"><br><p align="center"><b>Employee</b>: product management</p></td>
   </tr>
 </table>
 

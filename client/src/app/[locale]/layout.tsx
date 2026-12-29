@@ -13,10 +13,10 @@ import "../globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "gearPC",
-    template: "%s · gearPC",
+    default: "GearPC",
+    template: "%s · GearPC",
   },
-  description: "gearPC — khám phá và chọn thiết bị PC phù hợp.",
+  description: "GearPC — khám phá và chọn thiết bị PC phù hợp.",
 };
 
 export function generateStaticParams() {

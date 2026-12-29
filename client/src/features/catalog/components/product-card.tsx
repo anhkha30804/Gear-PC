@@ -471,7 +471,7 @@ function ProductFallbackArt({
         </div>
       </div>
       <span className="absolute bottom-5 z-10 max-w-[80%] truncate rounded-full bg-slate-950/75 px-2.5 py-1 text-[0.58rem] font-bold uppercase tracking-[0.18em] text-white/85">
-        {product.categoryName ?? "gearPC"}
+        {product.categoryName ?? "GearPC"}
       </span>
     </div>
   );

@@ -469,7 +469,7 @@ function ProductArtwork({product, large = false}: {product: ProductSummary; larg
             <CatalogCategoryIcon categoryName={product.categoryName ?? product.name} className="size-8 sm:size-9" strokeWidth={1.55} />
           </span>
           <span className="absolute bottom-0 z-10 rounded-full bg-slate-950/75 px-2.5 py-1 text-[0.56rem] font-bold uppercase tracking-[0.18em] text-white/80">
-            {product.categoryName ?? "gearPC"}
+            {product.categoryName ?? "GearPC"}
           </span>
         </div>
       ) : (
@@ -483,7 +483,7 @@ function ProductArtwork({product, large = false}: {product: ProductSummary; larg
           <CatalogCategoryIcon categoryName={product.categoryName ?? product.name} className={`relative ${iconClass}`} strokeWidth={1.5} />
           {large ? (
             <span className="relative mt-2 max-w-32 truncate text-[0.55rem] font-semibold uppercase tracking-[0.16em] text-white/55">
-              {product.categoryName ?? "gearPC"}
+              {product.categoryName ?? "GearPC"}
             </span>
           ) : null}
         </div>

@@ -147,7 +147,7 @@ export function ProductDetailPage({slug}: {slug: string}) {
               <div className="relative flex h-64 w-full max-w-[24rem] items-center justify-center">
                 <ProductIllustration kind={productArtKind(`${product.category?.name ?? ""} ${product.name ?? ""}`)} />
                 <span className="absolute bottom-0 rounded-full bg-slate-950/75 px-3 py-1 text-[0.62rem] font-bold uppercase tracking-[0.2em] text-white/85">
-                  {product.category?.name ?? "gearPC"}
+                  {product.category?.name ?? "GearPC"}
                 </span>
               </div>
             )}

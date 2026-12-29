@@ -193,7 +193,7 @@ export function AdminShell({children}: {children: ReactNode}) {
           <Link href="/admin" className="flex items-center gap-2 font-semibold tracking-tight" onClick={() => setMobileOpen(false)}>
             <Image src="/icon.png" alt="" width={32} height={32} className="size-8 rounded-lg object-contain" />
             <span>
-              gearPC <span className="text-muted-foreground">Admin</span>
+              GearPC <span className="text-muted-foreground">Admin</span>
             </span>
           </Link>
           <button
@@ -218,7 +218,7 @@ export function AdminShell({children}: {children: ReactNode}) {
               <Image src="/icon.png" alt="" width={36} height={36} className="size-9 rounded-xl object-contain" />
               {!sidebarCollapsed ? (
                 <div className="min-w-0">
-                  <p className="font-semibold tracking-tight">gearPC</p>
+                  <p className="font-semibold tracking-tight">GearPC</p>
                   <p className="text-xs text-slate-400">{t("label")}</p>
                 </div>
               ) : null}

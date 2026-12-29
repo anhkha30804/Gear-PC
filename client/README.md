@@ -1,6 +1,6 @@
-# gearPC — Web Frontend
+# GearPC — Web Frontend
 
-Next.js 16 App Router frontend for the gearPC PC hardware storefront.
+Next.js 16 App Router frontend for the GearPC PC hardware storefront.
 
 ## Local development
 
