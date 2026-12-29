@@ -28,3 +28,10 @@ it("still passes a refused delete on", async () => {
   expect(response.status).toBe(404);
   expect(await response.json()).toMatchObject({message: "NOT_FOUND"});
 });
+
+it("says the AI is unavailable when the gateway cannot reach the agent", async () => {
+  const failure = {data: null, message: "INTERNAL_ERROR", errors: []};
+  const response = await remove("ai", Response.json(failure, {status: 500}));
+
+  expect(await response.json()).toMatchObject({message: "AI_BACKEND_UNAVAILABLE"});
+});

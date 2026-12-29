@@ -3,6 +3,9 @@
 The GearPC shopping assistant. `agent/` is the chat service (Python, FastAPI, LangGraph). `mcp_server/` lets it
 look up the shop's products and build PCs through the gateway; start both.
 
+Clients reach the agent through the API gateway, under `http://localhost:8080/ai-service/**`; the gateway finds it at
+`AI_AGENT_URL` (default `http://127.0.0.1:8000`). Port 8000 itself should stay private.
+
 Needs [uv](https://docs.astral.sh/uv/); uv installs Python 3.12 by itself. Run everything from this folder:
 
 | Command | What it does |

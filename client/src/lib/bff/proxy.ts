@@ -115,6 +115,10 @@ async function requestUpstream(
 
 function toEnvelope(result: UpstreamResult, service: BffService): ApiResponse<unknown> {
   if (isEnvelope(result.payload)) {
+    // The API gateway, in front of the AI, answers INTERNAL_ERROR when it cannot reach the agent
+    if (service === "ai" && result.payload.message === "INTERNAL_ERROR") {
+      return envelope(null, serviceUnavailableKey(service), result.payload.errors);
+    }
     return {
       data: result.payload.data ?? null,
       message: normalizeMessage(result.payload.message, serviceUnavailableKey(service)),

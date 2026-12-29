@@ -61,7 +61,8 @@ flowchart TB
     user([Browser]) --> web["Web · Next.js :3000<br/>BFF, keeps tokens in HttpOnly cookies"]
 
     web -- "/api/backend" --> gw["API Gateway :8080"]
-    web -- "/api/ai (SSE)" --> agent["AI Agent :8000<br/>FastAPI + LangGraph"]
+    web -- "/api/ai (SSE)" --> gw
+    gw -- "/ai-service/**" --> agent["AI Agent :8000<br/>FastAPI + LangGraph"]
 
     agent --> llm{{Gemini}}
     agent -- MCP --> mcp["MCP Server :8100<br/>store tools"]
@@ -107,7 +108,7 @@ The services register with **Eureka** (`:8761`) and send traces, metrics and log
 | Directory | Component | Responsibility |
 |---|---|---|
 | `client/` | Web | Customer and admin UI, BFF in front of the backend and the AI |
-| `server/api-gateway` | Gateway | Single entry point, routing |
+| `server/api-gateway` | Gateway | Single entry point for the services and the AI agent, routing, token checks |
 | `server/discovery-server` | Eureka | Service discovery |
 | `server/identity-service` | Identity | Accounts, RS256 JWT, OTP |
 | `server/catalog-service` | Catalog | Products, stock, PC builder, compatibility rules |
@@ -149,23 +150,27 @@ sequenceDiagram
 sequenceDiagram
     actor U as Customer
     participant W as Web
+    participant G as API Gateway
     participant A as Agent
     participant L as Gemini
     participant M as MCP Server
     participant S as Backend
 
     U->>W: "A gaming PC for about 25 million VND"
-    W->>A: forwards with the access token
+    W->>G: /ai-service/** with the access token
+    G->>A: forwards once the token is checked
     loop until there is enough data (bounded rounds)
         A->>L: conversation + tool list
         L-->>A: tool request
         A->>M: run the tool
-        M->>S: call the API through the gateway
+        M->>G: call the shop API
+        G->>S: route to a service
         S-->>A: real data
     end
     L-->>A: answer
     A->>A: check prices and specs against tool data
-    A-->>W: streamed answer + product cards
+    A-->>G: streamed answer + product cards
+    G-->>W: passed on as it arrives (SSE)
     W-->>U: the customer presses "Save" or "Add to cart"
 ```
 
@@ -322,7 +327,8 @@ To keep it on, put `NEXT_PUBLIC_AI_ENABLED=true` in `client/.env.local`.
 | Web | http://localhost:3000/en |
 | API Gateway | http://localhost:8080 |
 | Eureka | http://localhost:8761 |
-| Agent (API docs) | http://localhost:8000/docs |
+| Agent through the gateway (token needed) | http://localhost:8080/ai-service/api/v1 |
+| Agent API docs (direct, local only) | http://localhost:8000/docs |
 | Grafana | http://localhost:3300 (`admin` / `admin123`) |
 
 ### Test accounts

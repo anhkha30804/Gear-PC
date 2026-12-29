@@ -11,7 +11,7 @@ AI features are off by default. That hides the assistant and product comparison,
 redirects `/assistant` to the home page, answers `/api/ai/*` with a 503, and stops the PC builder's
 compatibility checks, presets and auto-optimize. To turn them on, set
 `NEXT_PUBLIC_AI_ENABLED=true` when building or running `yarn dev`, and point
-`AI_API_URL` at an AI service with the same API (default `http://localhost:8000/api/v1`).
+`AI_API_URL` at an AI service with the same API (default `http://localhost:8080/ai-service/api/v1`, the agent behind the API gateway).
 The switch lives in `src/lib/config/features.ts`.
 
 ```bash

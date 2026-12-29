@@ -97,6 +97,17 @@ spring:
                 - name: StripPrefix
                   args:
                     parts: "1"
+            - id: ai-service
+              # The chat agent is a Python service that does not register with Eureka; its answers stream as SSE
+              uri: ${AI_AGENT_URL:http://127.0.0.1:8000}
+              predicates:
+                - name: Path
+                  args:
+                    pattern: /ai-service/**
+              filters:
+                - name: StripPrefix
+                  args:
+                    parts: "1"
             - id: search-service
               uri: lb://search-service
               predicates:

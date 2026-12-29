@@ -299,7 +299,10 @@ http://localhost:8080/promotion-service/**
 http://localhost:8080/search-service/**
 http://localhost:8080/sync-service/**
 http://localhost:8080/media-service/**
+http://localhost:8080/ai-service/**
 ```
+
+`/ai-service/**` leads to the chat agent in `../ai`, a Python service that does not register with Eureka: the gateway sends it to `AI_AGENT_URL` (default `http://127.0.0.1:8000`). It needs an access token like the other routes, and its answers stream as server-sent events.
 
 `/promotion-service/**` is the old path of the discounts: they are part of `order-service` now, and the gateway sends it there. A database volume from before that change still has its discounts in `promotion_db`: start `order-service` once, then run `scripts/copy-discounts-to-order-db.sh`.
 
